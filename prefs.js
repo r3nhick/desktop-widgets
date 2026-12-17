@@ -3394,9 +3394,8 @@ export default class WidgetsPrefs extends ExtensionPreferences {
 
         const syncStyleVisibility = () => {
             const mode = settings.get_int('style-mode');
-            glassCard.active = mode === 0;
-            solidCard.active = mode === 1;
-            gradientCard.active = mode === 2;
+            // Radio group: switching the wanted card ON turns the others off.
+            [glassCard, solidCard, gradientCard][mode]?.set_active(true);
             glassGroup.visible = mode === 0;
             solidGroup.visible = mode === 1 || mode === 2;
             if (gradientGroup)
@@ -3437,6 +3436,7 @@ export default class WidgetsPrefs extends ExtensionPreferences {
         });
         cardsRow.child.append(glassCard);
         cardsRow.child.append(solidCard);
+        cardsRow.child.append(gradientCard);
         styleGroup.add(cardsRow);
 
         // Signal the shell while a slider is being dragged so it can defer
