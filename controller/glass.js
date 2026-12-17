@@ -43,8 +43,14 @@ export const glassMethods = {
 
   // The background gradient a widget is drawn with, or null.
   _gradientFor(widget) {
-    const global = this._layoutSettings.get_int('style-mode') === 2
-      ? this._layoutSettings.get_string('style-background-gradient') : '';
+    // Glass uses the gradient only when it was switched to from Gradient.
+    const mode = this._layoutSettings.get_int('style-mode');
+    const carry = this._layoutSettings.get_boolean('glass-carry-over');
+    const follows = mode === 2 || (mode === 0 && carry && this._layoutSettings.get_int('glass-follow') === 2);
+    const global = follows ? this._layoutSettings.get_string('style-background-gradient') : '';
+    // Plain glass (carry-over off) ignores per-widget gradients too.
+    if (mode === 0 && !carry)
+      return null;
     return effectiveGradient(widget?.background, global);
   },
 
@@ -143,8 +149,13 @@ export const glassMethods = {
     let tintBottom = null;
     let tintAlpha = s.get_int('tint-alpha-pct') / 100;
 
-    if (background && /^(#[0-9a-fA-F]{3,8}|rgba?\(.+\))$/.test(background)) {
+    if (s.get_boolean('glass-carry-over') && background && /^(#[0-9a-fA-F]{3,8}|rgba?\(.+\))$/.test(background)) {
       tint = parseCssColor(background);
+      // Glass in the colour of the Solid background: the 6% default tint
+      // would hide it, so lift it to a clearly coloured glass. The slider
+      // still wins when set higher.
+      if (s.get_int('glass-follow') === 1)
+        tintAlpha = Math.max(tintAlpha, 0.35);
       if (typeof tint.a === 'number')
         tintAlpha *= tint.a;
     } else if (this._tint()) {
@@ -154,7 +165,7 @@ export const glassMethods = {
       const tile = this._tint().tile ?? TINT_TILE;
       tint = parseCssColor(tile[0]);
       tintBottom = {...parseCssColor(tile[1]), a: 1};
-      tintAlpha = 0.68 + 0.32 * tintAlpha;
+      tintAlpha = s.get_boolean('tint-dark-card') ? 0.7 : 0.25;
     } else if (colors.glassIsLight) {
       // Light glass must stay a light surface over dark wallpapers: the 10%
       // default white tint alone left near-black text unreadable. Adaptive
@@ -181,6 +192,7 @@ export const glassMethods = {
       vibrancy: 0.25,
       adapt: s.get_boolean('glass-adaptive') ? (colors.glassIsLight ? -1 : 1) : 0,
       solid: false,
+      debugBackdrop: s.get_int('glass-debug-backdrop'),
     };
 
     if (gradient) {

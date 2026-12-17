@@ -3093,9 +3093,18 @@ export default class WidgetsPrefs extends ExtensionPreferences {
         this._trackSignal(iface, iface.connect('changed::accent-color', sync));
         sync();
 
+        // How dark the card behind tinted widgets is. It used to be a fixed
+        // ~70% black-grey with no way to lighten it.
+        const darknessRow = new Adw.SwitchRow({
+            title: _('Dark card'),
+            subtitle: _('Off keeps the card transparent glass; on puts the tinted widget on a dark tile'),
+        });
+        settings.bind('tint-dark-card', darknessRow, 'active', Gio.SettingsBindFlags.DEFAULT);
+
         group.add(accentRow);
         group.add(colourRow);
         group.add(swatchRow);
+        group.add(darknessRow);
         return group;
     }
 
@@ -3591,6 +3600,13 @@ export default class WidgetsPrefs extends ExtensionPreferences {
         settings.bind('glass-adaptive', adaptiveRow, 'active', Gio.SettingsBindFlags.DEFAULT);
         glassGroup.add(adaptiveRow);
 
+        const carryRow = new Adw.SwitchRow({
+            title: _('Use Solid colour / Gradient'),
+            subtitle: _('When switching to Glass, tint it with the Solid colour or the Gradient. Off keeps plain glass'),
+        });
+        settings.bind('glass-carry-over', carryRow, 'active', Gio.SettingsBindFlags.DEFAULT);
+        glassGroup.add(carryRow);
+
         const blurRow = addGlassSlider(
             _('Blur Radius'),
             _('Background blur radius in pixels (0–60)'),
@@ -3728,6 +3744,7 @@ export default class WidgetsPrefs extends ExtensionPreferences {
             settings.set_double('style-widget-opacity', 1.0);
             settings.set_string('style-background', '');
             settings.set_string('style-background-gradient', '');
+            settings.set_int('glass-follow', 0);
             if (settings.get_int('style-mode') === 2)
                 ensureDefaultGradient();
             settings.set_string('style-border-color', '');
@@ -3742,6 +3759,7 @@ export default class WidgetsPrefs extends ExtensionPreferences {
                 for (const [key, value] of Object.entries(GLASS_PRESETS.regular))
                     settings.set_int(key, value);
                 settings.set_boolean('glass-adaptive', true);
+                settings.set_boolean('glass-carry-over', true);
             } else {
                 settings.set_int('style-shadow-size', 24);
                 settings.set_string('style-shadow', '');

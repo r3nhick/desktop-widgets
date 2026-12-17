@@ -306,6 +306,26 @@
       <summary>Adaptive glass contrast</summary>
       <description>Dim the glass over bright wallpapers (light text) or lift it over dark ones (dark text), like Apple's Liquid Glass, so text stays readable.</description>
     </key>
+    <key name="tint-dark-card" type="b">
+      <default>false</default>
+      <summary>Dark card behind tinted widgets</summary>
+      <description>On = tinted widgets sit on a dark tile. Off = the card stays transparent glass.</description>
+    </key>
+    <key name="glass-carry-over" type="b">
+      <default>true</default>
+      <summary>Glass takes the Solid colour / Gradient</summary>
+      <description>When on, switching to Glass tints it with the Solid colour or the Gradient you used before. Off = always plain glass.</description>
+    </key>
+    <key name="glass-follow" type="i">
+      <default>0</default>
+      <summary>What Glass carries over</summary>
+      <description>Set when switching to Glass: 0 = nothing, 1 = the Solid colour, 2 = the Gradient.</description>
+    </key>
+    <key name="glass-debug-backdrop" type="i">
+      <default>0</default>
+      <summary>Glass backdrop test mode (developer)</summary>
+      <description>0 = automatic, 1 = never treat the backdrop as empty (old look), 2 = pretend the backdrop is black, with the fix, 3 = pretend the backdrop is black, without the fix.</description>
+    </key>
     <key name="blur-radius-px" type="i">
       <default>3</default>
       <summary>Blur radius</summary>

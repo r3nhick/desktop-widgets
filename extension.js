@@ -322,6 +322,7 @@ class WidgetController {
     this._indicator = null;
     this._workspaceIntegration = new WorkspaceIntegration();
     this._layoutSettings = extension.getSettings();
+    this._lastStyleMode = this._layoutSettings.get_int('style-mode');
     this._interfaceSettings = new Gio.Settings({schema_id: INTERFACE_SCHEMA});
     // org.gnome.Weather exists only when the GNOME Weather app is installed
     // (e.g. missing on Fedora 45 / GNOME 51): the widget then falls back to
@@ -413,7 +414,15 @@ class WidgetController {
       'changed::style-widget-opacity', () => this._scheduleAppearance('rebuild'),
       'changed::style-use-custom-accent', () => this._scheduleAppearance('rebuild'),
       'changed::style-accent-color', () => this._scheduleAppearance('rebuild'),
-      'changed::style-mode', () => this._scheduleAppearance('rebuild'),
+      'changed::style-mode', () => {
+        // Glass only carries over the look of the style it was switched
+        // from (Solid colour / Gradient), never leftovers from earlier use.
+        const mode = this._layoutSettings.get_int('style-mode');
+        if (mode === 0 && this._lastStyleMode !== 0)
+          this._layoutSettings.set_int('glass-follow', this._lastStyleMode === 2 ? 2 : 1);
+        this._lastStyleMode = mode;
+        this._scheduleAppearance('rebuild');
+      },
       'changed::widget-tint', () => this._scheduleAppearance('rebuild'),
       'changed::widget-tint-custom', () => this._scheduleAppearance('rebuild'),
       'changed::widget-tint-use-accent', () => this._scheduleAppearance('rebuild'),
@@ -428,6 +437,9 @@ class WidgetController {
       'changed::spec-strength-pct', () => this._updateAllGlassParams(),
       'changed::blur-radius-px', () => this._updateAllGlassParams(),
       'changed::glass-adaptive', () => this._updateAllGlassParams(),
+      'changed::tint-dark-card', () => this._updateAllGlassParams(),
+      'changed::glass-carry-over', () => this._scheduleAppearance('rebuild'),
+      'changed::glass-debug-backdrop', () => this._updateAllGlassParams(),
       'changed::use-custom-widget-theme', () => this._scheduleAppearance('rebuild'),
       'changed::use-same-theme-for-both', () => this._scheduleAppearance('rebuild'),
       'changed::widget-theme-unified', () => this._scheduleAppearance('rebuild'),
