@@ -1,3 +1,15 @@
 *.broken_after_cleanup
 *.bak
 node_modules/
+
+# Dev-only files (kept locally, not published)
+AGENTS.md
+docs/
+designs/
+design-brief.md
+requirements.md
+ux-brief.md
+ui-progress.md
+opencode.jsonc
+.opencode/
+widget-preview-*.html
