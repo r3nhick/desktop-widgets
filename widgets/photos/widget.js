@@ -8,7 +8,6 @@ import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.j
 
 import { warn } from '../../logger.js';
 import { settingsIconPath } from '../../paths.js';
-import { boxLayoutProps } from '../../utils/gnomeCompat.js';
 import { bindHoverShrink } from '../../lib/buttonBounce.js';
 
 export const type = 'photos';
@@ -292,15 +291,15 @@ export function hasPhoto(widget) {
 };
 
 function buildEmptyState(createLabel, onPick, theme, radius = 16) {
-	const container = new St.BoxLayout(boxLayoutProps({
+	const container = new St.BoxLayout({
 		style_class: 'widget-photo-empty',
-		vertical: true,
+		orientation: Clutter.Orientation.VERTICAL,
 		x_expand: true,
 		y_expand: true,
 		x_align: Clutter.ActorAlign.CENTER,
 		y_align: Clutter.ActorAlign.CENTER,
 		style: 'spacing: 12px;',
-	}));
+	});
 
 	// Same icon as in the settings: dw-image-light / dw-image-dark.
 	// It has no -symbolic suffix, so GTK does not fill it with a solid
@@ -359,8 +358,8 @@ function buildEmptyState(createLabel, onPick, theme, radius = 16) {
 
 const PhotoFrame = GObject.registerClass(
 	class PhotoFrame extends St.Widget {
-		_init(file, sizeKey = 'cover', radius = 16) {
-			super._init({
+		constructor(file, sizeKey = 'cover', radius = 16) {
+			super({
 				style_class: 'widget-photo',
 				x_expand: true,
 				y_expand: true,
@@ -418,7 +417,9 @@ export function render({body, widget, settings, createLabel, onPhotoChange, them
 			const [w, h] = sizeForWidget?.(widget) ?? [0, 0];
 			const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor || 1;
 			boxPx = Math.ceil(Math.max(w, h) * scale);
-		} catch (_e) {}
+		} catch (_e) {
+			// Best-effort probe: boxPx stays 0 and the cover path runs.
+		}
 
 		const frame = new PhotoFrame(null, sizeKey, frameRadius);
 		let frameAlive = true;
@@ -440,8 +441,4 @@ export function render({body, widget, settings, createLabel, onPhotoChange, them
 	};
 
 	body.add_child(buildEmptyState(createLabel, () => openFileChooser(widget, onPhotoChange), theme, radius));
-};
-
-export function cleanup() {
-	// No-op: per-widget photo storage has no global state to clean up.
 };

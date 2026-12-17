@@ -71,6 +71,14 @@ function getSession() {
     return sharedSession;
 }
 
+// GNOME review rule: the shell drops everything enable() created. Abort the
+// pooled requests; getSession() rebuilds the session on the next enable().
+export function shutdownGithub() {
+    sharedSession?.abort();
+    sharedSession = null;
+    profileUrls.clear();
+}
+
 function contributionLevel(count) {
     if (count >= 10) return 4;
     if (count >= 6) return 3;

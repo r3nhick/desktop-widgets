@@ -9,11 +9,10 @@ import St from 'gi://St';
 import { warn } from '../../logger.js';
 import { widgetResourcePath } from '../../paths.js';
 import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js';
-import { boxLayoutProps } from '../../utils/gnomeCompat.js';
 import { SeekBar } from '../../lib/seekBar.js';
 import { createMarquee } from '../../lib/marquee.js';
 import { bounceButton, bindHoverShrink } from '../../lib/buttonBounce.js';
-import { getDataDir, parseCssColor } from '../../utils/ported.js';
+import { cacheTintedSvg, getDataDir, parseCssColor } from '../../utils/ported.js';
 import { isActorDestroyed } from '../../utils/actorLifecycle.js';
 import { lineIndexAt, resolveLyrics } from '../../lib/lyrics.js';
 export const type = 'music';
@@ -57,6 +56,13 @@ const GIF_CANDIDATES = ['pushy.gif', 'pushy2.gif', 'pushy3.gif', 'pushy4.gif', '
 // that sweeps through many GIFs grows the shell's memory without bound.
 const GIF_CACHE_LIMIT = 4;
 const gifFramesCache = new Map();
+// GNOME review rule: the shell drops everything enable() created.
+export function resetMusicCache() {
+	gifFramesCache.clear();
+	emptyGifPathCached = undefined;
+	cachedBus = null;
+	colorEmojiFont = null;
+};
 function cacheGifFrames(path, frames) {
 	if (gifFramesCache.has(path)) {
 		gifFramesCache.delete(path);
@@ -184,7 +190,9 @@ function pixbufFramesAsync(path, onDone) {
 			let advanced = false;
 			try {
 				advanced = iter.advance(null);
-			} catch (_e) {}
+			} catch (_e) {
+				// Truncated GIF: keep the frames decoded so far.
+			}
 			if (!advanced) {
 				onDone(frames);
 				return GLib.SOURCE_REMOVE;
@@ -462,16 +470,11 @@ function controlAccentIcon(theme, iconName, isActive = false) {
 
 	try {
 		if (!Gio.File.new_for_path(cachePath).query_exists(null)) {
-			const [ok, contents] = Gio.File.new_for_path(file).load_contents(null);
-
-			if (ok) {
-				const svg = new TextDecoder().decode(contents)
-					.replace(/stroke="[^"]*"/g, `stroke="${accent}"`)
-					.replace(/fill="(?!none)[^"]*"/g, `fill="${accent}"`);
-
-				GLib.mkdir_with_parents(GLib.path_get_dirname(cachePath), 0o755);
-				Gio.File.new_for_path(cachePath).replace_contents(svg, null, false, Gio.FileCreateFlags.NONE, null);
-			};
+			// First use: tint in the background, show the plain icon meanwhile.
+			cacheTintedSvg(file, cachePath, svg => svg
+				.replace(/stroke="[^"]*"/g, `stroke="${accent}"`)
+				.replace(/fill="(?!none)[^"]*"/g, `fill="${accent}"`));
+			return controlIcon(theme, iconName, isActive);
 		};
 
 		return Gio.FileIcon.new(Gio.File.new_for_path(cachePath));
@@ -560,12 +563,12 @@ function createCard(theme, createLabel, widgetWidth, widgetHeight) {
 	card._gifPath = null;
 	card._coverSize = cover;
 
-	card.container = new St.BoxLayout(boxLayoutProps({
+	card.container = new St.BoxLayout({
 		x_expand: true,
 		y_expand: true,
 		y_align: Clutter.ActorAlign.CENTER,
 		style: `spacing: ${gap}px;`,
-	}));
+	});
 
 	// Bin wrapper so the lyrics overlay can cover the WHOLE widget instead
 	// of only the cover-art preview: the card is the lower layer, the lyrics
@@ -666,21 +669,21 @@ function createCard(theme, createLabel, widgetWidth, widgetHeight) {
 	// Panel structure: vertical box with badge header row at top and lyrics
 	// feed below, maximizing vertical space while keeping the music icon
 	// visible and clickable in the top-right corner.
-	card.lyricsPanel = new St.BoxLayout(boxLayoutProps({
-		vertical: true,
+	card.lyricsPanel = new St.BoxLayout({
+		orientation: Clutter.Orientation.VERTICAL,
 		x_expand: true,
 		y_expand: true,
 		visible: false,
 		reactive: true,
 		// Minimal padding for maximum lyrics viewport.
 		style: `border-radius: ${coverRadius}px; padding: 2px 10px 2px 10px;`,
-	}));
+	});
 
 	// Compact badge row: music icon in top-right, minimal height.
-	const badgeRow = new St.BoxLayout(boxLayoutProps({
+	const badgeRow = new St.BoxLayout({
 		x_expand: true,
 		style: 'height: 24px;',
-	}));
+	});
 	card._lyricsBadge = new St.Button({
 		child: new St.Icon({
 			gicon: controlIcon(theme, 'music', true),
@@ -704,12 +707,12 @@ function createCard(theme, createLabel, widgetWidth, widgetHeight) {
 		y_expand: true,
 	});
 
-	card._lyricsBox = new St.BoxLayout(boxLayoutProps({
-		vertical: true,
+	card._lyricsBox = new St.BoxLayout({
+		orientation: Clutter.Orientation.VERTICAL,
 		// Normal spacing for readable multi-line wrapped lyrics.
 		// Top/bottom padding prevents text clipping at container edges.
 		style: 'spacing: 3px; padding: 8px 0px 8px 0px;',
-	}));
+	});
 	card._lyricsScroll = new St.ScrollView({
 		x_expand: true,
 		y_expand: true,
@@ -956,12 +959,12 @@ function createCard(theme, createLabel, widgetWidth, widgetHeight) {
 	// indicator. The note responds to the active state (accent color, full
 	// opacity) just like text lines do.
 	function buildPauseDots(timeMs) {
-		const row = new St.BoxLayout(boxLayoutProps({
-			vertical: false,
+		const row = new St.BoxLayout({
+			orientation: Clutter.Orientation.HORIZONTAL,
 			x_align: Clutter.ActorAlign.START,
 			y_align: Clutter.ActorAlign.CENTER,
 			style: `height: ${Math.round(lyrFont * 1.4)}px;`,
-		}));
+		});
 
 		const noteSize = Math.round(lyrFont * 1.1);
 		const note = new St.Label({
@@ -987,18 +990,16 @@ function createCard(theme, createLabel, widgetWidth, widgetHeight) {
 				// (set via row.opacity in applyRow).
 				return;
 			};
-			try {
-				if (St.Settings.get().enable_animations) {
-					note.ease({
-						scale_x: 1.15,
-						scale_y: 1.15,
-						duration: 800,
-						mode: Clutter.AnimationMode.EASE_IN_OUT_SINE,
-						autoReverse: true,
-						repeatCount: -1,
-					});
-				};
-			} catch (error) {};
+			if (St.Settings.get().enable_animations) {
+				note.ease({
+					scale_x: 1.15,
+					scale_y: 1.15,
+					duration: 800,
+					mode: Clutter.AnimationMode.EASE_IN_OUT_SINE,
+					autoReverse: true,
+					repeatCount: -1,
+				});
+			};
 		};
 
 		if (card._lyricsSynced) {
@@ -1381,11 +1382,11 @@ function createCard(theme, createLabel, widgetWidth, widgetHeight) {
 		};
 	};
 
-	card.column = new St.BoxLayout(boxLayoutProps({
-		vertical: true,
+	card.column = new St.BoxLayout({
+		orientation: Clutter.Orientation.VERTICAL,
 		x_expand: true,
 		style: 'spacing: 4px;',
-	}));
+	});
 
 	card.title = createLabel('', 'widget-music-title', `font-size: ${titleFont}px; font-weight: 800; color: ${theme.text};`);
 	card.title.clutter_text.single_line_mode = true;
@@ -1408,9 +1409,9 @@ function createCard(theme, createLabel, widgetWidth, widgetHeight) {
 	// Natural width only, so the glyph sits right after the text instead of
 	// being pushed to the far edge (the label still ellipsizes if needed).
 	card.title.x_expand = false;
-	card.titleRow = new St.BoxLayout(boxLayoutProps({
+	card.titleRow = new St.BoxLayout({
 		x_expand: true,
-	}));
+	});
 	// Long titles/artists scroll like Apple Music instead of ending in "…".
 	card.titleMarquee = createMarquee(card.title, {expand: false});
 	card.titleRow.add_child(card.titleMarquee.actor);
@@ -1420,10 +1421,10 @@ function createCard(theme, createLabel, widgetWidth, widgetHeight) {
 	card.artist.clutter_text.single_line_mode = true;
 	card.artist.clutter_text.ellipsize = Pango.EllipsizeMode.END;
 
-	card.times = new St.BoxLayout(boxLayoutProps({
+	card.times = new St.BoxLayout({
 		x_expand: true,
 		style: 'spacing: 10px;',
-	}));
+	});
 
 	card.timeElapsed = createLabel('0:00', 'widget-music-time', `font-size: ${timeFont}px; color: ${theme.muted};`);
 	card.timeElapsed.x_align = Clutter.ActorAlign.START;
@@ -1470,10 +1471,10 @@ function createCard(theme, createLabel, widgetWidth, widgetHeight) {
 		card.timeElapsed.text = formatUs(Math.round(length * f));
 	};
 
-	card.controls = new St.BoxLayout(boxLayoutProps({
+	card.controls = new St.BoxLayout({
 		style: 'spacing: 2px;',
 		x_align: Clutter.ActorAlign.CENTER,
-	}));
+	});
 
 	// The repeat control is painted in the widget accent color (system accent
 	// or style-accent-color), per the reference look.
@@ -1604,12 +1605,12 @@ function createCard(theme, createLabel, widgetWidth, widgetHeight) {
 		const displayLength = hasTrack ? length : 0;
 		card._lastLength = displayLength;
 		card.timeTotal.text = displayLength > 0 ? formatUs(displayLength) : '0:00';
-		card.slider.setLength?.(displayLength);
+		card.slider.setLength(displayLength);
 		// Skipped while dragging (SeekBar guards inside, paints _dragPos).
 
 		if (!seekPreview) {
 			card.timeElapsed.text = hasTrack ? formatUs(position) : '0:00';
-			card.slider.setPosition?.(hasTrack ? position : 0);
+			card.slider.setPosition(hasTrack ? position : 0);
 		};
 
 		// Inactive widget guard: players like VLC/Amberol keep Can* = true
@@ -1643,7 +1644,7 @@ function createCard(theme, createLabel, widgetWidth, widgetHeight) {
 		card.btnNext.button.opacity = control && (canNext || forceNext) ? 255 : dimmed;
 
 		const seekable = control && (length > 0 || playing) && (canSeek || canPlay || canPause);
-		card.slider.setEnabled?.(seekable);
+		card.slider.setEnabled(seekable);
 		// The bar stays reactive even when it cannot seek: hover must still
 		// animate its thickness (the user expectations), while drag attempts
 		// bail out inside SeekBar's own press guard (disabled/lengthless).

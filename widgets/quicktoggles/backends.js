@@ -8,6 +8,7 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
+import {warn} from '../../logger.js';
 import {POWER_PROFILES, nextPowerProfile} from '../../lib/quickToggles.js';
 
 const CONFIRM_TIMEOUT_MS = 4000;
@@ -27,7 +28,7 @@ function dbusProxy(bus, name, path, iface, onChange) {
                     proxy.connect('notify::g-name-owner', onChange);
                     resolve(proxy);
                 } catch (e) {
-                    console.warn(`[desktop-widgets quick toggles] ${name}: ${e.message}`);
+                    qtWarn(`${name}: ${e.message}`);
                     resolve(null);
                 }
             });
@@ -53,16 +54,24 @@ function setProp(proxy, iface, name, variant) {
     });
 }
 
+// One throttled warning per message (logger.js), not raw console output.
+function qtWarn(message) {
+    warn(`quicktoggles:${message}`, `[desktop-widgets quick toggles] ${message}`);
+}
+
 // ── GSettings toggles ─────────────────────────────────────────────────────
 function settingsBackend(schemaId, key, read, write) {
     let settings = null;
+    let handlerId = 0;
     return {
         start(changed) {
             settings = settingsIfExists(schemaId);
-            settings?.connect(`changed::${key}`, changed);
+            handlerId = settings ? settings.connect(`changed::${key}`, changed) : 0;
         },
         stop() {
-            settings?.run_dispose();
+            if (settings && handlerId)
+                settings.disconnect(handlerId);
+            handlerId = 0;
             settings = null;
         },
         state() {
@@ -106,7 +115,7 @@ function wifiBackend() {
                     }
                 }));
             } catch (e) {
-                console.warn(`[desktop-widgets quick toggles] NetworkManager: ${e.message}`);
+                qtWarn(`NetworkManager: ${e.message}`);
                 return;
             }
             if (!alive) {
@@ -125,14 +134,14 @@ function wifiBackend() {
             client = null;
         },
         state() {
-            const devices = client?.get_devices?.() ?? [];
-            const wifi = devices.filter(d => d.get_device_type?.() === NM.DeviceType.WIFI);
+            const devices = client?.get_devices() ?? [];
+            const wifi = devices.filter(d => d.get_device_type() === NM.DeviceType.WIFI);
             if (!client || wifi.length === 0)
                 return {available: false, active: false};
             const active = client.wireless_enabled && client.wireless_hardware_enabled;
             let ssid = null;
             for (const dev of wifi) {
-                const bytes = dev.active_access_point?.get_ssid?.();
+                const bytes = dev.active_access_point?.get_ssid();
                 if (bytes) {
                     ssid = NM.utils_ssid_to_utf8(bytes.get_data());
                     break;
@@ -160,7 +169,7 @@ function bluetoothBackend() {
     const ids = [];
     const watched = new WeakSet();
     const watchDevices = () => {
-        const store = client?.get_devices?.();
+        const store = client?.get_devices();
         for (let i = 0; store && i < store.get_n_items(); i++) {
             const device = store.get_item(i);
             if (!watched.has(device)) {
@@ -185,7 +194,7 @@ function bluetoothBackend() {
                     'notify::default-adapter-state', 'device-added', 'device-removed'])
                     ids.push(client.connect(signal, changedCb));
             } catch (e) {
-                console.warn(`[desktop-widgets quick toggles] GnomeBluetooth: ${e.message}`);
+                qtWarn(`GnomeBluetooth: ${e.message}`);
             }
             rfkill = await dbusProxy(Gio.BusType.SESSION, 'org.gnome.SettingsDaemon.Rfkill',
                 '/org/gnome/SettingsDaemon/Rfkill', 'org.gnome.SettingsDaemon.Rfkill', changedCb);
@@ -206,7 +215,7 @@ function bluetoothBackend() {
                 return {available: false, active: false};
             const active = !!client?.default_adapter_powered;
             let devices = 0;
-            const store = client?.get_devices?.();
+            const store = client?.get_devices();
             for (let i = 0; store && i < store.get_n_items(); i++)
                 devices += store.get_item(i).connected ? 1 : 0;
             return {available: true, active, detail: devices};
@@ -273,7 +282,7 @@ function mixerBackend(kind) {
                 Gvc = (await import('gi://Gvc')).default;
                 control = Volume.getMixerControl();
             } catch (e) {
-                console.warn(`[desktop-widgets quick toggles] mixer: ${e.message}`);
+                qtWarn(`mixer: ${e.message}`);
                 return;
             }
             ids.push(control.connect(kind === 'sink' ? 'default-sink-changed' : 'default-source-changed', rewire));
@@ -381,13 +390,13 @@ class Hub {
                 try {
                     backend.start(() => this._queueEmit());
                 } catch (e) {
-                    console.warn(`[desktop-widgets quick toggles] start: ${e.message}`);
+                    qtWarn(`start: ${e.message}`);
                 }
             }
         }
         return () => {
             this._subscribers.delete(callback);
-            if (this._subscribers.size === 0 && !this._stopSource) {
+            if (this._subscribers.size === 0 && this._started && !this._stopSource) {
                 this._stopSource = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
                     this._stopSource = 0;
                     if (this._subscribers.size === 0)
@@ -396,6 +405,16 @@ class Hub {
                 });
             }
         };
+    }
+
+    // Drop every source and backend; the hub is not reusable afterwards.
+    destroy() {
+        if (this._stopSource) {
+            GLib.source_remove(this._stopSource);
+            this._stopSource = 0;
+        }
+        this._stop();
+        this._subscribers.clear();
     }
 
     _stop() {
@@ -409,7 +428,9 @@ class Hub {
         for (const backend of Object.values(this._backends)) {
             try {
                 backend.stop();
-            } catch (_e) {}
+            } catch (_e) {
+                // One broken backend must not block the others.
+            }
         }
     }
 
@@ -423,7 +444,7 @@ class Hub {
                 try {
                     callback();
                 } catch (e) {
-                    console.warn(`[desktop-widgets quick toggles] update: ${e.message}`);
+                    qtWarn(`update: ${e.message}`);
                 }
             }
             return GLib.SOURCE_REMOVE;
@@ -482,7 +503,7 @@ class Hub {
                         finish(true);
                 })
                 .catch(e => {
-                    console.warn(`[desktop-widgets quick toggles] ${id}: ${e.message}`);
+                    qtWarn(`${id}: ${e.message}`);
                     finish(false);
                 });
         });
@@ -493,4 +514,12 @@ let hub = null;
 export function getHub() {
     hub ??= new Hub();
     return hub;
+}
+
+// GNOME review rule: the shell drops everything enable() created.
+export function destroyHub() {
+    if (!hub)
+        return;
+    hub.destroy();
+    hub = null;
 }

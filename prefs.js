@@ -412,7 +412,7 @@ export default class WidgetsPrefs extends ExtensionPreferences {
         // everything tracked (GSettings handlers, debounces, one-shot timers).
         window.connect('close-request', () => {
             for (const page of this._pages)
-                page?.destroy?.();
+                page?.destroy();
 
             this._pages = [];
 
@@ -861,6 +861,7 @@ export default class WidgetsPrefs extends ExtensionPreferences {
             css_classes: ['error'],
             hexpand: false,
             vexpand: false,
+            tooltip_text: _('Remove'),
         });
 
         const shortcutGroup = new Adw.PreferencesGroup({
@@ -1235,7 +1236,7 @@ export default class WidgetsPrefs extends ExtensionPreferences {
                 throw new Error(_('Could not write the file'));
             };
 
-            this._refreshPresetList?.();
+            this._refreshPresetList();
         } catch (error) {
             this._showError(_('Could not save the layout'), error.message);
         };
@@ -1259,7 +1260,7 @@ export default class WidgetsPrefs extends ExtensionPreferences {
             };
 
             writeLayout(settings, parsed.widgets);
-            this._refreshPresetList?.();
+            this._refreshPresetList();
         } catch (error) {
             this._showError(_('Could not restore the layout'), error.message);
         };
@@ -1282,7 +1283,7 @@ export default class WidgetsPrefs extends ExtensionPreferences {
                 };
 
                 file.delete(null);
-                this._refreshPresetList?.();
+                this._refreshPresetList();
             } catch (error) {
                 this._showError(_('Could not delete the layout'), error.message);
             };
@@ -2511,6 +2512,7 @@ export default class WidgetsPrefs extends ExtensionPreferences {
         const headerBar = new Adw.HeaderBar();
         const closeButton = new Gtk.Button({
             icon_name: 'window-close-symbolic',
+            tooltip_text: _('Close'),
         });
         closeButton.connect('clicked', () => dialog.close());
         headerBar.pack_end(closeButton);
@@ -2892,10 +2894,14 @@ export default class WidgetsPrefs extends ExtensionPreferences {
         const fgOf = widget => {
             try {
                 return widget.get_color(); // GTK 4.10+
-            } catch (_e) {}
+            } catch (_e) {
+                // Older GTK: fall back to the style context below.
+            }
             try {
                 return widget.get_style_context().get_color();
-            } catch (_e) {}
+            } catch (_e) {
+                // No colour in the style context: use white.
+            }
             return toRgba('#ffffff');
         };
 
@@ -3082,8 +3088,8 @@ export default class WidgetsPrefs extends ExtensionPreferences {
 
         for (const key of ['widget-tint', 'widget-tint-custom', 'widget-tint-use-accent',
             'style-use-custom-accent', 'style-accent-color'])
-            this._trackSignal?.(settings, settings.connect(`changed::${key}`, sync));
-        this._trackSignal?.(iface, iface.connect('changed::accent-color', sync));
+            this._trackSignal(settings, settings.connect(`changed::${key}`, sync));
+        this._trackSignal(iface, iface.connect('changed::accent-color', sync));
         sync();
 
         group.add(accentRow);
@@ -3529,7 +3535,7 @@ export default class WidgetsPrefs extends ExtensionPreferences {
             }[current] ?? _('Custom mix of the sliders below');
         };
         for (const key of Object.keys(GLASS_PRESETS.regular))
-            this._trackSignal?.(settings, settings.connect(`changed::${key}`, syncPreset));
+            this._trackSignal(settings, settings.connect(`changed::${key}`, syncPreset));
         syncPreset();
         glassGroup.add(presetRow);
 

@@ -252,7 +252,9 @@ function renderMediumTimer({body, theme, sizeForWidget, widget}) {
 				const ty = Math.round((box.y2 - box.y1) / 2 - inkMid);
 				if (label.translation_y !== ty)
 					label.translation_y = ty;
-			} catch (_e) {}
+			} catch (_e) {
+				// Not laid out yet: nothing to measure.
+			}
 		};
 		label.connect('notify::allocation', centerInk);
 		label.clutter_text.connect('notify::allocation', centerInk);

@@ -10,11 +10,8 @@ import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.j
 import { clamp } from '../../utils.js';
 import { isActorDestroyed } from '../../utils/ported.js';
 import { warn } from '../../logger.js';
-import { boxLayoutProps } from '../../utils/gnomeCompat.js';
 import { createPageIndicator } from '../../lib/pageIndicator.js';
 import { createHoldWatch, BUTTON3_MASK } from '../../lib/pager.js';
-
-const EXTENSION_PATH = GLib.path_get_dirname(GLib.path_get_dirname(GLib.path_get_dirname(import.meta.url.replace('file://', ''))));
 
 export const type = 'calendar';
 export const label = 'Calendar';
@@ -56,6 +53,11 @@ const VIEW_EVENTS = 1;
 // open view must survive that instead of snapping back to the calendar
 // page (in-memory only: a shell restart starts on the calendar view).
 let lastCalendarView = VIEW_CALENDAR;
+
+// GNOME review rule: the shell drops everything enable() created.
+export function resetCalendarView() {
+	lastCalendarView = VIEW_CALENDAR;
+};
 
 export class CalendarEventsClient {
   constructor() {
@@ -336,9 +338,7 @@ function localeCalendarInfo() {
 	} catch (_error) {
 	};
 
-	const shellFirstDay = typeof Shell.util_get_week_start === 'function'
-		? Number(Shell.util_get_week_start())
-		: NaN;
+	const shellFirstDay = Number(Shell.util_get_week_start());
 
 	return {
 		firstDay: Number.isInteger(shellFirstDay) && shellFirstDay >= 0 && shellFirstDay <= 6
@@ -545,18 +545,18 @@ function buildGrid(options) {
 		weekendColor = null,
 		cellsInteractive = true,
 	} = options;
-	const grid = new St.BoxLayout(boxLayoutProps({
-		vertical: true,
+	const grid = new St.BoxLayout({
+		orientation: Clutter.Orientation.VERTICAL,
 		style_class: 'widget-calendar-grid',
 		x_expand: true,
 		x_align: Clutter.ActorAlign.CENTER,
 		style: `spacing: ${gap}px;`,
-	}));
-	const weekdayRow = new St.BoxLayout(boxLayoutProps({
+	});
+	const weekdayRow = new St.BoxLayout({
 		style_class: 'widget-calendar-row',
 		x_expand: true,
 		style: `spacing: ${gap}px;`,
-	}));
+	});
 
 	for (const [column, weekday] of weekdays.entries()) {
 		const nativeDay = (firstDay + column) % 7;
@@ -584,11 +584,11 @@ function buildGrid(options) {
 	let day = 1;
 
 	for (let rowIndex = 0; rowIndex < weekCount; rowIndex++) {
-		const row = new St.BoxLayout(boxLayoutProps({
+		const row = new St.BoxLayout({
 			style_class: 'widget-calendar-row',
 			x_expand: true,
 			style: `spacing: ${gap}px;`,
-		}));
+		});
 
 		for (let column = 0; column < 7; column++) {
 			if ((rowIndex === 0 && column < start) || day > days) {
@@ -644,11 +644,11 @@ export function style(theme) {
 function buildCalendarView(options) {
 	const {createLabel, now, today, weekCount, cellWidth, cellHeight, dayFont, weekdayFont, gap, text, secondary, theme, useAccentColor, weekdays, firstDay, weekend, weekendColor, cellsInteractive = true} = options;
 
-	const view = new St.BoxLayout(boxLayoutProps({
-		vertical: true,
+	const view = new St.BoxLayout({
+		orientation: Clutter.Orientation.VERTICAL,
 		x_expand: true,
 		y_expand: true,
-	}));
+	});
 
 	view.add_child(monthLabel(now, createLabel, dayFont, theme, useAccentColor));
 
@@ -680,12 +680,12 @@ function buildCalendarView(options) {
 function buildEventsView(options) {
 	const {createLabel, eventsClient, now, text, secondary, settings, width, theme} = options;
 
-	const view = new St.BoxLayout(boxLayoutProps({
-		vertical: true,
+	const view = new St.BoxLayout({
+		orientation: Clutter.Orientation.VERTICAL,
 		x_expand: true,
 		y_expand: true,
 		style: 'spacing: 8px;',
-	}));
+	});
 
 	// Header
 	const header = createLabel(
@@ -707,10 +707,10 @@ function buildEventsView(options) {
 	});
 	eventsScroll.set_policy(St.PolicyType.NEVER, St.PolicyType.AUTOMATIC);
 
-	const eventsBox = new St.BoxLayout(boxLayoutProps({
-		vertical: true,
+	const eventsBox = new St.BoxLayout({
+		orientation: Clutter.Orientation.VERTICAL,
 		style: 'spacing: 6px;',
-	}));
+	});
 	eventsScroll.set_child(eventsBox);
 
 	fillEventsBox(eventsBox, {eventsClient, now, secondary, createLabel, settings, text, theme});
@@ -765,11 +765,11 @@ function fillEventsBox(container, {eventsClient, now, secondary, createLabel, se
 		const eventColor = theme?.accent ?? '#ff6600';
 
 		// Event item container - vertical layout like in CALD design
-		const eventItem = new St.BoxLayout(boxLayoutProps({
-			vertical: false,
+		const eventItem = new St.BoxLayout({
+			orientation: Clutter.Orientation.HORIZONTAL,
 			style_class: 'widget-calendar-event-item',
 			style: `spacing: 0;`,
-		}));
+		});
 
 		// Colored vertical indicator line on the left (4px like in Lua)
 		const colorBar = new St.Widget({
@@ -779,11 +779,11 @@ function fillEventsBox(container, {eventsClient, now, secondary, createLabel, se
 		eventItem.add_child(colorBar);
 
 		// Text container (title + subtitle)
-		const textBox = new St.BoxLayout(boxLayoutProps({
-			vertical: true,
+		const textBox = new St.BoxLayout({
+			orientation: Clutter.Orientation.VERTICAL,
 			x_expand: true,
 			style: `spacing: 2px; padding-left: 8px;`,
-		}));
+		});
 
 		// Event title
 		const eventTextLabel = createLabel(
@@ -885,17 +885,17 @@ export function render({body, createLabel, events, sizeForWidget, widget, theme,
 		const dayFont = Math.max(9, Math.min(baseDayFont, Math.round(cellHeight * 0.74)));
 		const weekdayFont = fitWeekdayFontSize(weekdays, cellWidth, dayFont);
 
-		const container = new St.BoxLayout(boxLayoutProps({
+		const container = new St.BoxLayout({
 			x_expand: true,
 			y_expand: true,
 			style: `spacing: 20px;`,
-		}));
+		});
 
-		const left = new St.BoxLayout(boxLayoutProps({
-			vertical: true,
+		const left = new St.BoxLayout({
+			orientation: Clutter.Orientation.VERTICAL,
 			x_expand: true,
 			style: 'spacing: 4px;',
-		}));
+		});
 
 		const weekdayNameColor = useAccentColor ? theme.accent : text;
 		const dayNameLabel = createLabel(
@@ -933,10 +933,10 @@ export function render({body, createLabel, events, sizeForWidget, widget, theme,
 		});
 		eventsScroll.set_policy(St.PolicyType.NEVER, St.PolicyType.AUTOMATIC);
 
-		const eventsBox = new St.BoxLayout(boxLayoutProps({
-			vertical: true,
+		const eventsBox = new St.BoxLayout({
+			orientation: Clutter.Orientation.VERTICAL,
 			style: 'spacing: 4px;',
-		}));
+		});
 		eventsScroll.set_child(eventsBox);
 		left.add_child(eventsScroll);
 
@@ -979,10 +979,10 @@ export function render({body, createLabel, events, sizeForWidget, widget, theme,
 			fillEventsBox(eventsBox, {eventsClient: null, now, secondary, createLabel, settings, text, theme});
 		};
 
-		const right = new St.BoxLayout(boxLayoutProps({
-			vertical: true,
+		const right = new St.BoxLayout({
+			orientation: Clutter.Orientation.VERTICAL,
 			style: 'spacing: 4px;',
-		}));
+		});
 
 		right.set_width(rightWidth);
 		right.add_child(monthLabel(now, createLabel, baseDayFont, theme, useAccentColor, cellWidth / 20));
@@ -1198,7 +1198,9 @@ export function render({body, createLabel, events, sizeForWidget, widget, theme,
 		if (drag?.grab) {
 			try {
 				drag.grab.dismiss();
-			} catch (_e) {}
+			} catch (_e) {
+				// Grab may already be released.
+			}
 			drag.grab = null;
 		}
 	};
@@ -1255,7 +1257,9 @@ export function render({body, createLabel, events, sizeForWidget, widget, theme,
 			drag.lastX = cx;
 			try {
 				drag.grab = global.stage.grab(container);
-			} catch (_e) {}
+			} catch (_e) {
+				// Another grab may be active: the drag runs without one.
+			}
 		}
 		const [x] = event.get_coords();
 		const now = GLib.get_monotonic_time() / 1000;

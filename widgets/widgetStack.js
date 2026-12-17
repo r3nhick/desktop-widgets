@@ -17,7 +17,6 @@ import St from 'gi://St';
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 
-import { boxLayoutProps } from '../utils/gnomeCompat.js';
 import { MAX_STACK_PAGES } from '../lib/widgetTypes.js';
 import { LiquidGlass, RoundedClipEffect } from '../lib/glass.js';
 import { createHoldWatch, BUTTON3_MASK, PAGER_THRESHOLD } from '../lib/pager.js';
@@ -165,8 +164,8 @@ export function attachWidgetStack({
 		});
 
 		const cardSize = entry.size || widget.size || 'default';
-		const cardActor = new St.BoxLayout(boxLayoutProps({
-			vertical: true,
+		const cardActor = new St.BoxLayout({
+			orientation: Clutter.Orientation.VERTICAL,
 			style_class: `widget widget-${entry.type} widget-${entry.type}-${cardSize}`,
 			style: styleForEntry
 				? (styleForEntry(entry) ?? '')
@@ -176,7 +175,7 @@ export function attachWidgetStack({
 			reactive: true,
 			can_focus: true,
 			track_hover: true,
-		}));
+		});
 		cardActor.set_size(cardW, cardH);
 		cardActor.set_position(Math.round((pageW - cardW) / 2), Math.round((pageH - cardH) / 2));
 		pageActor.add_child(cardActor);
@@ -193,13 +192,13 @@ export function attachWidgetStack({
 		attachPageGlass(page);
 		pageActor.connectObject('notify::allocation', () => updatePageGlassGeometry(page), pageActor);
 
-		const body = new St.BoxLayout(boxLayoutProps({
-			vertical: true,
+		const body = new St.BoxLayout({
+			orientation: Clutter.Orientation.VERTICAL,
 			style_class: 'widget-body',
 			x_expand: true,
 			y_expand: true,
 			clip_to_allocation: true,
-		}));
+		});
 		cardActor.add_child(body);
 		page.body = body;
 		decorateBody?.(body, entry);
@@ -278,7 +277,7 @@ export function attachWidgetStack({
 		if (flying || disposed)
 			return;
 		flying = true;
-		const style = paneRoot.get_style?.() ?? null;
+		const style = paneRoot.get_style() ?? null;
 		if (style && /background-color\s*:/.test(style)) {
 			savedStyle = style;
 			paneRoot.set_style(style.replace(/background-color\s*:[^;]*;?/g, 'background-color: rgba(0,0,0,0);'));
@@ -302,10 +301,8 @@ export function attachWidgetStack({
 			return;
 		flying = false;
 		if (clipEffect) {
-			try {
-				if (alive(paneRoot))
-					paneRoot.remove_effect(clipEffect);
-			} catch (_e) {}
+			if (alive(paneRoot))
+				paneRoot.remove_effect(clipEffect);
 			clipEffect = null;
 		}
 		if (savedStyle !== null) {
@@ -324,7 +321,9 @@ export function attachWidgetStack({
 		if (drag?.grab) {
 			try {
 				drag.grab.dismiss();
-			} catch (_e) {}
+			} catch (_e) {
+				// Grab may already be released.
+			}
 			drag.grab = null;
 		}
 	};
@@ -360,14 +359,10 @@ export function attachWidgetStack({
 		const t = timeline;
 		timeline = null;
 		for (const id of timelineIds) {
-			try {
-				t.disconnect(id);
-			} catch (_e) {}
+			t.disconnect(id);
 		}
 		timelineIds = [];
-		try {
-			t.stop();
-		} catch (_e) {}
+		t.stop();
 	};
 
 	// A settle that is still running when a new press arrives (or on
@@ -486,7 +481,9 @@ export function attachWidgetStack({
 				drag.startY = y; // start following from here (no jump)
 				try {
 					drag.grab = global.stage.grab(paneRoot);
-				} catch (_e) {}
+				} catch (_e) {
+					// Another grab may be active: the drag runs without one.
+				}
 				beginFlight();
 			}
 
@@ -555,7 +552,9 @@ export function attachWidgetStack({
 			try {
 				paneRoot.disconnect(capturedId);
 				paneRoot.disconnect(mappedId);
-			} catch (_e) {}
+			} catch (_e) {
+				// Pane may already be destroyed.
+			}
 			for (let i = 1; i < pages.length; i++) {
 				const {actor} = pages[i];
 				if (alive(actor)) {

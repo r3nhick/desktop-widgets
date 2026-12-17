@@ -170,8 +170,8 @@ export const WidgetPickerDialog = GObject.registerClass({
 		'widget-selected': { param_types: [GObject.TYPE_STRING] },
 	},
 }, class WidgetPickerDialog extends Gtk.Window {
-	_init(parent, extensionPath, gettextFn) {
-		super._init({
+	constructor(parent, extensionPath, gettextFn) {
+		super({
 			transient_for: parent,
 			modal: true,
 			default_width: DIALOG_WIDTH,

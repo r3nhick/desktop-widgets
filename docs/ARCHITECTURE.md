@@ -6,6 +6,7 @@ Update this file (`/map`) when structure changes.
 ## Runtime
 - GNOME Shell 50–51 extension, GJS ES modules, no build. UUID `desktop-widgets@r3nhick`, version in `metadata.json`.
 - Two separate processes: **shell** (`extension.js`) and **prefs** (`prefs.js`, GTK4/Adwaita). They talk only through GSettings.
+- Two standalone GTK4/Adwaita scripts run as separate `gjs -m` subprocesses (never imported by the shell): `subprocess/pagesEditor.js` (Widget pages window, spawned from `extension.js` `_openPagesWindow`) and `subprocess/notesEditor.js` (notes editor, spawned from `widgets/notes/widget.js` `launchEditor`). They must not import shell libs; they may only import relative modules that are pure (e.g. `../layoutDoc.js`) and `gi://`.
 - Settings schema: `schemas/org.gnome.shell.extensions.desktop-widgets-r3nhick.gschema.xml` (86 keys). Recompile after edits: `glib-compile-schemas schemas/`.
 
 ## Data flow
@@ -64,7 +65,7 @@ Widgets: applauncher, battery, binaryclock, calendar, clock, digitalclock, folde
 - Cairo/St: `musicControls.js` (icons), `canvasButton.js`, `buttonBounce.js`, `marquee.js`, `seekBar.js`, `pageIndicator.js`, `pager.js`.
 - `gradient.js` (pure) — gradient spec `{dir, colors[2..6]}`, presets, `effectiveGradient`, shader uniforms (`lg_grad`, `lg_stop0..5`).
 - `glass.js` / `widgetGlass.js` — Liquid Glass shader effect. `widgetState.js` — per-widget persisted state. `lyrics.js` — music lyrics fetch. `updates.js` — update check (`update-*` keys).
-- `utils/gnomeCompat.js` — Shell version shims. `utils/screenTimeEngine.js` — screen-time data. `utils/ported.js` — misc ported helpers.
+- `utils/screenTimeEngine.js` — screen-time data. `utils/ported.js` — misc ported helpers.
 - `workspaceIntegration.js` — workspace/overview behaviour. `paths.js` — `assetPath`. `logger.js` — logging.
 
 ## Translations

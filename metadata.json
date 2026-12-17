@@ -1,5 +1,5 @@
 {
-  "description": "Desktop widgets for GNOME Shell in a grid layout: clock, binary clock, calendar, weather, photos, battery rings for your device, and an MPRIS music player. In edit mode you can add, move, resize, and remove widgets directly on your desktop, then style them with custom colors, borders, radius, shadow, and opacity. A fork of Widgets (https://github.com/TheRealSourcer/widgets).",
+  "description": "Desktop widgets for GNOME Shell in a grid layout: clock, binary clock, digital clock, calendar, weather, photos, notes, tasks, timers, battery rings, system monitor, screen time, GitHub activity, an MPRIS music player and Quick Toggles (Wi-Fi, Bluetooth, Do Not Disturb, dark style and more). In edit mode you can add, move, resize and remove widgets directly on your desktop, stack extra pages inside a widget, and style everything with Liquid Glass or solid backgrounds, gradients, tints, accent colors, borders, radius and shadow. A fork of Widgets (https://github.com/TheRealSourcer/widgets).",
   "name": "Desktop widgets",
   "settings-schema": "org.gnome.shell.extensions.desktop-widgets-r3nhick",
   "shell-version": [
@@ -9,6 +9,5 @@
   "gettext-domain": "desktop-widgets@r3nhick",
   "url": "https://github.com/r3nhick/desktop-widgets",
   "uuid": "desktop-widgets@r3nhick",
-  "version": 18,
-  "version-name": "2.1.0"
+  "version-name": "2.2.0"
 }

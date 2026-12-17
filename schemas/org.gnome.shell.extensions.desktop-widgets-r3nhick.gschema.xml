@@ -11,11 +11,6 @@
       <summary>Edit mode</summary>
       <description>Enable widget edit mode to move and remove widgets on the desktop.</description>
     </key>
-    <key name="custom-photo" type="s">
-      <default>''</default>
-      <summary>Custom photo path</summary>
-      <description>Absolute path to a photo to display in the Photos widget instead of the automatic selection. Leave empty to use the automatic rotating photos.</description>
-    </key>
     <key name="photo-size" type="s">
       <default>'cover'</default>
       <summary>Photo size</summary>
@@ -275,11 +270,6 @@
       <default>2</default>
       <summary>Appearance</summary>
       <description>0 = Dark, 1 = Light, 2 = Follow system</description>
-    </key>
-    <key name="roundness-x10" type="i">
-      <default>75</default>
-      <summary>Roundness (×10)</summary>
-      <description>Squircle roundness parameter (20-200). Higher values make corners more circular.</description>
     </key>
     <key name="refract-thickness" type="i">
       <default>30</default>

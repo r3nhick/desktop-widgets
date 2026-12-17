@@ -37,8 +37,8 @@ function clockDigits() {
 
 const BinaryClockFace = GObject.registerClass(
 	class BinaryClockFace extends St.DrawingArea {
-		_init(theme, accentCss) {
-			super._init({
+		constructor(theme, accentCss) {
+			super({
 				x_expand: true,
 				y_expand: true,
 				x_align: Clutter.ActorAlign.FILL,

@@ -6,7 +6,6 @@ import St from 'gi://St';
 
 import { warn } from '../../logger.js';
 import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js';
-import { boxLayoutProps } from '../../utils/gnomeCompat.js';
 
 export const type = 'battery';
 export const label = 'Battery';
@@ -341,6 +340,15 @@ export function onBatteryDevicesChanged(callback) {
 	return () => deviceListeners.delete(callback);
 };
 
+// GNOME review rule: the shell drops everything enable() created.
+export function resetBatteryCache() {
+	cachedDevices = [];
+	cachedSignature = '';
+	refreshPromise = null;
+	lastRefreshAt = 0;
+	deviceListeners.clear();
+};
+
 export function refreshBatteryDevices() {
 	const now = Date.now();
 
@@ -384,8 +392,8 @@ export function refreshBatteryDevices() {
 
 const BatteryRing = GObject.registerClass(
 	class BatteryRing extends St.DrawingArea {
-		_init(device, theme, useAccent) {
-			super._init({style_class: 'widget-battery-ring'});
+		constructor(device, theme, useAccent) {
+			super({style_class: 'widget-battery-ring'});
 			this._percentage = device?.percentage ?? null;
 			if (useAccent && theme?.accent) {
 				// Accent pass-through: system accent or the user's custom
@@ -462,13 +470,13 @@ function batteryPlan(width, height, iconRatio, count) {
 };
 
 function createSlot(device, theme, createLabel, plan, showPercent, useAccent) {
-	const slot = new St.BoxLayout(boxLayoutProps({
-		vertical: true,
+	const slot = new St.BoxLayout({
+		orientation: Clutter.Orientation.VERTICAL,
 		style_class: 'widget-battery-slot',
 		x_expand: true,
 		x_align: Clutter.ActorAlign.CENTER,
 		style: 'spacing: 6px;',
-	}));
+	});
 	const gaugeWidget = new St.Widget({style_class: 'widget-battery-gauge'});
 	const ring = new BatteryRing(device, theme, useAccent);
 	const icon = new St.Icon({
@@ -509,13 +517,13 @@ export function render({body, createLabel, theme, sizeForWidget, widget, setting
 	const iconRatio = ICON_RATIOS[iconKey] ?? ICON_RATIOS.medium;
 	const [width, height] = sizeForWidget(widget);
 	const plan = batteryPlan(width, height, iconRatio, devices.length);
-	const tray = new St.BoxLayout(boxLayoutProps({
+	const tray = new St.BoxLayout({
 		style_class: 'widget-battery-tray',
 		x_expand: true,
 		y_expand: true,
 		y_align: Clutter.ActorAlign.CENTER,
 		style: `spacing: ${plan.gap}px;`,
-	}));
+	});
 
 	for (let index = 0; index < devices.length; index++) {
 		tray.add_child(createSlot(devices[index], theme, createLabel, plan, showPercent, useAccent));

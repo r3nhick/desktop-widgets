@@ -4,9 +4,8 @@ import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
 
 import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js';
-import { boxLayoutProps } from '../../utils/gnomeCompat.js';
 import { widgetResourcePath } from '../../paths.js';
-import { loadJsonFromFileSync } from '../../utils/ported.js';
+import { cacheTintedSvg, loadJsonFromFileAsync } from '../../utils/ported.js';
 import { saveWidgetState, widgetStatePath } from '../../lib/widgetState.js';
 import { attachFollowPager } from '../../lib/pager.js';
 import { isActorDestroyed } from '../../utils/actorLifecycle.js';
@@ -55,6 +54,8 @@ const LUCIDE_ICONS = {
 // Every render of every tile asked the disk (two stats + maybe a rewrite)
 // for the same recolored icon; keep the resulting GIcons in memory.
 const LUCIDE_ICON_CACHE = new Map();
+// widget state file → {metric, view}: the page the user last stopped on.
+const PAGE_POSITIONS = new Map();
 
 function lucideIcon(theme, metricKey) {
   const color = String(theme?.muted ?? '#c0bfbc').trim();
@@ -82,15 +83,9 @@ function lucideIconUncached(color, metricKey) {
 
   try {
     if (!Gio.File.new_for_path(cachePath).query_exists(null)) {
-      const [ok, contents] = Gio.File.new_for_path(file).load_contents(null);
-
-      if (ok) {
-        const svg = new TextDecoder().decode(contents)
-          .replace(/stroke="[^"]*"/g, `stroke="${color}"`);
-
-        GLib.mkdir_with_parents(GLib.path_get_dirname(cachePath), 0o755);
-        Gio.File.new_for_path(cachePath).replace_contents(svg, null, false, Gio.FileCreateFlags.NONE, null);
-      };
+      // First use: tint in the background; the classic icon shows meanwhile.
+      cacheTintedSvg(file, cachePath, svg => svg.replace(/stroke="[^"]*"/g, `stroke="${color}"`));
+      return null;
     };
 
     return Gio.FileIcon.new(Gio.File.new_for_path(cachePath));
@@ -115,12 +110,12 @@ function attachPageDashes({paneRoot, sizeForWidget, widget, count, color, visibl
   // Re-render fills a fresh body but reuses the same wrapper — an old
   // overlay has to go first, or dashes pile up. Runs even when the dashes
   // are disabled, so a stale strip never survives a re-render.
-  let child = paneRoot?.get_first_child?.();
+  let child = paneRoot?.get_first_child();
 
   while (child) {
     const next = child.get_next_sibling();
 
-    if (child.get_name?.() === 'widget-system-page-dashes') {
+    if (child.get_name() === 'widget-system-page-dashes') {
       paneRoot.remove_child(child);
     };
 
@@ -143,13 +138,13 @@ function attachPageDashes({paneRoot, sizeForWidget, widget, count, color, visibl
     }));
   };
 
-  const row = new St.BoxLayout(boxLayoutProps({
+  const row = new St.BoxLayout({
     x_expand: true,
     x_align: Clutter.ActorAlign.CENTER,
     // 8px above the pane's inner bottom edge: nestled in the 16px inset
     // strip, snug below the tile and clear of the pane's rounded border.
     style: `spacing: 5px; margin-bottom: 8px;`,
-  }));
+  });
   dashes.forEach(dash => row.add_child(dash));
 
   // The y-expanding filler above the row pushes it to the strip bottom.
@@ -157,11 +152,11 @@ function attachPageDashes({paneRoot, sizeForWidget, widget, count, color, visibl
   // size there, so the column has to be sized to the strip explicitly —
   // otherwise it shrinks to the row's width and the dashes hug the pane's
   // left edge instead of centering.
-  const column = new St.BoxLayout(boxLayoutProps({
-    vertical: true,
+  const column = new St.BoxLayout({
+    orientation: Clutter.Orientation.VERTICAL,
     x_expand: true,
     y_expand: true,
-  }));
+  });
   column.add_child(new St.Widget({y_expand: true, reactive: false}));
   column.add_child(row);
   column.set_size(paneW, 11);
@@ -192,7 +187,9 @@ function attachPageDashes({paneRoot, sizeForWidget, widget, count, color, visibl
       const effect = new TintEffect();
       effect.setColor(tint.color);
       strip.add_effect_with_name('dw-tint', effect);
-    } catch (_e) {}
+    } catch (_e) {
+      // Tint is cosmetic: a shader failure leaves the strip plain.
+    }
   };
 
   return {
@@ -263,23 +260,37 @@ class SystemMonitor {
   // hwmonN numbering is assigned at boot in probe order, so a fixed
   // hwmon0/1/2 list often picked an NVMe, Wi-Fi or ACPI sensor instead of
   // the CPU. Look the sensor up by its driver name first.
-  findHwmonByName(names) {
+  async findHwmonByName(names) {
     try {
       const dir = Gio.File.new_for_path('/sys/class/hwmon');
-      const en = dir.enumerate_children('standard::name', Gio.FileQueryInfoFlags.NONE, null);
+      const en = await new Promise((resolve, reject) => dir.enumerate_children_async(
+        'standard::name', Gio.FileQueryInfoFlags.NONE, GLib.PRIORITY_DEFAULT, null, (_d, res) => {
+          try {
+            resolve(dir.enumerate_children_finish(res));
+          } catch (e) {
+            reject(e);
+          }
+        }));
       const found = new Map();
-      let info;
-      while ((info = en.next_file(null)) !== null) {
-        const base = `/sys/class/hwmon/${info.get_name()}`;
-        try {
-          const [ok, bytes] = Gio.File.new_for_path(`${base}/name`).load_contents(null);
-          if (!ok) continue;
-          const name = TEXT_DECODER.decode(bytes).trim();
+      for (;;) {
+        const infos = await new Promise((resolve, reject) => en.next_files_async(
+          16, GLib.PRIORITY_DEFAULT, null, (_e, res) => {
+            try {
+              resolve(en.next_files_finish(res));
+            } catch (e) {
+              reject(e);
+            }
+          }));
+        if (infos.length === 0)
+          break;
+        for (const info of infos) {
+          const base = `/sys/class/hwmon/${info.get_name()}`;
+          const name = (await this.readFile(`${base}/name`)).trim();
           const input = `${base}/temp1_input`;
-          if (names.includes(name) && !found.has(name)
+          if (name && names.includes(name) && !found.has(name)
               && Gio.File.new_for_path(input).query_exists(null))
             found.set(name, input);
-        } catch (_e) {}
+        }
       }
       en.close(null);
       // Respect the priority order of `names`.
@@ -290,8 +301,8 @@ class SystemMonitor {
     return null;
   }
 
-  findCpuTempPath() {
-    this.cpuTempPath = this.findHwmonByName(CPU_HWMON_NAMES);
+  async findCpuTempPath() {
+    this.cpuTempPath = await this.findHwmonByName(CPU_HWMON_NAMES);
     if (this.cpuTempPath) return;
     const paths = [
       '/sys/class/hwmon/hwmon0/temp1_input',
@@ -309,8 +320,8 @@ class SystemMonitor {
     }
   }
 
-  findGpuTempPath() {
-    this.gpuTempPath = this.findHwmonByName(GPU_HWMON_NAMES);
+  async findGpuTempPath() {
+    this.gpuTempPath = await this.findHwmonByName(GPU_HWMON_NAMES);
     if (this.gpuTempPath) return;
     const paths = [
       '/sys/class/drm/card0/device/hwmon/hwmon0/temp1_input',
@@ -673,8 +684,8 @@ function createSparkTile(theme, label, value, unit, accentColor, samples, maxVal
     ? 'transparent'
     : (theme.dark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.05)');
   
-  const tile = new St.BoxLayout(boxLayoutProps({
-    vertical: true,
+  const tile = new St.BoxLayout({
+    orientation: Clutter.Orientation.VERTICAL,
     x_expand: false,
     y_expand: false,
     style: `
@@ -684,12 +695,12 @@ function createSparkTile(theme, label, value, unit, accentColor, samples, maxVal
       padding: 6px;
       spacing: 4px;
     `,
-  }));
+  });
 
-  const headerRow = new St.BoxLayout(boxLayoutProps({
+  const headerRow = new St.BoxLayout({
     x_expand: true,
     style: `spacing: 6px;`,
-  }));
+  });
 
   const lucideGIcon = lucideIcon(theme, metricKey);
 
@@ -750,10 +761,10 @@ function createSparkTile(theme, label, value, unit, accentColor, samples, maxVal
 
   tile.add_child(headerRow);
 
-  const valueRow = new St.BoxLayout(boxLayoutProps({
+  const valueRow = new St.BoxLayout({
     x_align: Clutter.ActorAlign.START,
     style: `spacing: 0px;`,
-  }));
+  });
 
   const valueLabel = new St.Label({
     text: value,
@@ -809,13 +820,18 @@ export function render({body, theme, widget, sizeForWidget, paneRoot, settings})
   const statePath = widgetStatePath('system', widget);
   const clampIndex = (value, limit) =>
     Number.isInteger(value) && value >= 0 && value < limit ? value : null;
-  try {
-    const savedPositions = loadJsonFromFileSync(statePath);
-    currentMetric = clampIndex(savedPositions?.metric, 5) ?? currentMetric;
-    currentView = clampIndex(savedPositions?.view, 3) ?? currentView;
-  } catch (e) {
-    // A corrupt page file is a page file from before this feature: fall
-    // through to the defaults rather than breaking the render.
+  // The position lives in memory for the session (re-renders read it back
+  // instantly); after a restart it is loaded from the file without blocking
+  // and applied from the next render on.
+  const savedPositions = PAGE_POSITIONS.get(statePath);
+  currentMetric = clampIndex(savedPositions?.metric, 5) ?? currentMetric;
+  currentView = clampIndex(savedPositions?.view, 3) ?? currentView;
+  if (!PAGE_POSITIONS.has(statePath)) {
+    PAGE_POSITIONS.set(statePath, null);
+    loadJsonFromFileAsync(statePath, saved => {
+      if (saved && !PAGE_POSITIONS.get(statePath))
+        PAGE_POSITIONS.set(statePath, saved);
+    });
   }
   // Round dots or dashes — the global page-indicator-style setting.
   const indicatorStyle = (settings?.get_int('page-indicator-style') ?? 1) === 1 ? 'dash' : 'dot';
@@ -935,12 +951,12 @@ export function render({body, theme, widget, sizeForWidget, paneRoot, settings})
     // end up pointing at the LAST built page — the live-data loop feeds the
     // entering one, like the 2x1 tiles do.
     const buildPage = (metricIndex) => {
-      scrollBox = new St.BoxLayout(boxLayoutProps({
+      scrollBox = new St.BoxLayout({
         x_expand: true,
         y_expand: true,
         // No background - glass effect shows through (border only)
         style: ``,
-      }));
+      });
 
       const config = metricConfigs[metricIndex];
       const samples = monitor.lastData[config.samplesKey] || [];
@@ -1052,6 +1068,7 @@ export function render({body, theme, widget, sizeForWidget, paneRoot, settings})
       commit: (pair) => {
         currentMetric = pair.index;
         // Remember the metric for the next re-render (theme switch...).
+        PAGE_POSITIONS.set(statePath, { ...(PAGE_POSITIONS.get(statePath) ?? {}), metric: currentMetric });
         saveWidgetState(statePath, { metric: currentMetric });
         refreshDashes();
       },
@@ -1120,12 +1137,12 @@ export function render({body, theme, widget, sizeForWidget, paneRoot, settings})
     // between them is the only thing crossing the pane). A plain build
     // (init, theme change) attaches straight to the pane.
     const buildRow = (attachTo, viewIndex) => {
-      currentRow = new St.BoxLayout(boxLayoutProps({
+      currentRow = new St.BoxLayout({
         x_expand: true,
         y_expand: true,
         // No background - glass effect shows through (border only)
         style: `spacing: 10px;`,
-      }));
+      });
 
       const view = viewConfigs[viewIndex];
       tiles = [];
@@ -1256,6 +1273,7 @@ export function render({body, theme, widget, sizeForWidget, paneRoot, settings})
       commit: (pair) => {
         currentView = pair.index;
         // Remember the page for the next re-render (theme switch, resize...).
+        PAGE_POSITIONS.set(statePath, { ...(PAGE_POSITIONS.get(statePath) ?? {}), view: currentView });
         saveWidgetState(statePath, { view: currentView });
         refreshDashes();
       },
@@ -1281,22 +1299,22 @@ export function render({body, theme, widget, sizeForWidget, paneRoot, settings})
   } else if (size === 'large') {
     layoutMode = 'large';
 
-    const tilesGrid = new St.BoxLayout(boxLayoutProps({
-      vertical: true,
+    const tilesGrid = new St.BoxLayout({
+      orientation: Clutter.Orientation.VERTICAL,
       x_expand: true,
       y_expand: true,
       style: `spacing: 10px;`,
-    }));
+    });
 
-    const topRow = new St.BoxLayout(boxLayoutProps({
+    const topRow = new St.BoxLayout({
       x_expand: true,
       style: `spacing: 10px;`,
-    }));
+    });
 
-    const bottomRow = new St.BoxLayout(boxLayoutProps({
+    const bottomRow = new St.BoxLayout({
       x_expand: true,
       style: `spacing: 10px;`,
-    }));
+    });
 
     const cpuExtraInfo = monitor.lastData.cpuTemp > 0 ? `${Math.round(monitor.lastData.cpuTemp)}°C` : null;
     const cpuTile = createSparkTile(theme, 'CPU', '0', '%', accentColor, monitor.lastData.cpuSamples, 1.0, cpuExtraInfo, 'cpu');

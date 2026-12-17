@@ -7,11 +7,9 @@ import St from 'gi://St';
 
 import { warn } from '../../logger.js';
 import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js';
-import { boxLayoutProps } from '../../utils/gnomeCompat.js';
 import { createPageIndicator, indicatorBandHeight } from '../../lib/pageIndicator.js';
 import { createHoldWatch, BUTTON3_MASK } from '../../lib/pager.js';
-
-const EXTENSION_PATH = GLib.path_get_dirname(GLib.path_get_dirname(GLib.path_get_dirname(import.meta.url.replace('file://', ''))));
+import { widgetResourcePath } from '../../paths.js';
 
 export const type = 'weather';
 export const label = 'Weather';
@@ -58,7 +56,9 @@ function shellWeatherLocations() {
 			const schema = Gio.SettingsSchemaSource.get_default()?.lookup('org.gnome.shell.weather', true);
 			if (schema?.has_key('locations'))
 				shellWeatherSettings = new Gio.Settings({settings_schema: schema});
-		} catch (_e) {}
+		} catch (_e) {
+			// The weather schema is optional.
+		}
 	};
 	return shellWeatherSettings?.get_value('locations') ?? null;
 };
@@ -195,9 +195,9 @@ function forecastSeries(info, nowMs) {
 		const hour = date.getHours();
 		const minute = date.getMinutes();
 		const dayStart = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
-		const maxN = tempNumber(formatTemperature(forecast.get_temp_max?.()));
-		const minN = tempNumber(formatTemperature(forecast.get_temp_min?.()));
-		const tempN = tempNumber(formatTemperature(forecast.get_temp?.()));
+		const maxN = tempNumber(formatTemperature(forecast.get_temp_max()));
+		const minN = tempNumber(formatTemperature(forecast.get_temp_min()));
+		const tempN = tempNumber(formatTemperature(forecast.get_temp()));
 		const dayKey = dayStart;
 
 		if (!dayMap.has(dayKey)) {
@@ -265,7 +265,7 @@ function todayStartMs(nowMs) {
 };
 
 function forecastSymbolicIcon(forecast) {
-	return String(forecast.get_symbolic_icon_name?.() ?? forecast.get_icon_name?.() ?? 'weather-clear');
+	return String(forecast.get_symbolic_icon_name() ?? forecast.get_icon_name() ?? 'weather-clear');
 };
 
 function sampleHourly(hourly) {
@@ -338,7 +338,9 @@ function summaryOrIconLabel(summary, iconName) {
 	let unknownTr = 'Unknown';
 	try {
 		unknownTr = GLib.dgettext('libgweather-4.0', 'Unknown');
-	} catch (_e) {}
+	} catch (_e) {
+		// The libgweather domain may be absent.
+	}
 	const unknown = !text || text === '-' || /^unknown$/i.test(text) || text === unknownTr;
 	if (!unknown)
 		return summary;
@@ -436,21 +438,21 @@ function buildHourlyStrip(hours, theme, createLabel, stripScale, cellCount, opts
 	const tempWeight = opts.tempWeight ?? 700;
 	const timeColor = opts.timeColor ?? theme.muted;
 	const spacing = opts.spacing ?? 6;
-	const strip = new St.BoxLayout(boxLayoutProps({
+	const strip = new St.BoxLayout({
 		style_class: 'widget-weather-hourly',
 		x_expand: true,
 		x_align: Clutter.ActorAlign.FILL,
 		style: `spacing: ${Math.round(spacing * stripScale)}px;`,
-	}));
+	});
 
 	for (let index = 0; index < cellCount; index++) {
 		const hour = hours[index];
-		const cell = new St.BoxLayout(boxLayoutProps({
-			vertical: true,
+		const cell = new St.BoxLayout({
+			orientation: Clutter.Orientation.VERTICAL,
 			style_class: 'widget-weather-hour',
 			x_expand: true,
 			y_align: Clutter.ActorAlign.CENTER,
-		}));
+		});
 
 		const timeLabel = createLabel(
 			hour ? hour.label : '',
@@ -512,18 +514,18 @@ function buildHeader(rendered, theme, createLabel, scale, opts = {}) {
 	const condWeight = opts.condWeight ?? 700;
 	const condIcon = opts.condIcon ?? false;
 	const condIconSize = opts.condIconSize ?? 16;
-	const left = new St.BoxLayout(boxLayoutProps({
-		vertical: true,
+	const left = new St.BoxLayout({
+		orientation: Clutter.Orientation.VERTICAL,
 		x_align: Clutter.ActorAlign.START,
 		style: 'spacing: 0px;',
-	}));
+	});
 
 	// City name with navigation icon
-	const cityRow = new St.BoxLayout(boxLayoutProps({
-		vertical: false,
+	const cityRow = new St.BoxLayout({
+		orientation: Clutter.Orientation.HORIZONTAL,
 		x_align: Clutter.ActorAlign.START,
 		style: 'spacing: 6px;',
-	}));
+	});
 
 	cityRow.add_child(createLabel(
 		rendered.location,
@@ -532,7 +534,7 @@ function buildHeader(rendered, theme, createLabel, scale, opts = {}) {
 
 	// Navigation icon (use white or black based on theme)
 	const iconName = theme.dark ? 'navigation-white' : 'navigation-black';
-	const iconPath = `${EXTENSION_PATH}/icons/widgets_settings/weather/${iconName}.svg`;
+	const iconPath = widgetResourcePath('weather', `${iconName}.svg`);
 	const iconFile = Gio.File.new_for_path(iconPath);
 	
 	if (iconFile.query_exists(null)) {
@@ -552,26 +554,26 @@ function buildHeader(rendered, theme, createLabel, scale, opts = {}) {
 		'widget-weather-temp-main',
 		`color: ${tempColor}; font-size: ${scaledFont(tempFont, scale)}px; font-weight: ${tempWeight};`));
 
-	const right = new St.BoxLayout(boxLayoutProps({
-		vertical: true,
+	const right = new St.BoxLayout({
+		orientation: Clutter.Orientation.VERTICAL,
 		x_align: Clutter.ActorAlign.END,
 		y_align: Clutter.ActorAlign.START,
 		style: 'spacing: 0px;',
-	}));
+	});
 	// Apple Weather layout: icon, condition and H/L share ONE left edge
 	// inside a block that is pinned to the right edge of the card. Each
 	// line used to be right-aligned on its own, so a shorter H/L line sat
 	// indented under the condition. Horizontal rows with an expanding
 	// spacer do the pinning (cross-axis alignment is not relied upon).
-	const block = new St.BoxLayout(boxLayoutProps({
-		vertical: true,
+	const block = new St.BoxLayout({
+		orientation: Clutter.Orientation.VERTICAL,
 		style: 'spacing: 0px;',
-	}));
+	});
 	// A plain horizontal row packs its child at the start (left). No
 	// expanding spacer inside: x_expand would propagate up to the block
 	// and it would stop hugging the right edge.
 	const leftAligned = actor => {
-		const row = new St.BoxLayout(boxLayoutProps({}));
+		const row = new St.BoxLayout({});
 		row.add_child(actor);
 		return row;
 	};
@@ -595,11 +597,11 @@ function buildHeader(rendered, theme, createLabel, scale, opts = {}) {
 		block.add_child(leftAligned(new St.Icon(iconParams)));
 	};
 
-	const condRow = new St.BoxLayout(boxLayoutProps({
+	const condRow = new St.BoxLayout({
 		x_align: Clutter.ActorAlign.START,
 		y_align: Clutter.ActorAlign.CENTER,
 		style: 'spacing: 4px;',
-	}));
+	});
 
 	condRow.add_child(createLabel(
 		rendered.summary,
@@ -618,7 +620,7 @@ function buildHeader(rendered, theme, createLabel, scale, opts = {}) {
 	// Explicit x_expand=false stops the labels' x_expand (createLabel sets
 	// it) from propagating up: only the spacer takes the free width.
 	block.x_expand = false;
-	const anchor = new St.BoxLayout(boxLayoutProps({x_expand: true}));
+	const anchor = new St.BoxLayout({x_expand: true});
 	anchor.add_child(new St.Widget({x_expand: true}));
 	anchor.add_child(block);
 	right.add_child(anchor);
@@ -628,12 +630,12 @@ function buildHeader(rendered, theme, createLabel, scale, opts = {}) {
 	// to a spacer. Fixed widths are used instead of layout-manager
 	// homogeneous settings: St/Clutter allocation quirks made the left
 	// column disappear with those.
-	const header = new St.BoxLayout(boxLayoutProps({
+	const header = new St.BoxLayout({
 		style_class: 'widget-weather-header',
 		x_expand: true,
 		y_align: Clutter.ActorAlign.START,
 		style: 'spacing: 8px;',
-	}));
+	});
 
 	if (opts.equalColumnWidth) {
 		left.set_width(opts.equalColumnWidth);
@@ -743,12 +745,12 @@ function buildTempBar(day, allDays, trackWidth = 110, {theme = null, currentTemp
 };
 
 function buildWeekList(days, theme, createLabel, scale, barWidth = 110, fill = false, currentTemp = null) {
-	const list = new St.BoxLayout(boxLayoutProps({
-		vertical: true,
+	const list = new St.BoxLayout({
+		orientation: Clutter.Orientation.VERTICAL,
 		style_class: 'widget-weather-week',
 		style: `spacing: ${Math.round(4 * scale)}px;`,
 		clip_to_allocation: true,
-	}));
+	});
 
 	// With fill the list itself claims every free pixel under the hourly
 	// strip, and its rows split that height equally — the card has no empty
@@ -758,13 +760,13 @@ function buildWeekList(days, theme, createLabel, scale, barWidth = 110, fill = f
 	};
 
 	for (const day of days) {
-		const row = new St.BoxLayout(boxLayoutProps({
+		const row = new St.BoxLayout({
 			style_class: 'widget-weather-day-row',
 			x_expand: true,
 			x_align: Clutter.ActorAlign.FILL,
 			y_align: Clutter.ActorAlign.CENTER,
 			style: `spacing: ${Math.round(4 * scale)}px;`,
-		}));
+		});
 
 		// With fill the rows share the leftover height of the card equally,
 		// so the week list reaches the bottom edge with no empty gap.
@@ -824,11 +826,11 @@ function buildCompactRegime(body, rendered, theme, createLabel, scale, tempColor
 	// the arrow joins the name on the same visual line through the box's
 	// cross-axis centering (vertical-align: middle), no absolute
 	// positioning and no manual margins.
-	const cityRow = new St.BoxLayout(boxLayoutProps({
-		vertical: false,
+	const cityRow = new St.BoxLayout({
+		orientation: Clutter.Orientation.HORIZONTAL,
 		x_align: Clutter.ActorAlign.START,
 		style: 'spacing: 5px;',
-	}));
+	});
 
 	cityRow.add_child(createLabel(
 		rendered.location,
@@ -837,7 +839,7 @@ function buildCompactRegime(body, rendered, theme, createLabel, scale, tempColor
 
 	// Navigation icon (use white or black based on theme)
 	const iconName = theme.dark ? 'navigation-white' : 'navigation-black';
-	const iconPath = `${EXTENSION_PATH}/icons/widgets_settings/weather/${iconName}.svg`;
+	const iconPath = widgetResourcePath('weather', `${iconName}.svg`);
 	const iconFile = Gio.File.new_for_path(iconPath);
 
 	if (iconFile.query_exists(null)) {
@@ -863,11 +865,11 @@ function buildCompactRegime(body, rendered, theme, createLabel, scale, tempColor
 	const tempFont = Math.min(scaledFont(48, scale), 56);
 	const tint = tempColor ?? theme.accent;
 
-	const tempRow = new St.BoxLayout(boxLayoutProps({
-		vertical: false,
+	const tempRow = new St.BoxLayout({
+		orientation: Clutter.Orientation.HORIZONTAL,
 		x_align: Clutter.ActorAlign.START,
 		style: 'spacing: 1px;',
-	}));
+	});
 
 	const digitsLabel = createLabel(
 		String(rendered.temp ?? '--').replace('°', ''),
@@ -899,13 +901,13 @@ function buildCompactRegime(body, rendered, theme, createLabel, scale, tempColor
 	// packing tight against it.
 	body.add_child(new St.Widget({y_expand: true}));
 
-	const bottom = new St.BoxLayout(boxLayoutProps({
-		vertical: true,
+	const bottom = new St.BoxLayout({
+		orientation: Clutter.Orientation.VERTICAL,
 		x_align: Clutter.ActorAlign.START,
 		// Removed y_align: END and bottomLift margin — content naturally sits
 		// in the middle now that the spacer below (not above) pushes it up.
 		style: `spacing: 2px;`,
-	}));
+	});
 	const iconParams = {
 		style_class: 'widget-weather-icon',
 		style: `icon-size: ${scaledFont(24, scale)}px; icon-shadow: 0 2px 4px rgba(0, 0, 0, 0.42);`,
@@ -998,31 +1000,31 @@ export function render({body, widget, createLabel, theme, weather, weatherLocati
 		// theme text.
 		const pages = [];
 
-		const conditionsPage = new St.BoxLayout(boxLayoutProps({
-			vertical: true,
+		const conditionsPage = new St.BoxLayout({
+			orientation: Clutter.Orientation.VERTICAL,
 			x_expand: true,
 			y_expand: true,
-		}));
+		});
 		buildCompactRegime(conditionsPage, renderedWeather, theme, createLabel, compactScale, tempColor, settings);
 		pages.push(conditionsPage);
 
-		const hoursPage = new St.BoxLayout(boxLayoutProps({
-			vertical: true,
+		const hoursPage = new St.BoxLayout({
+			orientation: Clutter.Orientation.VERTICAL,
 			x_expand: true,
 			y_expand: true,
-		}));
+		});
 		const hourly = renderedWeather.hourly ?? [];
 		if (hourly.length > 0) {
 			// Two rows of two cells (the mockup look) — a 2x2 grid of
 			// upcoming hours, vertically centered on the page. Each cell
 			// reuses the hourly strip cell: time, icon, temperature.
 			const rowIndexes = [0, 2];
-			const hoursGrid = new St.BoxLayout(boxLayoutProps({
-				vertical: true,
+			const hoursGrid = new St.BoxLayout({
+				orientation: Clutter.Orientation.VERTICAL,
 				x_expand: true,
 				x_align: Clutter.ActorAlign.FILL,
 				style: `spacing: ${Math.round(8 * compactScale)}px;`,
-			}));
+			});
 
 			rowIndexes.forEach(rowIndex => {
 				const rowHours = hourly.slice(rowIndex, rowIndex + 2);
@@ -1142,7 +1144,9 @@ export function render({body, widget, createLabel, theme, weather, weatherLocati
 			if (drag?.grab) {
 				try {
 					drag.grab.dismiss();
-				} catch (_e) {}
+				} catch (_e) {
+					// Grab may already be released.
+				}
 				drag.grab = null;
 			}
 		};
@@ -1182,7 +1186,9 @@ export function render({body, widget, createLabel, theme, weather, weatherLocati
 				drag.lastX = cx;
 				try {
 					drag.grab = global.stage.grab(pageStack);
-				} catch (_e) {}
+				} catch (_e) {
+					// Another grab may be active: the drag runs without one.
+				}
 			}
 			const [x] = event.get_coords();
 			const now = GLib.get_monotonic_time() / 1000;

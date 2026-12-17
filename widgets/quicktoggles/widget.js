@@ -2,17 +2,19 @@
 // Design: designs/round-3/a1-hierarchy-fixed.html (A1 · Hierarchy + fixes).
 // Requirements: requirements.md, design-brief.md.
 
+import Atk from 'gi://Atk';
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import St from 'gi://St';
-import {Extension, gettext as _, ngettext} from 'resource:///org/gnome/shell/extensions/extension.js';
+import {gettext as _, ngettext} from 'resource:///org/gnome/shell/extensions/extension.js';
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as Util from 'resource:///org/gnome/shell/misc/util.js';
 
 import {COMPACT_NAMES, SIZE_LAYOUT, SUPPORTED_SIZES, gridRows, parseItems, tileLayout, toggleInfo, visibleItems} from '../../lib/quickToggles.js';
 import {cssColorToRgba} from '../../utils/ported.js';
-import {boxLayoutProps} from '../../utils/gnomeCompat.js';
 import {bindHoverShrink} from '../../lib/buttonBounce.js';
+import {EXTENSION_PATH} from '../../paths.js';
 import {getHub} from './backends.js';
 
 export const type = 'quicktoggles';
@@ -25,10 +27,8 @@ const PREFS_PAGE = 'quick-toggles-widget';
 const LONG_PRESS_MS = 600;
 const FAILURE_SHOW_MS = 3000;
 
-const EXTENSION_DIR = GLib.path_get_dirname(GLib.path_get_dirname(
-    GLib.path_get_dirname(GLib.filename_from_uri(import.meta.url)[0])));
 const KEEP_AWAKE_ICON = Gio.FileIcon.new(Gio.File.new_for_path(
-    GLib.build_filenamev([EXTENSION_DIR, 'icons', 'quicktoggles', 'keep-awake-symbolic.svg'])));
+    GLib.build_filenamev([EXTENSION_PATH, 'icons', 'quicktoggles', 'keep-awake-symbolic.svg'])));
 
 function iconFor(id, state) {
     const on = state.active;
@@ -90,7 +90,7 @@ function openSettingsPanel(id) {
 
 function openOwnPrefs(settings) {
     settings?.set_string('open-prefs-page', PREFS_PAGE);
-    Extension.lookupByURL(import.meta.url)?.openPreferences();
+    Main.extensionManager.openExtensionPrefs('desktop-widgets@r3nhick', '', {});
 }
 
 export function style(theme) {
@@ -110,7 +110,9 @@ export function contextMenuItems({body, settings}) {
                 items.push({label: _('%s settings…').format(nameFor(id)), activate: () => openSettingsPanel(id)});
                 break;
             }
-        } catch (_e) {}
+        } catch (_e) {
+            // Tile may be unmapped mid-rebuild.
+        }
     }
     items.push({label: _('Choose toggles…'), activate: () => openOwnPrefs(settings)});
     return items;
@@ -123,8 +125,15 @@ export function render({body, widget, theme, settings, sizeForWidget}) {
     const hub = getHub();
     const text = theme.text;
     const dark = theme.dark !== false;
+    const useAccent = settings?.get_boolean('quicktoggles-use-accent-color') ?? false;
+    const accent = theme.accent || '#3584e4';
+    // Icon on an accent disc: white or black, whichever reads better.
+    const accentIcon = (() => {
+        const [r, g, b] = (cssColorToRgba(accent, 1).match(/[\d.]+/g) ?? []).map(Number);
+        return (0.299 * r + 0.587 * g + 0.114 * b) > 160 ? 'rgba(0,0,0,0.85)' : '#ffffff';
+    })();
 
-    const root = new St.BoxLayout(boxLayoutProps({vertical: true, x_expand: true, y_expand: true, style: 'spacing: 10px;'}));
+    const root = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, x_expand: true, y_expand: true, style: 'spacing: 10px;'});
     body.add_child(root);
     body._qtTiles = [];
 
@@ -177,9 +186,9 @@ export function render({body, widget, theme, settings, sizeForWidget}) {
             + (mode === 'card' ? ' padding: 12px;' : (hasPlate ? ' padding: 0 10px;' : '')));
 
         // Disc: on = filled with the text colour, icon inverted (fix 1).
-        const iconColor = dark ? 'rgba(0,0,0,0.85)' : '#ffffff';
+        const iconColor = useAccent ? accentIcon : (dark ? 'rgba(0,0,0,0.85)' : '#ffffff');
         t.disc.set_style(`width: ${discSize}px; height: ${discSize}px; border-radius: ${discSize / 2}px;`
-            + (on ? ` background-color: ${text};` : ` border: 1.5px solid ${cssColorToRgba(text, 0.55)};`));
+            + (on ? ` background-color: ${useAccent ? accent : text};` : ` border: 1.5px solid ${cssColorToRgba(text, 0.55)};`));
         const icon = iconFor(id, state);
         if (typeof icon === 'string')
             t.icon.icon_name = icon;
@@ -205,6 +214,7 @@ export function render({body, widget, theme, settings, sizeForWidget}) {
             }
         }
         t.button.accessible_name = `${nameFor(id)}: ${status}`;
+        t.button.accessible_role = Atk.Role.TOGGLE_BUTTON;
         t.button.reactive = state.available;
         t.button.opacity = state.available ? 255 : 97;
     };
@@ -254,14 +264,14 @@ export function render({body, widget, theme, settings, sizeForWidget}) {
                 reactive: true,
             });
             const vertical = mode !== 'row' && mode !== 'icon';
-            const content = new St.BoxLayout(boxLayoutProps({
-                vertical,
+            const content = new St.BoxLayout({
+                orientation: vertical ? Clutter.Orientation.VERTICAL : Clutter.Orientation.HORIZONTAL,
                 x_expand: true,
                 y_expand: mode === 'card',
                 y_align: mode === 'card' ? Clutter.ActorAlign.FILL : Clutter.ActorAlign.CENTER,
                 x_align: (mode === 'row' || mode === 'card') ? Clutter.ActorAlign.FILL : Clutter.ActorAlign.CENTER,
                 style: `spacing: ${mode === 'stack' ? 5 : 11}px;`,
-            }));
+            });
             button.set_child(content);
 
             const discWrap = new St.Widget({
@@ -287,11 +297,11 @@ export function render({body, widget, theme, settings, sizeForWidget}) {
                 // card: labels sit at the bottom under the disc
                 if (mode === 'card')
                     content.add_child(new St.Widget({y_expand: true}));
-                const labels = new St.BoxLayout(boxLayoutProps({
-                    vertical: true,
+                const labels = new St.BoxLayout({
+                    orientation: Clutter.Orientation.VERTICAL,
                     x_expand: true,
                     y_align: mode === 'card' ? Clutter.ActorAlign.END : Clutter.ActorAlign.CENTER,
-                }));
+                });
                 name = new St.Label({x_expand: true});
                 if (mode === 'stack')
                     name.x_align = Clutter.ActorAlign.CENTER;
@@ -311,6 +321,13 @@ export function render({body, widget, theme, settings, sizeForWidget}) {
             button.connect('notify::pressed', () => {
                 if (button.pressed)
                     pressedAt = GLib.get_monotonic_time();
+                if (!St.Settings.get().enable_animations) {
+                    const s = button.pressed ? 0.94 : 1;
+                    disc.remove_transition('scale-x');
+                    disc.remove_transition('scale-y');
+                    disc.set_scale(s, s);
+                    return;
+                }
                 disc.ease({scale_x: button.pressed ? 0.94 : 1, scale_y: button.pressed ? 0.94 : 1,
                     duration: button.pressed ? 80 : 160, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
             });
@@ -322,7 +339,7 @@ export function render({body, widget, theme, settings, sizeForWidget}) {
                 else
                     activate(id);
             });
-            bindHoverShrink(button); // same hover as the other widgets' buttons
+            bindHoverShrink(button, 0.94); // softer than the 0.85 other widgets use
             for (const signal of ['key-focus-in', 'key-focus-out'])
                 button.connect(signal, () => paint(id));
 

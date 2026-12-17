@@ -192,12 +192,8 @@ export function render({ body, widget, theme, sizeForWidget }) {
         }
 
         if (sizeWatch) {
-            try {
-                body.disconnect(sizeWatch.width);
-                body.disconnect(sizeWatch.height);
-            } catch (e) {
-                // Ignore disconnect errors (body already gone)
-            }
+            body.disconnect(sizeWatch.width);
+            body.disconnect(sizeWatch.height);
             sizeWatch = null;
         }
 
@@ -439,12 +435,8 @@ export function render({ body, widget, theme, sizeForWidget }) {
         }
 
         if (sizeWatch) {
-            try {
-                body.disconnect(sizeWatch.width);
-                body.disconnect(sizeWatch.height);
-            } catch (e) {
-                // Ignore disconnect errors (body already gone)
-            }
+            body.disconnect(sizeWatch.width);
+            body.disconnect(sizeWatch.height);
             sizeWatch = null;
         }
 
@@ -454,11 +446,7 @@ export function render({ body, widget, theme, sizeForWidget }) {
         }
 
         if (fileMonitor) {
-            try {
-                fileMonitor.cancel();
-            } catch (e) {
-                // Ignore cancel errors
-            }
+            fileMonitor.cancel();
             fileMonitor = null;
         }
     });

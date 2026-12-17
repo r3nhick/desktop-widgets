@@ -47,15 +47,16 @@ import * as StopwatchWidget from './widgets/stopwatch/widget.js';
 import * as FolderWidget from './widgets/folder/widget.js';
 import * as TimerWidget from './widgets/timer/widget.js';
 import { configureLogger, resetLogger, warn } from './logger.js';
-import { assetPath } from './paths.js';
+import { assetPath, EXTENSION_PATH } from './paths.js';
 import { LiquidGlass, TintEffect } from './lib/glass.js';
 import { resolveTint, TILE as TINT_TILE } from './lib/tintPalette.js';
 import { UpdateChecker } from './lib/updates.js';
+import { shutdownLyrics } from './lib/lyrics.js';
+import { destroyHub } from './widgets/quicktoggles/backends.js';
 import { createHoldWatch, BUTTON1_MASK } from './lib/pager.js';
 // (The screen-time engine runs inside the screentime widget; extension.js no
 // longer pauses it on fullscreen — fullscreen is real screen time.)
 import { clamp } from './utils.js';
-import { boxLayoutProps } from './utils/gnomeCompat.js';
 import { WorkspaceIntegration } from './workspaceIntegration.js';
 import { LAYOUT_KEY, LAYOUT_VERSION, layoutJson } from './layoutDoc.js';
 import { macColors } from './lib/colors.js';
@@ -66,7 +67,6 @@ import { isActorDestroyed, parseCssColor } from './utils/ported.js';
 import { attachWidgetStack, makeStackEntry } from './widgets/widgetStack.js';
 import { WIDGET_TYPE_LABELS, GALLERY_HINTS, MAX_STACK_PAGES as STACK_PAGE_LIMIT } from './lib/widgetTypes.js';
 
-const EXTENSION_PATH = GLib.path_get_dirname(GLib.filename_from_uri(import.meta.url)[0]);
 const GRID_SIZE = 20;
 const WIDGET_GAP = 15;
 const SNAP_DISTANCE = 12;
@@ -607,7 +607,7 @@ class WidgetController {
       'changed::github-username', () => this._scheduleAppearance('refresh'),
       'changed::binaryclock-use-accent-color', () => this._scheduleAppearance('refresh'),
       'changed::quicktoggles-items', () => this._scheduleAppearance('refresh'),
-      'changed::quicktoggles-use-accent-color', () => this._updateAllGlassParams(),
+      'changed::quicktoggles-use-accent-color', () => this._scheduleAppearance('refresh'),
       'changed::style-border-radius', () => this._scheduleAppearance('rebuild'),
       'changed::style-border-width', () => this._scheduleAppearance('rebuild'),
       'changed::style-background', () => this._scheduleAppearance('rebuild'),
@@ -624,7 +624,6 @@ class WidgetController {
       'changed::appearance', () => this._scheduleAppearance('rebuild'),
       // Glass parameters can be updated in place without rebuilding widgets.
       // These changes sync the glass backdrop immediately for live slider feedback.
-      'changed::roundness-x10', () => this._updateAllGlassParams(),
       'changed::refract-thickness', () => this._updateAllGlassParams(),
       'changed::refract-ior-x100', () => this._updateAllGlassParams(),
       'changed::refract-scale', () => this._updateAllGlassParams(),
@@ -738,18 +737,39 @@ class WidgetController {
   // Re-aligns every glass pane with its widget's stage rect and makes it
   // re-attach its wallpaper (monitor list, layer position may have changed).
   _resyncAllGlass() {
-    for (const view of this._views?.values?.() ?? []) {
+    for (const view of this._views?.values() ?? []) {
       if (view.glass) {
         view.glass._monitorIndex = -1; // forces a fresh wallpaper copy
         this._updateGlassParamsForView(view);
         this._updateGlassGeometryForView(view);
       };
-      view._stackPrism?.restyle?.();
-      view._stackPrism?.updateGlassGeometry?.();
+      view._stackPrism?.restyle();
+      view._stackPrism?.updateGlassGeometry();
     };
   };
 
+  // One-shot timers/idles that must not outlive the extension: tracked and
+  // removed in destroy(). The callback may return GLib.SOURCE_CONTINUE.
+  _later(delayMs, callback, {idle = false} = {}) {
+    if (!this._laterSources)
+      this._laterSources = new Set();
+    const wrapped = () => {
+      const result = callback();
+      if (result !== GLib.SOURCE_CONTINUE)
+        this._laterSources?.delete(id);
+      return result ?? GLib.SOURCE_REMOVE;
+    };
+    const id = idle
+      ? GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, wrapped)
+      : GLib.timeout_add(GLib.PRIORITY_DEFAULT, delayMs, wrapped);
+    this._laterSources.add(id);
+    return id;
+  };
+
   destroy() {
+    for (const proc of this._pagesWindows?.values() ?? [])
+      try { proc.force_exit(); } catch (_e) { /* process may already be gone */ }
+    this._pagesWindows = null;
     // Glass is now destroyed automatically with widget actors
     if (this._startupCompleteId) {
       Main.layoutManager.disconnect(this._startupCompleteId);
@@ -779,6 +799,18 @@ class WidgetController {
       this._animationsPaused = false;
       this._setWidgetAnimationsPaused(false);
     }
+
+    for (const id of this._laterSources ?? [])
+      GLib.source_remove(id);
+    this._laterSources = null;
+
+    if (this._dragGuides) {
+      for (const guide of this._dragGuides) {
+        if (!isActorDestroyed(guide))
+          guide.destroy();
+      }
+    }
+    this._dragGuides = null;
 
     for (const record of Object.values(this._debounceTimers)) {
       if (record?.id) GLib.source_remove(record.id);
@@ -825,7 +857,7 @@ class WidgetController {
 
     this._cancelActiveDrag();
 
-    this._editModeMenuItem?.destroy?.();
+    this._editModeMenuItem?.destroy();
     this._indicator?.destroy();
     this._indicator = null;
     this._editModeMenuItem = null;
@@ -1140,9 +1172,8 @@ class WidgetController {
 
     // 1. Pause SystemMonitor polling
     try {
-      if (SystemWidget && SystemWidget.monitor && typeof SystemWidget.monitor.pausePolling === 'function') {
+      if (SystemWidget && SystemWidget.monitor)
         SystemWidget.monitor.pausePolling();
-      }
     } catch (e) {
       warn('system-monitor', `Failed to pause SystemMonitor: ${e}`);
     }
@@ -1176,9 +1207,8 @@ class WidgetController {
 
     // 1. Resume SystemMonitor polling
     try {
-      if (SystemWidget && SystemWidget.monitor && typeof SystemWidget.monitor.resumePolling === 'function') {
+      if (SystemWidget && SystemWidget.monitor)
         SystemWidget.monitor.resumePolling();
-      }
     } catch (e) {
       warn('system-monitor', `Failed to resume SystemMonitor: ${e}`);
     }
@@ -1239,8 +1269,8 @@ class WidgetController {
       return true;
     };
 
-    const appId = metaWindow.get_gtk_application_id?.() ?? '';
-    const wmClass = metaWindow.get_wm_class?.() ?? '';
+    const appId = metaWindow.get_gtk_application_id() ?? '';
+    const wmClass = metaWindow.get_wm_class() ?? '';
     const dingToken = /(^|[._-])ding($|[._-])/i;
 
     if (!dingToken.test(appId) && !dingToken.test(wmClass)) {
@@ -1628,7 +1658,7 @@ class WidgetController {
         onPageChange: (page) => {
           view._stackStartPage = page;
           if (this._editMode && view) {
-            GLib.timeout_add(GLib.PRIORITY_DEFAULT, 50, () => {
+            this._later(50, () => {
               if (this._views.get(view.widget.id) === view)
                 this._syncEditControls(view.widget, false);
               return GLib.SOURCE_REMOVE;
@@ -1647,10 +1677,12 @@ class WidgetController {
   _disposeStack(view) {
     if (!view?._stackPrism)
       return;
-    view._stackStartPage = view._stackPrism.getActivePage?.() ?? 0;
+    view._stackStartPage = view._stackPrism.getActivePage() ?? 0;
     try {
       view._stackPrism.dispose();
-    } catch (_e) {}
+    } catch (_e) {
+      // Teardown must not abort the rest of dispose.
+    }
     view._stackPrism = null;
   };
 
@@ -1789,7 +1821,7 @@ class WidgetController {
       if (view.widget.type === type && view.body)
         this._safeFillWidgetBody(view.widget, view.body);
       try {
-        view._stackPrism?.refill?.(pageType => pageType === type);
+        view._stackPrism?.refill(pageType => pageType === type);
       } catch (error) {
         warn('stack-refill', `Stacked ${type} pages failed to refresh: ${error.message}`);
       };
@@ -1835,7 +1867,7 @@ class WidgetController {
       // clicks, so the rail yields (non-reactive). In usage mode, the
       // rail catches drags for flipping between stacked pages.
       // Only refresh widgets that actually have a stack prism attached.
-      view._stackPrism?.refresh?.();
+      view._stackPrism?.refresh();
 
       if (enabled) {
         if (!view.draggable) {
@@ -2557,7 +2589,7 @@ class WidgetController {
       this._saveWidgets();
       
       // Completely rebuild the widget and stack with new sizes
-      GLib.timeout_add(GLib.PRIORITY_DEFAULT, 280, () => {
+      this._later(280, () => {
         const currentView = this._views.get(widget.id);
         if (!currentView || !currentView.body) {
           return GLib.SOURCE_REMOVE;
@@ -2609,7 +2641,7 @@ class WidgetController {
     // The old body stays put during the ease (clip_to_allocation makes it
     // reflow smoothly with the box). Re-render once the ease has fully
     // settled so fonts and internals land on final allocations.
-    GLib.timeout_add(GLib.PRIORITY_DEFAULT, 260, () => {
+    this._later(260, () => {
       const currentView = this._views.get(widget.id);
 
       if (!currentView || !currentView.body) {
@@ -2649,7 +2681,7 @@ class WidgetController {
     // Stacked pages of refreshable types are re-rendered in place too.
     const REFRESHABLE = ['battery', 'calendar', 'digitalclock', 'photos', 'weather', 'github', 'system', 'clock', 'binaryclock', 'quicktoggles'];
     for (const view of this._views.values())
-      view._stackPrism?.refill?.(type => REFRESHABLE.includes(type));
+      view._stackPrism?.refill(type => REFRESHABLE.includes(type));
 
     for (const [id, view] of this._views) {
       if (!['battery', 'calendar', 'digitalclock', 'photos', 'weather', 'github', 'system', 'clock', 'binaryclock', 'quicktoggles'].includes(view.widget.type)) {
@@ -2687,8 +2719,8 @@ class WidgetController {
     };
 
     const [width, height] = this._sizeFor(widget);
-    const actorParams = boxLayoutProps({
-      vertical: true,
+    const actorParams = {
+      orientation: Clutter.Orientation.VERTICAL,
       // Size-specific class (widget-system-small …): some widgets style
       // differently per size (system 1x1 reserves room for the page dashes).
       // _syncWidgetSizeClass keeps it in step when the widget resizes.
@@ -2696,7 +2728,7 @@ class WidgetController {
       reactive: true,
       can_focus: true,
       track_hover: true,
-    });
+    };
     const style = this._styleForWidget(widget);
 
     if (style) {
@@ -2740,13 +2772,13 @@ class WidgetController {
       wrapper.add_child(glass);
     }
 
-    const body = new St.BoxLayout(boxLayoutProps({
-      vertical: true,
+    const body = new St.BoxLayout({
+      orientation: Clutter.Orientation.VERTICAL,
       style_class: 'widget-body',
       x_expand: true,
       y_expand: true,
       clip_to_allocation: true,
-    }));
+    });
     actor.add_child(body);
 
     wrapper.add_child(actor);
@@ -2796,7 +2828,7 @@ class WidgetController {
       return;
     };
     view._glassSyncQueued = true;
-    GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+    this._later(0, () => {
       view._glassSyncQueued = false;
       if (!this._views.has(view.widget.id) || isActorDestroyed(view.actor)) {
         return GLib.SOURCE_REMOVE;
@@ -2804,7 +2836,7 @@ class WidgetController {
       this._updateGlassGeometryForView(view);
       this._updateStackGlassGeometry(view);
       return GLib.SOURCE_REMOVE;
-    });
+    }, {idle: true});
   };
 
   _updateGlassGeometryForView(view) {
@@ -2844,7 +2876,7 @@ class WidgetController {
       return;
     };
 
-    GLib.timeout_add(GLib.PRIORITY_DEFAULT, 100, () => {
+    this._later(100, () => {
       this._ensureGlassGeometry(view, attempt + 1);
       return GLib.SOURCE_REMOVE;
     });
@@ -2912,14 +2944,6 @@ class WidgetController {
       solid: false,
     };
 
-    // Quick Toggles › "Use accent color": a light accent wash over the whole
-    // glass pane (the discs stay neutral).
-    if (widget?.type === 'quicktoggles' && s.get_boolean('quicktoggles-use-accent-color') && !gradient) {
-      params.tint = parseCssColor(widgetAccentColor(s, this._interfaceSettings));
-      params.tintBottom = null;
-      params.tintAlpha = Math.max(params.tintAlpha, 0.22);
-    }
-
     if (gradient) {
       params.gradient = gradientUniforms(gradient);
       params.tintBottom = null;
@@ -2955,7 +2979,7 @@ class WidgetController {
 
       if (style) styled.set_style(style);
 
-      view._stackPrism?.restyle?.();
+      view._stackPrism?.restyle();
     };
 
     this._updateAllGlassParams();
@@ -2972,7 +2996,7 @@ class WidgetController {
 
       // Slider drags reach the stacked pages without a rebuild: restyle()
       // re-derives each page card's skin and re-arms its glass pane params.
-      view._stackPrism?.restyle?.();
+      view._stackPrism?.restyle();
     }
   }
 
@@ -3057,7 +3081,7 @@ class WidgetController {
   // Follows the stacked pages' glass panes after wrapper-level moves and
   // size changes (the panes' stage rects derive from the wrapper's own).
   _updateStackGlassGeometry(view) {
-    view._stackPrism?.updateGlassGeometry?.();
+    view._stackPrism?.updateGlassGeometry();
   };
 
   // Adds or removes the view-level glass pane for one widget without a full
@@ -3323,11 +3347,7 @@ const sizeMenuManager = view.sizeMenuManager ?? new PopupMenu.PopupMenuManager(v
 sizeMenuManager.addMenu(sizeMenu);
 view.sizeMenuManager = sizeMenuManager;
 
-let sizeMenuDestroyed = false;
 let lastAutoClose = 0;
-sizeMenu.actor.connect('destroy', () => {
-  sizeMenuDestroyed = true;
-});
 sizeMenu.connect('open-state-changed', (_menu, isOpen) => {
   if (!isOpen) {
     lastAutoClose = Date.now();
@@ -3417,7 +3437,7 @@ sizeButton.connectObject('clicked', () => {
 }, this);
 
 sizeButton.connectObject('destroy', () => {
-  if (!sizeMenuDestroyed && sizeMenu) {
+  if (sizeMenu && !isActorDestroyed(sizeMenu.actor)) {
     sizeMenu.destroy();
   };
 }, this);
@@ -3783,9 +3803,9 @@ sizeButton.connectObject('destroy', () => {
 
       // Don't start a drag when the press lands on an edit-mode overlay button
       // (remove/pin/size/photo) — let the button handle its own click.
-      const pressTarget = event.get_source?.() ?? event.get_target?.();
+      const pressTarget = event.get_source() ?? event.get_target?.();
       const editButtons = [view.removeButton, view.pinButton, view.sizeButton, view.photoButton].filter(Boolean);
-      if (pressTarget && editButtons.some(btn => pressTarget === btn || btn.contains?.(pressTarget))) {
+      if (pressTarget && editButtons.some(btn => pressTarget === btn || btn.contains(pressTarget))) {
         return Clutter.EVENT_PROPAGATE;
       };
 
@@ -4206,7 +4226,9 @@ sizeButton.connectObject('destroy', () => {
     if (this._dragGrab) {
       try {
         this._dragGrab.dismiss();
-      } catch (_e) {}
+      } catch (_e) {
+        // Grab may already be released.
+      }
       this._dragGrab = null;
     };
 
@@ -4385,7 +4407,7 @@ sizeButton.connectObject('destroy', () => {
     // Widget-in-widget: add / remove pages above or below this widget.
     const stackItem = new PopupMenu.PopupMenuItem(_('Widget pages'));
     stackItem.connectObject('activate', () => {
-      this._openStackPanel(view);
+      this._openPagesWindow(view);
     }, this);
     menu.addMenuItem(stackItem);
 
@@ -4569,7 +4591,7 @@ sizeButton.connectObject('destroy', () => {
     if (style)
       (view.box ?? view.actor).set_style(style);
     this._updateGlassParamsForView(view);
-    view._stackPrism?.restyle?.();
+    view._stackPrism?.restyle();
   };
 
   _destroyContextMenu(view) {
@@ -4665,10 +4687,10 @@ sizeButton.connectObject('destroy', () => {
 
   // Full-width dashed «Add page above / below» row.
   _stackPanelAddButton(text, theme, enabled, fn) {
-    const box = new St.BoxLayout(boxLayoutProps({
+    const box = new St.BoxLayout({
       x_align: Clutter.ActorAlign.CENTER,
       style: 'spacing: 8px;',
-    }));
+    });
     const color = enabled ? theme.accent : theme.muted;
     box.add_child(new St.Icon({
       icon_name: 'list-add-symbolic',
@@ -4702,11 +4724,11 @@ sizeButton.connectObject('destroy', () => {
   // for added pages: move up / move down / delete. A click on the row
   // shows that page on the desktop.
   _createStackPageRow({view, theme, entry, title, subtitle, isMain, isActive, canUp, canDown, onShow, onMove, onDelete}) {
-    const row = new St.BoxLayout(boxLayoutProps({
+    const row = new St.BoxLayout({
       x_expand: true,
       reactive: true,
       can_focus: true,
-    }));
+    });
     row.accessible_name = title;
 
     const fill = theme.dark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.035)';
@@ -4743,12 +4765,12 @@ sizeButton.connectObject('destroy', () => {
     row.add_child(thumb);
 
     // Name + where it sits
-    const text = new St.BoxLayout(boxLayoutProps({
-      vertical: true,
+    const text = new St.BoxLayout({
+      orientation: Clutter.Orientation.VERTICAL,
       x_expand: true,
       y_align: Clutter.ActorAlign.CENTER,
       style: 'spacing: 2px;',
-    }));
+    });
     const titleLabel = this._label(title, 'widget-text',
       `font-size: 14px; font-weight: 700; color: ${theme.text};`);
     titleLabel.clutter_text.ellipsize = Pango.EllipsizeMode.END;
@@ -4767,10 +4789,10 @@ sizeButton.connectObject('destroy', () => {
     };
 
     if (!isMain) {
-      const actions = new St.BoxLayout(boxLayoutProps({
+      const actions = new St.BoxLayout({
         y_align: Clutter.ActorAlign.CENTER,
         style: 'spacing: 4px;',
-      }));
+      });
       const up = this._stackPanelIconButton('go-up-symbolic', _('Move up'), theme, {enabled: canUp, size: 28});
       const down = this._stackPanelIconButton('go-down-symbolic', _('Move down'), theme, {enabled: canDown, size: 28});
       const del = this._stackPanelIconButton('user-trash-symbolic', _('Delete page'), theme, {danger: true, size: 28});
@@ -4794,6 +4816,70 @@ sizeButton.connectObject('destroy', () => {
   // Header (title, page count, close), the column of pages in flip order —
   // pages above, the main widget, pages below — with «Add page above» on
   // top and «Add page below» at the bottom, a how-to-flip hint and Done.
+  // "Widget pages" as a separate GTK4 window (subprocess/pagesEditor.js): it edits
+  // widget.stack in layout-json and the shell rebuilds the stack on change.
+  // Widget type → preview SVG path (the same files as the old gallery cards).
+  _stackWidgetIconPaths() {
+    const names = {
+      applauncher: 'app_launcher.svg', battery: 'battery.svg', binaryclock: 'binary_clock.svg',
+      calendar: 'calendar.svg', clock: 'clock.svg', digitalclock: 'digidal_clock.svg', folder: 'folder.svg',
+      github: 'github.svg', lava: 'lavat.svg', music: 'music.svg', notes: 'notes.svg', photos: 'photo.svg',
+      pomodoro: 'pomodoro.svg', quicktoggles: 'quick_toggles.svg', screentime: 'sreen_time.svg',
+      stopwatch: 'stopwatch.svg', system: 'system_monitor.svg', todo: 'task.svg', timer: 'timer.svg',
+      weather: 'weather.svg',
+    };
+    return Object.fromEntries(Object.entries(names).map(([type, name]) =>
+      [type, GLib.build_filenamev([EXTENSION_PATH, 'icons', 'widgets', name])]));
+  };
+
+  _openPagesWindow(view) {
+    const id = String(view.widget.id);
+    if (this._pagesWindows?.has(id))
+      return;
+    if (!this._pagesWindows)
+      this._pagesWindows = new Map();
+    // Make sure the layout on disk is current before the window reads it.
+    this._saveWidgets();
+    const sizeKeys = [...WIDGET_SIZE_KEYS];
+    const sizeLabels = Object.fromEntries(sizeKeys.map(k => [k, sizeLabel(k)]));
+    const typeNames = Object.fromEntries(Object.entries(WIDGET_TYPE_LABELS).map(([k, v]) => [k, _(v)]));
+    const config = {
+      schemaDir: GLib.build_filenamev([EXTENSION_PATH, 'schemas']),
+      widgetId: id,
+      limit: STACK_PAGE_LIMIT,
+      typeNames,
+      sizeLabels,
+      catalog: this._stackGalleryCatalog(view.widget),
+      icons: this._stackWidgetIconPaths(),
+      // The pages window is a separate GTK process: it gets the translated texts.
+      labels: {
+        title: _('Widget pages'),
+        hint: _('Hold a page and drag it to move it'),
+        addAbove: _('Add page above'),
+        addBelow: _('Add page below'),
+        limit: _('Page limit reached'),
+        mainWidget: _('Main widget'),
+        above: _('Above'),
+        below: _('Below'),
+        moveUp: _('Move up'),
+        moveDown: _('Move down'),
+        remove: _('Remove page'),
+        pagesAdded: _('%d of %d pages added'),
+        gone: _('This widget no longer exists'),
+      },
+    };
+    try {
+      const configJson = JSON.stringify(config);
+      const proc = Gio.Subprocess.new(
+        ['gjs', '-m', `${EXTENSION_PATH}/subprocess/pagesEditor.js`, `${configJson}`],
+        Gio.SubprocessFlags.NONE);
+      this._pagesWindows.set(id, proc);
+      proc.wait_async(null, () => this._pagesWindows?.delete(id));
+    } catch (e) {
+      warn('pages-window', `Cannot open the pages window: ${e.message}`);
+    }
+  };
+
   _openStackPanel(view) {
     this._closeStackPanel();
 
@@ -4813,7 +4899,7 @@ sizeButton.connectObject('destroy', () => {
         below,
         canAddMore: entries.length < STACK_PAGE_LIMIT,
         // Visible page → index in the prism (0 = main, then above, then below).
-        activePage: view._stackPrism?.getActivePage?.() ?? 0,
+        activePage: view._stackPrism?.getActivePage() ?? 0,
         pageIndexOf: entry => {
           const a = above.indexOf(entry);
           if (a >= 0)
@@ -4844,8 +4930,8 @@ sizeButton.connectObject('destroy', () => {
     });
 
     const cardW = Math.min(420, Math.max(320, stageW - 48));
-    const card = new St.BoxLayout(boxLayoutProps({
-      vertical: true,
+    const card = new St.BoxLayout({
+      orientation: Clutter.Orientation.VERTICAL,
       width: cardW,
       x_align: Clutter.ActorAlign.CENTER,
       y_align: Clutter.ActorAlign.CENTER,
@@ -4856,16 +4942,16 @@ sizeButton.connectObject('destroy', () => {
         + ' box-shadow: 0 12px 40px rgba(0,0,0,0.45);',
       reactive: true,
       can_focus: true,
-    }));
+    });
 
     // Header
-    const header = new St.BoxLayout(boxLayoutProps({x_expand: true, style: 'spacing: 10px;'}));
-    const titles = new St.BoxLayout(boxLayoutProps({
-      vertical: true,
+    const header = new St.BoxLayout({x_expand: true, style: 'spacing: 10px;'});
+    const titles = new St.BoxLayout({
+      orientation: Clutter.Orientation.VERTICAL,
       x_expand: true,
       y_align: Clutter.ActorAlign.CENTER,
       style: 'spacing: 2px;',
-    }));
+    });
     titles.add_child(this._label(_('Widget pages'), 'widget-text',
       `font-size: 17px; font-weight: 800; color: ${theme.text};`));
     const countText = () =>
@@ -4879,7 +4965,7 @@ sizeButton.connectObject('destroy', () => {
     card.add_child(header);
 
     // Pages column
-    const list = new St.BoxLayout(boxLayoutProps({vertical: true, x_expand: true, style: 'spacing: 6px;'}));
+    const list = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, x_expand: true, style: 'spacing: 6px;'});
 
     // Rows are keyed (entry key, or 'main') so an in-place refresh can
     // slide each surviving row from its old spot to its new one.
@@ -5031,18 +5117,15 @@ sizeButton.connectObject('destroy', () => {
       overlay_scrollbars: true,
       style: `max-height: ${listMaxH}px;`,
     });
-    if (typeof scroll.set_child === 'function')
-      scroll.set_child(list);
-    else
-      scroll.add_actor(list);
+    scroll.set_child(list);
     card.add_child(scroll);
 
     // How to flip
-    const hint = new St.BoxLayout(boxLayoutProps({
+    const hint = new St.BoxLayout({
       x_expand: true,
       style: `spacing: 10px; padding: 10px 12px; border-radius: 12px;`
         + ` background-color: ${theme.dark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.03)'};`,
-    }));
+    });
     hint.add_child(new St.Icon({
       icon_name: 'input-mouse-symbolic',
       icon_size: 16,
@@ -5237,7 +5320,7 @@ sizeButton.connectObject('destroy', () => {
         return {
           type,
           label: _(WIDGET_TYPE_LABELS[type] ?? type),
-          description: _(GALLERY_HINTS[type] ?? ''),
+          description: GALLERY_HINTS[type] ? _(GALLERY_HINTS[type]) : '',
           sizes: [hostSize], // Only show host size, no other sizes
           defaultSize: hostSize,
         };
@@ -5318,8 +5401,8 @@ sizeButton.connectObject('destroy', () => {
 
     const cardW = Math.min(900, Math.max(340, stageW - 80));
     const cardH = Math.min(660, Math.max(320, stageH - 80));
-    const card = new St.BoxLayout(boxLayoutProps({
-      vertical: true,
+    const card = new St.BoxLayout({
+      orientation: Clutter.Orientation.VERTICAL,
       style: `background-color: ${theme.background};`
         + ` border: 1px solid ${theme.border};`
         + ` border-radius: ${Math.min(30, Math.max(14, theme.radius + 8))}px;`
@@ -5327,7 +5410,7 @@ sizeButton.connectObject('destroy', () => {
         + ' box-shadow: 0 12px 40px rgba(0,0,0,0.45);',
       reactive: true,
       can_focus: true,
-    }));
+    });
     card.set_size(cardW, cardH);
 
     const backToPanel = () => {
@@ -5337,18 +5420,18 @@ sizeButton.connectObject('destroy', () => {
     const closeAll = () => this._closeStackGallery();
 
     // Header: back · title + where the page goes · close
-    const header = new St.BoxLayout(boxLayoutProps({x_expand: true, style: 'spacing: 10px;'}));
+    const header = new St.BoxLayout({x_expand: true, style: 'spacing: 10px;'});
     const backButton = this._stackPanelIconButton('go-previous-symbolic', _('Back'), theme);
     backButton.y_align = Clutter.ActorAlign.CENTER;
     this._stackPanelActivate(backButton, backToPanel);
     header.add_child(backButton);
 
-    const titles = new St.BoxLayout(boxLayoutProps({
-      vertical: true,
+    const titles = new St.BoxLayout({
+      orientation: Clutter.Orientation.VERTICAL,
       x_expand: true,
       y_align: Clutter.ActorAlign.CENTER,
       style: 'spacing: 2px;',
-    }));
+    });
     titles.add_child(this._label(_('Add a page'), 'widget-text',
       `font-size: 17px; font-weight: 800; color: ${theme.text};`));
     const where = slot === 'above' ? _('Above %s').format(typeName(view.widget.type))
@@ -5388,11 +5471,8 @@ sizeButton.connectObject('destroy', () => {
       vscrollbar_policy: St.PolicyType.AUTOMATIC,
       enable_mouse_scrolling: true,
     });
-    const gridBox = new St.BoxLayout(boxLayoutProps({vertical: true, x_expand: true}));
-    if (typeof scroll.set_child === 'function')
-      scroll.set_child(gridBox);
-    else
-      scroll.add_actor(gridBox);
+    const gridBox = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, x_expand: true});
+    scroll.set_child(gridBox);
     card.add_child(scroll);
 
     const records = this._stackGalleryCatalog(view.widget);
@@ -5419,12 +5499,12 @@ sizeButton.connectObject('destroy', () => {
     };
 
     const makeTile = (record) => {
-      const tile = new St.BoxLayout(boxLayoutProps({
-        vertical: true,
+      const tile = new St.BoxLayout({
+        orientation: Clutter.Orientation.VERTICAL,
         width: tileW,
         reactive: canAdd,
         can_focus: canAdd,
-      }));
+      });
       tile.accessible_name = record.label;
       const shape = 'border-radius: 16px; padding: 8px 8px 10px 8px; spacing: 8px;';
       this._stackPanelHover(tile,
@@ -5454,7 +5534,7 @@ sizeButton.connectObject('destroy', () => {
       };
       tile.add_child(preview);
 
-      const text = new St.BoxLayout(boxLayoutProps({vertical: true, style: 'spacing: 2px; padding: 0 4px;'}));
+      const text = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, style: 'spacing: 2px; padding: 0 4px;'});
       const name = this._label(record.label, 'widget-text',
         `font-size: 14px; font-weight: 700; color: ${theme.text};`);
       name.clutter_text.ellipsize = Pango.EllipsizeMode.END;
@@ -5482,12 +5562,12 @@ sizeButton.connectObject('destroy', () => {
       firstMatch = matching[0] ?? null;
 
       if (matching.length === 0) {
-        const empty = new St.BoxLayout(boxLayoutProps({
-          vertical: true,
+        const empty = new St.BoxLayout({
+          orientation: Clutter.Orientation.VERTICAL,
           x_expand: true,
           x_align: Clutter.ActorAlign.CENTER,
           style: 'padding: 48px; spacing: 10px;',
-        }));
+        });
         empty.add_child(new St.Icon({
           icon_name: 'system-search-symbolic',
           icon_size: 32,
@@ -5609,7 +5689,9 @@ sizeButton.connectObject('destroy', () => {
     for (const {id, handler} of disposers) {
       try {
         body.disconnect(id);
-      } catch (_e) {}
+      } catch (_e) {
+        // Body may already be finalized.
+      }
       try {
         handler(body);
       } catch (e) {
@@ -5650,9 +5732,7 @@ sizeButton.connectObject('destroy', () => {
       this._renderWidgetModule(widgetModule, widget, body, paneRootOverride);
     } finally {
       if (patched) {
-        try {
-          delete body.connect;
-        } catch (_e) {}
+        delete body.connect;
       };
     };
   };
@@ -6008,8 +6088,16 @@ export default class DesktopWidgetsExtension extends Extension {
     this._updateChecker = null;
     this._controller?.destroy();
     this._controller = null;
-    PhotosWidget.cleanup();
     this._unloadWidgetStylesheets();
+    // GNOME review rule: GJS keeps the module cache between disable/enable,
+    // so drop every pooled object and module cache enable() may have created.
+    shutdownLyrics();
+    GithubWidget.shutdownGithub();
+    destroyHub();
+    NotesWidget.closeNoteEditors();
+    BatteryWidget.resetBatteryCache();
+    MusicWidget.resetMusicCache();
+    CalendarWidget.resetCalendarView();
     resetLogger();
   };
 };

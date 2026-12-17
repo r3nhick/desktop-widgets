@@ -1,1399 +1,2305 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the desktop-widgets@r3nhick package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#: extension.js:5326
+#, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: desktop-widgets@r3nhick\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-17 15:41+0200\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Language-Team: r3nhick\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: widgets/notes/widget.js:54
-msgid "- [ ] Task 1\n- [x] Task 2\n\n**Click edit to start**"
-msgstr ""
-
-#: widgets/github/widget.js:640
-#: widgets/github/widget.js:826
-msgid "%s commits"
-msgstr ""
-
-#: widgets/screentime/widget.js:79
-msgid "%sh %sm"
-msgstr ""
-
-#: widgets/screentime/widget.js:80
-msgid "%sm"
-msgstr ""
-
-#: prefs.js:2461
-msgid "⚠ Warning: Glass Style increases GPU usage"
-msgstr ""
-
-#: extension.js:138
-msgid "1×1"
-msgstr ""
-
-#: extension.js:130
+#: extension.js:214
 msgid "1×1 mini"
 msgstr ""
 
-#: extension.js:142
-msgid "1×2"
-msgstr ""
-
-#: extension.js:134
-msgid "1×2 mini"
-msgstr ""
-
-#: prefs.js:1361
-msgid "12-hour"
-msgstr ""
-
-#: extension.js:140
-msgid "2×1"
-msgstr ""
-
-#: extension.js:132
+#: extension.js:216
 msgid "2×1 mini"
 msgstr ""
 
-#: extension.js:144
-msgid "2×2"
+#: extension.js:218
+msgid "1×2 mini"
 msgstr ""
 
-#: extension.js:136
+#: extension.js:220
 msgid "2×2 mini"
 msgstr ""
 
-#: extension.js:146
+#: extension.js:222
+msgid "2×1 (compact)"
+msgstr ""
+
+#: extension.js:224
+msgid "1×1"
+msgstr ""
+
+#: extension.js:226
+msgid "2×1"
+msgstr ""
+
+#: extension.js:228
+msgid "1×2"
+msgstr ""
+
+#: extension.js:230
+msgid "2×2"
+msgstr ""
+
+#: extension.js:232
 msgid "2×4"
 msgstr ""
 
-#: prefs.js:1361
-msgid "24-hour"
-msgstr ""
-
-#: extension.js:148
+#: extension.js:234
 msgid "4×2"
 msgstr ""
 
-#: extension.js:150
+#: extension.js:236
 msgid "4×4"
 msgstr ""
 
-#: prefs.js:395
-msgid "About"
-msgstr ""
-
-#: prefs.js:2365
-msgid "Accent Color"
-msgstr ""
-
-#: prefs/widgetPickerDialog.js:417
-#: prefs.js:631
-#: prefs.js:2052
-msgid "Add"
-msgstr ""
-
-#: prefs.js:1646
-msgid "Add a Folder Launcher widget from the General page first"
-msgstr ""
-
-#: prefs.js:613
-msgid "Add a new widget to your desktop."
-msgstr ""
-
-#: prefs.js:2109
-msgid "Add an App Launcher widget from the General page first"
-msgstr ""
-
-#: prefs.js:1929
-msgid "Add Applications"
-msgstr ""
-
-#: prefs.js:2255
-msgid "Add Apps"
-msgstr ""
-
-#: prefs.js:1806
-msgid "Add Folder"
-msgstr ""
-
-#: prefs.js:612
-#: widgetAddMenu.js:160
-msgid "Add Widget"
-msgstr ""
-
-#: prefs.js:1129
-msgid "Adjust the visual size of the device indicators displayed inside the battery charge rings."
-msgstr ""
-
-#: prefs.js:684
-msgid "Align all widgets into a grid of columns and rows"
-msgstr ""
-
-#: widgets/calendar/widget.js:578
-msgid "All day"
-msgstr ""
-
-#: widgets/calendar/widget.js:331
-#: widgets/digitalclock/widget.js:134
-msgid "AM"
-msgstr ""
-
-#: prefs.js:1222
-msgid "Animation shown when no track is playing"
-msgstr ""
-
-#: prefs.js:1236
-#: prefs.js:1294
-msgid "App launched when the widget is clicked. Takes priority over built-in players"
-msgstr ""
-
-#: prefs.js:38
-#: widgets/applauncher/widget.js:177
-msgid "App Launcher"
-msgstr ""
-
-#: prefs.js:359
-#: prefs.js:2102
-msgid "App Launcher Widget"
-msgstr ""
-
-#: prefs.js:389
-msgid "Appearance"
-msgstr ""
-
-#: prefs.js:1357
-msgid "Appearance of the clock on your desktop."
-msgstr ""
-
-#: prefs.js:1600
-msgid "Application to open folders with"
-msgstr ""
-
-#: prefs.js:1422
-msgid "Applied to all GitHub widgets. Empty to set a username per widget"
-msgstr ""
-
-#: prefs.js:2382
-msgid "Apply a glass effect with transparency and blur to all widgets"
-msgstr ""
-
-#: prefs.js:2190
-msgid "Apps"
-msgstr ""
-
-#: prefs.js:2139
-msgid "Apps shown on this widget, in grid order"
-msgstr ""
-
-#: widgets/github/widget.js:42
-#: widgets/screentime/widget.js:49
-msgid "Apr"
-msgstr ""
-
-#: prefs.js:683
-msgid "Arrange widgets"
-msgstr ""
-
-#: widgets/github/widget.js:43
-#: widgets/screentime/widget.js:50
-msgid "Aug"
-msgstr ""
-
-#: prefs.js:574
-msgid "Automatically pause widget animations when a window is fullscreen to save resources"
-msgstr ""
-
-#: prefs.js:1387
-msgid "Available with the 12-hour format"
-msgstr ""
-
-#: prefs.js:2338
-msgid "Background Color"
-msgstr ""
-
-#: prefs.js:45
-msgid "Battery"
-msgstr ""
-
-#: prefs.js:1135
-msgid "Battery icon size"
-msgstr ""
-
-#: prefs.js:1146
-msgid "Battery slot count"
-msgstr ""
-
-#: prefs.js:323
-#: prefs.js:1128
-msgid "Battery Widget"
-msgstr ""
-
-#: prefs.js:41
-msgid "Binary Clock"
-msgstr ""
-
-#: widgets/battery/widget.js:249
-msgid "Bluetooth"
-msgstr ""
-
-#: prefs.js:2389
-msgid "Blur radius of the glass effect"
-msgstr ""
-
-#: prefs.js:2483
-msgid "Blur radius of the shadow"
-msgstr ""
-
-#: prefs.js:2348
-msgid "Border Color"
-msgstr ""
-
-#: prefs.js:2300
-msgid "Border Radius"
-msgstr ""
-
-#: prefs.js:2319
-msgid "Border Width"
-msgstr ""
-
-#: prefs.js:2477
-msgid "Box Shadow"
-msgstr ""
-
-#: widgets/pomodoro/widget.js:33
-msgid "Break"
-msgstr ""
-
-#: prefs.js:654
-msgid "Browse all widgets with icons and search"
-msgstr ""
-
-#: widgets/github/widget.js:672
-#: widgets/github/widget.js:836
-msgid "Cached"
-msgstr ""
-
-#: prefs.js:42
-msgid "Calendar"
-msgstr ""
-
-#: prefs.js:341
-#: prefs.js:1330
-msgid "Calendar Widget"
-msgstr ""
-
-#: prefs.js:800
-#: prefs.js:827
-#: prefs.js:920
-#: prefs.js:988
-#: prefs.js:1856
-msgid "Cancel"
-msgstr ""
-
-#: widgets/stopwatch/widget.js:287
-msgid "Centiseconds"
-msgstr ""
-
-#: extension.js:2102
-#: extension.js:2667
-msgid "Change photo"
-msgstr ""
-
-#: prefs.js:1256
-msgid "Choose application"
-msgstr ""
-
-#: prefs.js:2339
-msgid "Choose background color"
-msgstr ""
-
-#: prefs.js:2349
-msgid "Choose border color"
-msgstr ""
-
-#: prefs.js:2478
-msgid "Choose shadow color. Leave unset for default."
-msgstr ""
-
-#: prefs.js:1263
-msgid "Clear"
-msgstr ""
-
-#: widgets/github/widget.js:214
-#: widgets/github/widget.js:730
-msgid "Click to set username"
-msgstr ""
-
-#: widgets/github/widget.js:237
-msgid "Click username to configure"
-msgstr ""
-
-#: prefs.js:39
-msgid "Clock"
-msgstr ""
-
-#: prefs.js:1011
-msgid "Close"
-msgstr ""
-
-#: widgets/pomodoro/widget.js:486
-msgid "Completed:"
-msgstr ""
-
-#: widgets/battery/widget.js:114
-msgid "Computer"
-msgstr ""
-
-#: prefs.js:536
-msgid "Configure desktop widgets. Changes apply immediately."
-msgstr ""
-
-#: prefs.js:1105
-msgid "Configure how your pictures are scaled and cropped inside the Photos widget bounds."
-msgstr ""
-
-#: prefs.js:1558
-msgid "Configure the appearance of animated lava balls."
-msgstr ""
-
-#: prefs.js:1482
-msgid "Configure the Pomodoro timer durations and work sessions."
-msgstr ""
-
-#: prefs.js:82
-msgid "Contain"
-msgstr ""
-
-#: prefs.js:1459
-msgid "Content font size"
-msgstr ""
-
-#: prefs.js:2301
-msgid "Corner roundness of widgets"
-msgstr ""
-
-#: prefs.js:1002
-msgid "Could not delete the layout"
-msgstr ""
-
-#: prefs.js:814
-msgid "Could not export the layout"
-msgstr ""
-
-#: prefs.js:861
-msgid "Could not import the layout"
-msgstr ""
-
-#: widgets/applauncher/widget.js:177
-msgid "Could not launch %s"
-msgstr ""
-
-#: widgets/folder/widget.js:187
-msgid "Could not open %s"
-msgstr ""
-
-#: prefs.js:841
-#: prefs.js:966
-msgid "Could not read the file"
-msgstr ""
-
-#: prefs.js:979
-msgid "Could not restore the layout"
-msgstr ""
-
-#: prefs.js:955
-msgid "Could not save the layout"
-msgstr ""
-
-#: prefs.js:950
-msgid "Could not write the file"
-msgstr ""
-
-#: prefs.js:82
-msgid "Cover"
-msgstr ""
-
-#: widgets/github/widget.js:550
-msgid "Current streak"
-msgstr ""
-
-#: prefs.js:2366
-msgid "Custom accent color used by all widgets"
-msgstr ""
-
-#: prefs.js:1235
-msgid "Custom app"
-msgstr ""
-
-#: prefs.js:2294
-msgid "Customize the appearance of all widgets."
-msgstr ""
-
-#: prefs.js:1403
-msgid "Customize the GitHub Activity widget appearance."
-msgstr ""
-
-#: prefs.js:1438
-msgid "Customize the Notes widget font sizes."
-msgstr ""
-
-#: prefs.js:1185
-msgid "Days of data to keep before older days are deleted"
-msgstr ""
-
-#: widgets/github/widget.js:43
-#: widgets/screentime/widget.js:50
-msgid "Dec"
-msgstr ""
-
-#: prefs.js:746
-#: prefs.js:988
-msgid "Delete"
-msgstr ""
-
-#: prefs.js:986
-msgid "Delete saved layout?"
-msgstr ""
-
-#: prefs.js:278
-#: prefs.js:451
+#: extension.js:958 prefs.js:190 prefs.js:484
 msgid "Desktop Widgets"
 msgstr ""
 
-#: widgets/battery/widget.js:123
-msgid "Device"
+#: extension.js:964
+msgid "Edit Mode"
 msgstr ""
 
-#: prefs.js:40
-msgid "Digital Clock"
+#: extension.js:973
+msgid "Add Widgets"
 msgstr ""
 
-#: prefs.js:347
-#: prefs.js:1356
+#: extension.js:982
+msgid "Arrange Widgets"
+msgstr ""
+
+#: extension.js:3278 extension.js:4450
+msgid "Remove widget"
+msgstr ""
+
+#: extension.js:3292
+msgid "Pin widget"
+msgstr ""
+
+#: extension.js:3331 extension.js:4376
+msgid "Widget size"
+msgstr ""
+
+#: extension.js:3458 extension.js:4399
+msgid "Change photo"
+msgstr ""
+
+#. Widget-in-widget: add / remove pages above or below this widget.
+#: extension.js:4409 extension.js:4857 extension.js:4955
+msgid "Widget pages"
+msgstr ""
+
+#. Switch rows mirror the reference's Glass/Lock toggles. Glass is the
+#. global style-mode (0 = glass, 1 = solid) — the same switch that lives
+#. in preferences, now quickly reachable from the widget itself; the
+#. 'changed::appearance' listener above rebuilds styles live.
+#: extension.js:4419 prefs.js:3107 prefs.js:3357
+msgid "Glass"
+msgstr ""
+
+#: extension.js:4427
+msgid "Lock Position"
+msgstr ""
+
+#. Every per-widget page lives under one collapsible sidebar section.
+#: extension.js:4435 prefs.js:258
+msgid "Widget settings"
+msgstr ""
+
+#: extension.js:4468
+msgid "Background"
+msgstr ""
+
+#: extension.js:4476 prefs/gradientEditor.js:405
+msgid "Same as all widgets"
+msgstr ""
+
+#: extension.js:4477 prefs/gradientEditor.js:405
+msgid "Own gradient"
+msgstr ""
+
+#: extension.js:4478
+msgid "No gradient"
+msgstr ""
+
+#: extension.js:4506 prefs/gradientEditor.js:171
+msgid "Direction"
+msgstr ""
+
+#. ── Colours ──────────────────────────────────────────────────────────
+#: extension.js:4527 prefs/gradientEditor.js:199
+msgid "Colors"
+msgstr ""
+
+#: extension.js:4557
+msgid "Edit colors…"
+msgstr ""
+
+#: extension.js:4786
+msgid "Showing"
+msgstr ""
+
+#: extension.js:4797 extension.js:4865 prefs.js:2339 prefs.js:2790
+msgid "Move up"
+msgstr ""
+
+#: extension.js:4798 extension.js:4866 prefs.js:2350 prefs.js:2801
+msgid "Move down"
+msgstr ""
+
+#: extension.js:4799
+msgid "Delete page"
+msgstr ""
+
+#: extension.js:4858
+msgid "Hold a page and drag it to move it"
+msgstr ""
+
+#: extension.js:4859 extension.js:5063
+msgid "Add page above"
+msgstr ""
+
+#: extension.js:4860 extension.js:5103
+msgid "Add page below"
+msgstr ""
+
+#: extension.js:4861 extension.js:5063 extension.js:5103
+msgid "Page limit reached"
+msgstr ""
+
+#: extension.js:4862 extension.js:5076
+msgid "Main widget"
+msgstr ""
+
+#: extension.js:4863 extension.js:5082
+msgid "Above"
+msgstr ""
+
+#: extension.js:4864 extension.js:5082
+msgid "Below"
+msgstr ""
+
+#: extension.js:4867
+msgid "Remove page"
+msgstr ""
+
+#: extension.js:4868 extension.js:4958
+#, javascript-format
+msgid "%d of %d pages added"
+msgstr ""
+
+#: extension.js:4869
+msgid "This widget no longer exists"
+msgstr ""
+
+#: extension.js:4962 extension.js:5446 prefs.js:1296
+msgid "Close"
+msgstr ""
+
+#: extension.js:5139
+msgid ""
+"Hold the right mouse button on the widget and drag up or down to flip pages."
+msgstr ""
+
+#: extension.js:5150
+msgid "Done"
+msgstr ""
+
+#: extension.js:5427
+msgid "Back"
+msgstr ""
+
+#: extension.js:5438
+msgid "Add a page"
+msgstr ""
+
+#: extension.js:5440
+#, javascript-format
+msgid "Above %s"
+msgstr ""
+
+#: extension.js:5441
+#, javascript-format
+msgid "Below %s"
+msgstr ""
+
+#: extension.js:5459
+msgid "Search widgets"
+msgstr ""
+
+#: extension.js:5583
+msgid "No widgets found"
+msgstr ""
+
+#: extension.js:5713
+msgid "Unknown widget"
+msgstr ""
+
+#: prefs.js:91
+msgid "Cover"
+msgstr ""
+
+#: prefs.js:91
+msgid "Contain"
+msgstr ""
+
+#: prefs.js:91
+msgid "Stretch"
+msgstr ""
+
+#: prefs.js:91 prefs.js:94 prefs/quickTogglesPage.js:30
+msgid "Small"
+msgstr ""
+
+#: prefs.js:94 prefs/quickTogglesPage.js:30
+msgid "Medium"
+msgstr ""
+
+#: prefs.js:94
+msgid "Large"
+msgstr ""
+
+#: prefs.js:251
+msgid "General"
+msgstr ""
+
+#: prefs.js:262 prefs.js:1389
+msgid "Photos Widget"
+msgstr ""
+
+#: prefs.js:269 prefs.js:1413
+msgid "Battery Widget"
+msgstr ""
+
+#: prefs.js:276 prefs.js:1475
+msgid "Screen Time Widget"
+msgstr ""
+
+#: prefs.js:283 prefs.js:1510
+msgid "Music Widget"
+msgstr ""
+
+#: prefs.js:290 prefs.js:1634
+msgid "Calendar Widget"
+msgstr ""
+
+#: prefs.js:297 prefs.js:1754
+msgid "Weather Widget"
+msgstr ""
+
+#: prefs.js:304 prefs.js:1797
+msgid "Analog Clock Widget"
+msgstr ""
+
+#: prefs.js:311 prefs.js:1821
 msgid "Digital Clock Widget"
 msgstr ""
 
-#: prefs.js:1589
-msgid "Display folder names below icons"
+#: prefs.js:318 prefs.js:1879
+msgid "Binary Clock Widget"
 msgstr ""
 
-#: prefs.js:1163
-msgid "Display the charge percentage below each ring"
+#: prefs.js:325 prefs.js:1903
+msgid "GitHub Widget"
 msgstr ""
 
-#: prefs.js:1707
-#: widgets/folder/widget.js:40
-msgid "Documents"
+#: prefs.js:332 prefs.js:2676
+msgid "App Launcher Widget"
 msgstr ""
 
-#: widgets/system/widget.js:574
-#: widgets/system/widget.js:718
-msgid "Download"
+#: prefs.js:339
+msgid "Folder Launcher Widget"
 msgstr ""
 
-#: prefs.js:1708
-#: widgets/folder/widget.js:41
-msgid "Downloads"
+#: prefs.js:346 prefs.js:1976
+msgid "Notes Widget"
 msgstr ""
 
-#: prefs.js:541
+#: prefs.js:353 prefs.js:2020
+msgid "Pomodoro Widget"
+msgstr ""
+
+#: prefs.js:360 prefs/quickTogglesPage.js:35
+msgid "Quick Toggles Widget"
+msgstr ""
+
+#: prefs.js:367 prefs.js:2096
+msgid "System Monitor Widget"
+msgstr ""
+
+#: prefs.js:374 prefs.js:2131
+msgid "Lava Lamp Widget"
+msgstr ""
+
+#: prefs.js:381
+msgid "Appearance"
+msgstr ""
+
+#: prefs.js:388
+msgid "About"
+msgstr ""
+
+#: prefs.js:625
+msgid "Widgets"
+msgstr ""
+
+#: prefs.js:626
+msgid "Configure desktop widgets. Changes apply immediately."
+msgstr ""
+
+#: prefs.js:631
 msgid "Edit mode"
 msgstr ""
 
-#: prefs.js:589
-#: prefs.js:1018
-msgid "Edit Mode Shortcut"
-msgstr ""
-
-#: prefs.js:1221
-msgid "Empty state GIF"
-msgstr ""
-
-#: prefs.js:542
+#: prefs.js:632
 msgid "Enable to move and remove widgets on the desktop"
 msgstr ""
 
-#: widgets/github/widget.js:672
-msgid "Error"
+#: prefs.js:639
+msgid "Widget gap (px)"
 msgstr ""
 
-#: widgets/github/widget.js:673
-msgid "Error loading"
+#: prefs.js:640
+msgid "Space between widgets and screen edges"
 msgstr ""
 
-#: prefs.js:799
-msgid "Export"
+#: prefs.js:663
+msgid "Show placement grid"
 msgstr ""
 
-#: prefs.js:693
-#: prefs.js:796
+#: prefs.js:664
+msgid ""
+"While dragging a widget in edit mode, show the free 1×1 cells and drop it "
+"onto the highlighted ones"
+msgstr ""
+
+#: prefs.js:671
+msgid "Pause animations in fullscreen"
+msgstr ""
+
+#: prefs.js:672
+msgid ""
+"Automatically pause widget animations when a window is fullscreen to save "
+"resources"
+msgstr ""
+
+#: prefs.js:679
+msgid "Show panel icon"
+msgstr ""
+
+#: prefs.js:680
+msgid "Display icon in top panel for quick access to edit mode"
+msgstr ""
+
+#: prefs.js:688
+msgid "Widget theme settings"
+msgstr ""
+
+#: prefs.js:689
+msgid "Configure custom theme for widgets"
+msgstr ""
+
+#: prefs.js:753
+msgid "Custom"
+msgstr ""
+
+#: prefs.js:753 prefs.js:781 prefs.js:798 widgets/quicktoggles/widget.js:75
+msgid "Dark"
+msgstr ""
+
+#: prefs.js:753 prefs.js:781 prefs.js:798 widgets/quicktoggles/widget.js:75
+msgid "Light"
+msgstr ""
+
+#: prefs.js:773
+msgid "Widget theme"
+msgstr ""
+
+#: prefs.js:774
+msgid "Theme for widgets"
+msgstr ""
+
+#: prefs.js:791
+msgid "For light system theme"
+msgstr ""
+
+#: prefs.js:808
+msgid "For dark system theme"
+msgstr ""
+
+#: prefs.js:819
+msgid "Dot"
+msgstr ""
+
+#: prefs.js:819
+msgid "Dash"
+msgstr ""
+
+#: prefs.js:828
+msgid "Page indicator"
+msgstr ""
+
+#: prefs.js:829
+msgid "Swipe-page markers in the calendar and system monitor"
+msgstr ""
+
+#: prefs.js:867 prefs.js:1303
+msgid "Edit Mode Shortcut"
+msgstr ""
+
+#: prefs.js:890
+msgid "Add Widget"
+msgstr ""
+
+#: prefs.js:891
+msgid "Add a new widget to your desktop."
+msgstr ""
+
+#: prefs.js:897
+msgid "Quick add"
+msgstr ""
+
+#: prefs.js:898
+msgid "Select widget type from dropdown"
+msgstr ""
+
+#: prefs.js:909 prefs.js:2626 prefs/widgetPickerDialog.js:424
+msgid "Add"
+msgstr ""
+
+#: prefs.js:931
+msgid "Widget gallery"
+msgstr ""
+
+#: prefs.js:932
+msgid "Browse all widgets with icons and search"
+msgstr ""
+
+#: prefs.js:951
+msgid "Reset default widgets"
+msgstr ""
+
+#: prefs.js:952
+msgid "Restore the default widget layout"
+msgstr ""
+
+#: prefs.js:961
+msgid "Arrange widgets"
+msgstr ""
+
+#: prefs.js:962
+msgid "Align all widgets into a grid of columns and rows"
+msgstr ""
+
+#: prefs.js:971 prefs.js:1081
 msgid "Export layout"
 msgstr ""
 
-#: widgets/github/widget.js:52
-msgid "F"
+#: prefs.js:972
+msgid "Save the current widget layout to a JSON file"
 msgstr ""
 
-#: widgets/github/widget.js:42
-#: widgets/screentime/widget.js:49
-msgid "Feb"
+#: prefs.js:981 prefs.js:1108
+msgid "Import layout"
 msgstr ""
 
-#: widgets/github/widget.js:591
-msgid "Fetching…"
+#: prefs.js:982
+msgid "Load a widget layout from a JSON file"
 msgstr ""
 
-#: prefs.js:1599
+#: prefs.js:994
+msgid "Saved Layouts"
+msgstr ""
+
+#: prefs.js:995
+msgid "Save the current widget positions under a name and restore them later."
+msgstr ""
+
+#: prefs.js:999
+msgid "Preset name"
+msgstr ""
+
+#: prefs.js:1001
+msgid "Save layout"
+msgstr ""
+
+#: prefs.js:1016
+msgid "Saved presets"
+msgstr ""
+
+#: prefs.js:1017
+msgid "Pick a saved layout to restore or delete"
+msgstr ""
+
+#: prefs.js:1022
+msgid "Restore"
+msgstr ""
+
+#: prefs.js:1024 prefs.js:1273
+msgid "Delete"
+msgstr ""
+
+#: prefs.js:1036
+msgid "Restore or delete the selected preset"
+msgstr ""
+
+#: prefs.js:1063
+msgid "No saved layout selected"
+msgstr ""
+
+#: prefs.js:1084
+msgid "Export"
+msgstr ""
+
+#: prefs.js:1085 prefs.js:1112 prefs.js:1205 prefs.js:1273 prefs.js:2430
+#: prefs.js:3815
+msgid "Cancel"
+msgstr ""
+
+#: prefs.js:1099
+msgid "Could not export the layout"
+msgstr ""
+
+#: prefs.js:1111
+msgid "Import"
+msgstr ""
+
+#: prefs.js:1126 prefs.js:1251
+msgid "Could not read the file"
+msgstr ""
+
+#: prefs.js:1133
+msgid "This file is not a valid layout"
+msgstr ""
+
+#: prefs.js:1140
+msgid "Unknown widget type"
+msgstr ""
+
+#: prefs.js:1146
+msgid "Could not import the layout"
+msgstr ""
+
+#: prefs.js:1203
+msgid "Overwrite existing layout?"
+msgstr ""
+
+#: prefs.js:1205
+msgid "Overwrite"
+msgstr ""
+
+#: prefs.js:1235
+msgid "Could not write the file"
+msgstr ""
+
+#: prefs.js:1240
+msgid "Could not save the layout"
+msgstr ""
+
+#: prefs.js:1258
+msgid "Not a valid widget layout"
+msgstr ""
+
+#: prefs.js:1264
+msgid "Could not restore the layout"
+msgstr ""
+
+#: prefs.js:1271
+msgid "Delete saved layout?"
+msgstr ""
+
+#: prefs.js:1287
+msgid "Could not delete the layout"
+msgstr ""
+
+#: prefs.js:1304
+msgid "Global shortcut to toggle edit mode. Press Backspace to clear."
+msgstr ""
+
+#: prefs.js:1309 prefs.js:1336
+msgid "New accelerator…"
+msgstr ""
+
+#: prefs.js:1337
+msgid "Type the shortcut to toggle edit mode. Press Backspace to clear."
+msgstr ""
+
+#: prefs.js:1390
+msgid ""
+"Configure how your pictures are scaled and cropped inside the Photos widget "
+"bounds."
+msgstr ""
+
+#: prefs.js:1396
+msgid "Photo size"
+msgstr ""
+
+#: prefs.js:1397
+msgid "How the photo fits the widget bounds"
+msgstr ""
+
+#: prefs.js:1414
+msgid ""
+"Adjust the visual size of the device indicators displayed inside the battery "
+"charge rings."
+msgstr ""
+
+#: prefs.js:1420
+msgid "Battery icon size"
+msgstr ""
+
+#: prefs.js:1421
+msgid "How large the device icon is inside the charging ring"
+msgstr ""
+
+#: prefs.js:1431
+msgid "Battery slot count"
+msgstr ""
+
+#: prefs.js:1432
+msgid "Maximum number of devices shown"
+msgstr ""
+
+#: prefs.js:1447
+msgid "Show battery percentage"
+msgstr ""
+
+#: prefs.js:1448
+msgid "Display the charge percentage below each ring"
+msgstr ""
+
+#. Use accent color
+#: prefs.js:1459 prefs.js:1709 prefs.js:1760 prefs.js:1887 prefs.js:2137
+#: prefs.js:2969 prefs/quickTogglesPage.js:43
+msgid "Use accent color"
+msgstr ""
+
+#: prefs.js:1460
+msgid "Charge rings use the accent color instead of the red/orange/green scale"
+msgstr ""
+
+#: prefs.js:1476
+msgid ""
+"Per-app screen time is tracked automatically while the widget is on your "
+"desktop."
+msgstr ""
+
+#: prefs.js:1481
+msgid "Keep history for"
+msgstr ""
+
+#: prefs.js:1482
+msgid "Days of data to keep before older days are deleted"
+msgstr ""
+
+#: prefs.js:1497
+msgid "Show navigation buttons"
+msgstr ""
+
+#: prefs.js:1498
+msgid "Previous/next day arrows on the screen time widget."
+msgstr ""
+
+#: prefs.js:1511
+msgid "Preferences for the media player widget on your desktop."
+msgstr ""
+
+#: prefs.js:1516
+msgid "Ignore Web Browsers"
+msgstr ""
+
+#: prefs.js:1517
+msgid ""
+"Prevent browsers (Chrome, Firefox, etc.) from taking over the music widget."
+msgstr ""
+
+#: prefs.js:1525
+msgid "Empty state GIF"
+msgstr ""
+
+#: prefs.js:1526
+msgid "Animation shown when no track is playing"
+msgstr ""
+
+#: prefs.js:1539
+msgid "Custom app"
+msgstr ""
+
+#: prefs.js:1540 prefs.js:1598
+msgid ""
+"App launched when the widget is clicked. Takes priority over built-in players"
+msgstr ""
+
+#: prefs.js:1560
+msgid "Choose application"
+msgstr ""
+
+#: prefs.js:1567 prefs.js:3498 widgets/weather/widget.js:331
+msgid "Clear"
+msgstr ""
+
+#: prefs.js:1597
+#, javascript-format
+msgid "Launched when the widget is clicked: %s"
+msgstr ""
+
+#: prefs.js:1635
+msgid "Preferences for the date widget on your desktop."
+msgstr ""
+
+#: prefs.js:1639
+msgid "Two letters (Mo Tu We)"
+msgstr ""
+
+#: prefs.js:1639
+msgid "Single letter (M T W)"
+msgstr ""
+
+#: prefs.js:1643
+msgid "Weekday format"
+msgstr ""
+
+#: prefs.js:1644
+msgid "How weekday labels appear in the calendar header"
+msgstr ""
+
+#: prefs.js:1653
+msgid "24-hour (14:30)"
+msgstr ""
+
+#: prefs.js:1653
+msgid "12-hour (2:30 PM)"
+msgstr ""
+
+#: prefs.js:1657 prefs.js:1830
+msgid "Time format"
+msgstr ""
+
+#: prefs.js:1658
+msgid "How event times appear in the calendar"
+msgstr ""
+
+#: prefs.js:1670
+msgid "From the locale"
+msgstr ""
+
+#: prefs.js:1671
+msgid "Sunday"
+msgstr ""
+
+#: prefs.js:1672
+msgid "Monday"
+msgstr ""
+
+#: prefs.js:1676
+msgid "First day of the week"
+msgstr ""
+
+#: prefs.js:1677
+msgid "Which day starts the calendar weeks"
+msgstr ""
+
+#: prefs.js:1690
+msgid "Today and tomorrow"
+msgstr ""
+
+#: prefs.js:1691
+msgid "7 days"
+msgstr ""
+
+#: prefs.js:1692
+msgid "14 days"
+msgstr ""
+
+#: prefs.js:1693
+msgid "30 days"
+msgstr ""
+
+#: prefs.js:1694
+msgid "60 days"
+msgstr ""
+
+#: prefs.js:1698
+msgid "Show events for the next"
+msgstr ""
+
+#: prefs.js:1699
+msgid "How far ahead the events list looks"
+msgstr ""
+
+#: prefs.js:1710 prefs.js:1761 prefs.js:2138
+msgid ""
+"Use system or custom accent color from Appearance settings. When disabled, "
+"uses neutral gray."
+msgstr ""
+
+#: prefs.js:1719 prefs.js:1771
+msgid "Show page dots"
+msgstr ""
+
+#: prefs.js:1720
+msgid "Two page-indicator dots at the bottom of the 1x1 calendar"
+msgstr ""
+
+#: prefs.js:1729
+msgid "Hide the date when there are many events"
+msgstr ""
+
+#: prefs.js:1730
+msgid ""
+"2x1 calendar: the weekday and day number make room when the events don’t fit "
+"below them"
+msgstr ""
+
+#: prefs.js:1738 prefs.js:1781 prefs.js:2115
+msgid "Use accent color for page indicator"
+msgstr ""
+
+#: prefs.js:1739 prefs.js:1782
+msgid ""
+"Accent color for the page markers. When off, they follow the theme text "
+"color."
+msgstr ""
+
+#: prefs.js:1755
+msgid "Preferences for the weather widget on your desktop."
+msgstr ""
+
+#: prefs.js:1772
+msgid ""
+"Two page-indicator dots at the bottom of the 1x1 weather (weather/hourly "
+"swipe pages)"
+msgstr ""
+
+#: prefs.js:1798
+msgid "Appearance of the analog clock on your desktop."
+msgstr ""
+
+#: prefs.js:1805
+msgid "Smooth second hand"
+msgstr ""
+
+#: prefs.js:1806
+msgid "Sweep the second hand continuously; off steps once per second"
+msgstr ""
+
+#: prefs.js:1822
+msgid "Appearance of the clock on your desktop."
+msgstr ""
+
+#: prefs.js:1826
+msgid "12-hour"
+msgstr ""
+
+#: prefs.js:1826
+msgid "24-hour"
+msgstr ""
+
+#: prefs.js:1831
+msgid "How the clock shows the hour"
+msgstr ""
+
+#: prefs.js:1841
+msgid "Show seconds"
+msgstr ""
+
+#: prefs.js:1842
+msgid "Only available in the 2×1 and 2×1 mini sizes"
+msgstr ""
+
+#: prefs.js:1851
+msgid "Show AM/PM"
+msgstr ""
+
+#: prefs.js:1852
+msgid "Available with the 12-hour format"
+msgstr ""
+
+#: prefs.js:1863
+msgid "Smooth second ring"
+msgstr ""
+
+#: prefs.js:1864
+msgid "Animate the ring every frame; off steps it once per second"
+msgstr ""
+
+#: prefs.js:1880
+msgid "Appearance of the binary clock on your desktop."
+msgstr ""
+
+#: prefs.js:1888
+msgid ""
+"Use system or custom accent color from Appearance settings. When disabled, "
+"uses neutral color (white on dark, black on light)."
+msgstr ""
+
+#: prefs.js:1904
+msgid "Customize the GitHub Activity widget appearance."
+msgstr ""
+
+#: prefs.js:1909
+msgid "Use GitHub Green Colors"
+msgstr ""
+
+#: prefs.js:1910
+msgid ""
+"Use GitHub's default green color scheme instead of the theme accent color"
+msgstr ""
+
+#: prefs.js:1919
+msgid "GitHub username"
+msgstr ""
+
+#: prefs.js:1923
+msgid "Applied to all GitHub widgets. Empty to set a username per widget"
+msgstr ""
+
+#: prefs.js:1953
+msgid "Apply username"
+msgstr ""
+
+#: prefs.js:1977
+msgid "Customize the Notes widget font sizes."
+msgstr ""
+
+#: prefs.js:1982
+msgid "Title font size"
+msgstr ""
+
+#: prefs.js:1983
+msgid "Font size in pixels for the notes title"
+msgstr ""
+
+#: prefs.js:1998
+msgid "Content font size"
+msgstr ""
+
+#: prefs.js:1999
+msgid "Font size in pixels for the notes content text"
+msgstr ""
+
+#: prefs.js:2021
+msgid "Configure the Pomodoro timer durations and work sessions."
+msgstr ""
+
+#: prefs.js:2026
+msgid "Work duration"
+msgstr ""
+
+#: prefs.js:2027
+msgid "Length of the focus/work phase in minutes"
+msgstr ""
+
+#: prefs.js:2042
+msgid "Short break duration"
+msgstr ""
+
+#: prefs.js:2043
+msgid "Length of the short break in minutes"
+msgstr ""
+
+#: prefs.js:2058
+msgid "Long break duration"
+msgstr ""
+
+#: prefs.js:2059
+msgid "Length of the long break in minutes"
+msgstr ""
+
+#: prefs.js:2074
+msgid "Sessions before long break"
+msgstr ""
+
+#: prefs.js:2075
+msgid "Number of completed work sessions before a long break"
+msgstr ""
+
+#: prefs.js:2097
+msgid "Preferences for the CPU, RAM, GPU and network widget."
+msgstr ""
+
+#: prefs.js:2103
+msgid "Show page dashes"
+msgstr ""
+
+#: prefs.js:2104
+msgid "Swipe-page dashes at the bottom of the system monitor"
+msgstr ""
+
+#: prefs.js:2116
+msgid ""
+"Accent color for the page dashes. When off, they follow the theme text color."
+msgstr ""
+
+#: prefs.js:2132
+msgid "Configure the appearance of animated lava balls."
+msgstr ""
+
+#: prefs.js:2155
+msgid "Global Settings"
+msgstr ""
+
+#: prefs.js:2156
+msgid "Settings that apply to all Folder Launcher widgets."
+msgstr ""
+
+#: prefs.js:2162
+msgid "Show folder names"
+msgstr ""
+
+#: prefs.js:2163
+msgid "Display folder names below icons"
+msgstr ""
+
+#: prefs.js:2173
 msgid "File Manager"
+msgstr ""
+
+#: prefs.js:2174
+msgid "Application to open folders with"
+msgstr ""
+
+#: prefs.js:2213
+msgid "Folder Launcher Widgets"
+msgstr ""
+
+#: prefs.js:2214
+msgid "Manage folders for each widget. Changes apply instantly."
+msgstr ""
+
+#: prefs.js:2219
+msgid "No Folder Launcher widgets found"
+msgstr ""
+
+#: prefs.js:2220
+msgid "Add a Folder Launcher widget from the General page first"
+msgstr ""
+
+#: prefs.js:2264 prefs.js:2707
+msgid "Widget"
+msgstr ""
+
+#: prefs.js:2269
+msgid "Pinned Folders"
+msgstr ""
+
+#: prefs.js:2270
+msgid "Folders shown on this widget, in grid order"
+msgstr ""
+
+#: prefs.js:2280 widgets/folder/widget.js:39
+msgid "Home"
+msgstr ""
+
+#: prefs.js:2281 widgets/folder/widget.js:40
+msgid "Documents"
+msgstr ""
+
+#: prefs.js:2282 widgets/folder/widget.js:41
+msgid "Downloads"
+msgstr ""
+
+#: prefs.js:2283 widgets/folder/widget.js:42
+msgid "Pictures"
+msgstr ""
+
+#: prefs.js:2313
+msgid "Folders"
+msgstr ""
+
+#: prefs.js:2362 prefs.js:2813
+msgid "Remove"
+msgstr ""
+
+#: prefs.js:2380
+msgid "Add Folder"
+msgstr ""
+
+#: prefs.js:2426
+msgid "Select Folder"
+msgstr ""
+
+#: prefs.js:2429
+msgid "Select"
+msgstr ""
+
+#: prefs.js:2503
+msgid "Add Applications"
+msgstr ""
+
+#: prefs.js:2524
+msgid "Search applications..."
+msgstr ""
+
+#: prefs.js:2567
+msgid "Maximum apps reached"
+msgstr ""
+
+#: prefs.js:2568
+msgid "No matching applications"
+msgstr ""
+
+#: prefs.js:2677
+msgid "Manage apps for each widget. Changes apply instantly."
+msgstr ""
+
+#: prefs.js:2682
+msgid "No App Launcher widgets found"
+msgstr ""
+
+#: prefs.js:2683
+msgid "Add an App Launcher widget from the General page first"
+msgstr ""
+
+#: prefs.js:2712
+msgid "Pinned Apps"
+msgstr ""
+
+#: prefs.js:2713
+msgid "Apps shown on this widget, in grid order"
+msgstr ""
+
+#: prefs.js:2764
+msgid "Apps"
+msgstr ""
+
+#: prefs.js:2829
+msgid "Add Apps"
+msgstr ""
+
+#: prefs.js:2873
+msgid "Tint"
+msgstr ""
+
+#: prefs.js:2874
+msgid ""
+"Draw every widget in one colour on a dark tile, like macOS tinted widgets "
+"and the Tahoe icons."
+msgstr ""
+
+#. The swatches
+#: prefs.js:2982
+msgid "Colour"
+msgstr ""
+
+#: prefs.js:3015 prefs.js:3076 widgets/quicktoggles/widget.js:70
+#: widgets/quicktoggles/widget.js:73 widgets/quicktoggles/widget.js:79
+#: prefs/gradientEditor.js:404 prefs/gradientEditor.js:405
+msgid "Off"
+msgstr ""
+
+#: prefs.js:3019
+msgid "Custom colour"
+msgstr ""
+
+#: prefs.js:3020
+msgid "Pick a custom colour…"
+msgstr ""
+
+#: prefs.js:3031 prefs.js:3041
+msgid "Tint colour"
+msgstr ""
+
+#: prefs.js:3075
+#, javascript-format
+msgid "Custom · %s"
+msgstr ""
+
+#: prefs.js:3078
+msgid "Your custom accent colour from Widget Styling"
+msgstr ""
+
+#: prefs.js:3079
+msgid "The system accent colour"
+msgstr ""
+
+#: prefs.js:3102
+msgid "Widget Style"
+msgstr ""
+
+#: prefs.js:3108
+msgid "Live blurred wallpaper backdrop, refraction and highlights."
+msgstr ""
+
+#: prefs.js:3112 prefs.js:3359
+msgid "Solid"
+msgstr ""
+
+#: prefs.js:3113
+msgid "Classic opaque background with a border."
+msgstr ""
+
+#: prefs.js:3117
+msgid "Widget Styling"
+msgstr ""
+
+#: prefs.js:3118
+msgid "Shared options for both styles."
+msgstr ""
+
+#: prefs.js:3124
+msgid "Border Radius"
+msgstr ""
+
+#: prefs.js:3125
+msgid "Corner roundness of widgets"
+msgstr ""
+
+#: prefs.js:3144
+msgid "Border Width"
+msgstr ""
+
+#: prefs.js:3145
+msgid "Thickness of widget borders"
+msgstr ""
+
+#: prefs.js:3163
+msgid "Background Color"
+msgstr ""
+
+#: prefs.js:3164
+msgid "Choose background color (also used as the glass tint in Glass style)"
+msgstr ""
+
+#: prefs.js:3173
+msgid "Border Color"
+msgstr ""
+
+#: prefs.js:3174
+msgid "Choose border color"
+msgstr ""
+
+#: prefs.js:3183
+msgid "Use Custom Accent Color"
+msgstr ""
+
+#: prefs.js:3184
+msgid "Override the system accent color for all widgets"
+msgstr ""
+
+#: prefs.js:3190
+msgid "Accent Color"
+msgstr ""
+
+#: prefs.js:3191
+msgid "Custom accent color used by all widgets"
+msgstr ""
+
+#: prefs.js:3358
+msgid "Blurred wallpaper backdrop, refraction, specular highlights"
+msgstr ""
+
+#: prefs.js:3360
+msgid "Opaque background, classic desktop look"
+msgstr ""
+
+#: prefs.js:3484
+msgid "⚠ Warning: Glass Style increases GPU usage"
+msgstr ""
+
+#: prefs.js:3485
+msgid ""
+"Glass widgets render a blurred wallpaper backdrop and a shader every frame, "
+"which raises GPU load. If the desktop becomes slow or your GPU heats up, "
+"switch to Solid style."
+msgstr ""
+
+#. Look: one click sets every slider below to a Liquid Glass preset.
+#. The pill stays empty while the sliders hold a custom mix.
+#: prefs.js:3493 prefs/quickTogglesPage.js:41
+msgid "Look"
+msgstr ""
+
+#: prefs.js:3498
+msgid "Regular"
+msgstr ""
+
+#: prefs.js:3498
+msgid "Frosted"
+msgstr ""
+
+#: prefs.js:3526
+msgid "Crystal clear: the wallpaper shows through, bent at the edges"
+msgstr ""
+
+#: prefs.js:3527
+msgid "Liquid glass: lightly blurred, with refracting edges"
+msgstr ""
+
+#: prefs.js:3528
+msgid "Frosted: soft and calm behind busy wallpapers"
+msgstr ""
+
+#: prefs.js:3529
+msgid "Custom mix of the sliders below"
+msgstr ""
+
+#: prefs.js:3537
+msgid "Adaptive contrast"
+msgstr ""
+
+#: prefs.js:3538
+msgid ""
+"Dims the glass over bright wallpapers, or lifts it over dark ones, so text "
+"stays readable"
+msgstr ""
+
+#: prefs.js:3544
+msgid "Blur Radius"
+msgstr ""
+
+#: prefs.js:3545
+msgid "Background blur radius in pixels (0–60)"
+msgstr ""
+
+#: prefs.js:3550
+msgid "Refraction Thickness"
+msgstr ""
+
+#: prefs.js:3551
+msgid "Width of the refracting edge band in pixels (0 disables refraction)"
+msgstr ""
+
+#: prefs.js:3555
+msgid "Refraction IOR (×100)"
+msgstr ""
+
+#: prefs.js:3556
+msgid "Index of refraction: 100 = no bending, 170 ≈ glass"
+msgstr ""
+
+#: prefs.js:3560
+msgid "Refraction Scale"
+msgstr ""
+
+#: prefs.js:3561
+msgid "How far the edge displaces the wallpaper (0–200)"
+msgstr ""
+
+#: prefs.js:3565
+msgid "Chromatic Aberration (%)"
+msgstr ""
+
+#: prefs.js:3566
+msgid "Rainbow fringing along the refracting edge (0–100)"
+msgstr ""
+
+#: prefs.js:3570
+msgid "Tint Opacity (%)"
+msgstr ""
+
+#: prefs.js:3571
+msgid "How strongly the glass tint colours the backdrop (0–100)"
+msgstr ""
+
+#: prefs.js:3575
+msgid "Specular Highlights (%)"
+msgstr ""
+
+#: prefs.js:3576
+msgid "Strength of the glossy edge and cursor highlights (0–100)"
+msgstr ""
+
+#: prefs.js:3586
+msgid "Box Shadow"
+msgstr ""
+
+#: prefs.js:3587
+msgid "Choose shadow color. Leave unset for default."
+msgstr ""
+
+#: prefs.js:3591
+msgid "Shadow Size"
+msgstr ""
+
+#: prefs.js:3592
+msgid "Blur radius of the shadow"
+msgstr ""
+
+#: prefs.js:3629
+msgid "Widget opacity"
+msgstr ""
+
+#: prefs.js:3630
+msgid "Transparency of all desktop widgets"
+msgstr ""
+
+#: prefs.js:3664
+msgid "Reset Style"
+msgstr ""
+
+#: prefs.js:3665
+msgid "Restore default widget appearance"
+msgstr ""
+
+#: prefs.js:3761
+#, javascript-format
+msgid "Version %s"
+msgstr ""
+
+#: prefs.js:3776
+msgid "Website"
+msgstr ""
+
+#: prefs.js:3779
+msgid "Features, installing and updating"
+msgstr ""
+
+#: prefs.js:3782
+msgid "Report a problem"
+msgstr ""
+
+#: prefs.js:3785
+msgid "On GitHub; paste the report below in it"
+msgstr ""
+
+#: prefs.js:3788
+msgid "Copy a bug report"
+msgstr ""
+
+#: prefs.js:3789
+msgid ""
+"What’s installed, your widgets and recent errors, ready to paste into a "
+"report"
+msgstr ""
+
+#: prefs.js:3796
+msgid "License"
+msgstr ""
+
+#: prefs.js:3799
+msgid "GNU General Public License, version 3 or later"
+msgstr ""
+
+#. Reset everything but the widgets themselves.
+#: prefs.js:3804 widgets/applauncher/widget.js:42
+msgid "Settings"
+msgstr ""
+
+#: prefs.js:3806
+msgid "Reset all settings"
+msgstr ""
+
+#: prefs.js:3807
+msgid "Back to the defaults; your widgets and their places stay"
+msgstr ""
+
+#: prefs.js:3812
+msgid "Reset all settings?"
+msgstr ""
+
+#: prefs.js:3813
+msgid ""
+"Every option goes back to its default. Your widgets, their places and their "
+"content stay."
+msgstr ""
+
+#: prefs.js:3816 widgets/pomodoro/widget.js:650 widgets/stopwatch/widget.js:556
+msgid "Reset"
+msgstr ""
+
+#: prefs.js:3872
+msgid "today"
+msgstr ""
+
+#: prefs.js:3872
+msgid "yesterday"
+msgstr ""
+
+#: prefs.js:3883 widgets/system/widget.js:922 widgets/system/widget.js:1113
+msgid "Download"
+msgstr ""
+
+#: prefs.js:3887 prefs.js:3941
+msgid "Update"
+msgstr ""
+
+#: prefs.js:3888
+msgid "Log Out"
+msgstr ""
+
+#: prefs.js:3905
+msgid "Check for new versions"
+msgstr ""
+
+#: prefs.js:3906
+msgid "Asks GitHub once a day; nothing else is sent"
+msgstr ""
+
+#: prefs.js:3930
+#, javascript-format
+msgid "Updating to Desktop Widgets %s…"
+msgstr ""
+
+#: prefs.js:3930
+msgid "Downloading from GitHub"
+msgstr ""
+
+#: prefs.js:3932
+msgid "Try Again"
+msgstr ""
+
+#: prefs.js:3933
+msgid "Couldn’t update"
+msgstr ""
+
+#: prefs.js:3935
+#, javascript-format
+msgid "Desktop Widgets %s is installed"
+msgstr ""
+
+#: prefs.js:3936
+msgid "Log out and back in to finish"
+msgstr ""
+
+#: prefs.js:3938
+msgid "Not checking for new versions"
+msgstr ""
+
+#: prefs.js:3939
+msgid "Turn it on below to hear when one is out"
+msgstr ""
+
+#. Older notification API: a plain banner still tells the news.
+#: prefs.js:3942 lib/updates.js:147 lib/updates.js:158
+#, javascript-format
+msgid "Desktop Widgets %s is out"
+msgstr ""
+
+#: prefs.js:3943
+msgid "Your widgets and settings stay"
+msgstr ""
+
+#: prefs.js:3943
+msgid "Download it from GitHub"
+msgstr ""
+
+#: prefs.js:3946
+msgid "You’re up to date"
+msgstr ""
+
+#: prefs.js:3947
+#, javascript-format
+msgid "Checked %s"
+msgstr ""
+
+#: prefs.js:3949
+msgid "Not checked yet"
+msgstr ""
+
+#: prefs.js:3950
+msgid "Desktop Widgets asks GitHub once a day"
+msgstr ""
+
+#: prefs.js:3984
+msgid ""
+"This copy has local changes; git didn’t overwrite them. Commit or stash "
+"them, or download instead"
+msgstr ""
+
+#: prefs.js:3986
+msgid "GitHub couldn’t be reached; try again later"
+msgstr ""
+
+#: prefs.js:3987
+msgid "git pull failed"
+msgstr ""
+
+#: prefs.js:3998
+msgid ""
+"This copy already matches GitHub; nothing new was downloaded. Check "
+"metadata.json for local edits"
+msgstr ""
+
+#: prefs.js:3999
+msgid "git finished, but the version on disk didn’t change"
+msgstr ""
+
+#: prefs.js:4084
+msgid "Copied — paste it into the report on GitHub"
+msgstr ""
+
+#: lib/updates.js:148 lib/updates.js:159
+msgid "Open Settings → About to see how to update."
+msgstr ""
+
+#: lib/updates.js:151
+msgid "Open Settings"
 msgstr ""
 
 #: widgets/applauncher/widget.js:39
 msgid "Files"
 msgstr ""
 
-#: widgets/applauncher/widget.js:41
-msgid "Firefox"
-msgstr ""
-
-#: widgets/pomodoro/widget.js:28
-msgid "Focus"
-msgstr ""
-
-#: widgets/folder/widget.js:171
-msgid "Folder does not exist: %s"
-msgstr ""
-
-#: prefs.js:55
-#: widgets/folder/widget.js:171
-#: widgets/folder/widget.js:187
-msgid "Folder Launcher"
-msgstr ""
-
-#: prefs.js:365
-msgid "Folder Launcher Widget"
-msgstr ""
-
-#: prefs.js:1639
-msgid "Folder Launcher Widgets"
-msgstr ""
-
-#: prefs.js:1739
-msgid "Folders"
-msgstr ""
-
-#: prefs.js:1696
-msgid "Folders shown on this widget, in grid order"
-msgstr ""
-
-#: prefs.js:1460
-msgid "Font size in pixels for the notes content text"
-msgstr ""
-
-#: prefs.js:1444
-msgid "Font size in pixels for the notes title"
-msgstr ""
-
-#: widgets/github/widget.js:49
-msgid "Fri"
-msgstr ""
-
-#: prefs.js:310
-msgid "General"
-msgstr ""
-
-#: prefs.js:48
-msgid "GitHub Activity"
-msgstr ""
-
-#: prefs.js:1418
-msgid "GitHub username"
-msgstr ""
-
-#: prefs.js:353
-#: prefs.js:1402
-msgid "GitHub Widget"
-msgstr ""
-
-#: prefs.js:2388
-msgid "Glass Blur"
-msgstr ""
-
-#: prefs.js:2423
-msgid "Glass Opacity"
-msgstr ""
-
-#: prefs.js:2381
-msgid "Glass Style"
-msgstr ""
-
-#: prefs.js:2462
-msgid "Glass widgets are redrawn every frame with transparency effects, which raises GPU load. If the desktop becomes slow or your GPU heats up, turn Glass Style off."
-msgstr ""
-
-#: prefs.js:1581
-msgid "Global Settings"
-msgstr ""
-
-#: prefs.js:1019
-msgid "Global shortcut to toggle edit mode. Press Backspace to clear."
-msgstr ""
-
-#: widgets/weather/widget.js:649
-msgid "GNOME Weather"
-msgstr ""
-
-#: prefs.js:2661
-msgid "GNU General Public License, version 3 or later"
-msgstr ""
-
-#: widgets/weather/widget.js:415
-msgid "H:%s L:%s"
-msgstr ""
-
-#: prefs.js:1706
-#: widgets/folder/widget.js:39
-msgid "Home"
-msgstr ""
-
-#: prefs.js:1136
-msgid "How large the device icon is inside the charging ring"
-msgstr ""
-
-#: prefs.js:1366
-msgid "How the clock shows the hour"
-msgstr ""
-
-#: prefs.js:1112
-msgid "How the photo fits the widget bounds"
-msgstr ""
-
-#: prefs.js:1340
-msgid "How weekday labels appear in the calendar header"
-msgstr ""
-
-#: widgets/music/widget.js:574
-msgid "I'm waiting 🐾"
-msgstr ""
-
-#: prefs.js:1212
-msgid "Ignore Web Browsers"
-msgstr ""
-
-#: prefs.js:826
-msgid "Import"
-msgstr ""
-
-#: prefs.js:703
-#: prefs.js:823
-msgid "Import layout"
-msgstr ""
-
-#: widgets/weather/widget.js:89
-msgid "It feels like"
-msgstr ""
-
-#: widgets/github/widget.js:42
-#: widgets/screentime/widget.js:49
-msgid "Jan"
-msgstr ""
-
-#: widgets/github/widget.js:43
-#: widgets/screentime/widget.js:50
-msgid "Jul"
-msgstr ""
-
-#: widgets/github/widget.js:42
-#: widgets/screentime/widget.js:49
-msgid "Jun"
-msgstr ""
-
-#: prefs.js:1184
-msgid "Keep history for"
-msgstr ""
-
-#: widgets/battery/widget.js:120
-msgid "Keyboard"
-msgstr ""
-
-#: prefs.js:85
-msgid "Large"
-msgstr ""
-
-#: prefs.js:1293
-msgid "Launched when the widget is clicked: %s"
-msgstr ""
-
-#: prefs.js:53
-msgid "Lava Lamp"
-msgstr ""
-
-#: prefs.js:383
-#: prefs.js:1557
-msgid "Lava Lamp Widget"
-msgstr ""
-
-#: prefs.js:1488
-msgid "Length of the focus/work phase in minutes"
-msgstr ""
-
-#: prefs.js:1520
-msgid "Length of the long break in minutes"
-msgstr ""
-
-#: prefs.js:1504
-msgid "Length of the short break in minutes"
-msgstr ""
-
-#: widgets/github/widget.js:311
-msgid "Less"
-msgstr ""
-
-#: prefs.js:2658
-msgid "License"
-msgstr ""
-
-#: widgets/todo/widget.js:48
-msgid "Linux os"
-msgstr ""
-
-#: prefs.js:704
-msgid "Load a widget layout from a JSON file"
-msgstr ""
-
-#: widgets/pomodoro/widget.js:38
-msgid "Long Break"
-msgstr ""
-
-#: prefs.js:1519
-msgid "Long break duration"
-msgstr ""
-
-#: widgets/github/widget.js:551
-msgid "Longest streak"
-msgstr ""
-
-#: widgets/github/widget.js:50
-msgid "M"
-msgstr ""
-
-#: widgets/todo/widget.js:47
-msgid "Make cake"
-msgstr ""
-
-#: widgets/todo/widget.js:46
-msgid "Make tea"
-msgstr ""
-
-#: prefs.js:2103
-msgid "Manage apps for each widget. Changes apply instantly."
-msgstr ""
-
-#: prefs.js:1640
-msgid "Manage folders for each widget. Changes apply instantly."
-msgstr ""
-
-#: widgets/github/widget.js:42
-#: widgets/screentime/widget.js:49
-msgid "Mar"
-msgstr ""
-
-#: prefs.js:1993
-msgid "Maximum apps reached"
-msgstr ""
-
-#: prefs.js:1147
-msgid "Maximum number of devices shown"
-msgstr ""
-
-#: widgets/github/widget.js:42
-#: widgets/screentime/widget.js:49
-msgid "May"
-msgstr ""
-
-#: prefs.js:85
-msgid "Medium"
-msgstr ""
-
-#: widgets/stopwatch/widget.js:79
-msgid "Min : Sec"
-msgstr ""
-
-#: widgets/stopwatch/widget.js:229
-msgid "Minutes"
-msgstr ""
-
-#: widgets/github/widget.js:47
-msgid "Mon"
-msgstr ""
-
-#: widgets/github/widget.js:327
-msgid "More"
-msgstr ""
-
-#: widgets/battery/widget.js:117
-msgid "Mouse"
-msgstr ""
-
-#: prefs.js:1776
-#: prefs.js:2227
-msgid "Move down"
-msgstr ""
-
-#: prefs.js:1765
-#: prefs.js:2216
-msgid "Move up"
-msgstr ""
-
-#: prefs.js:46
-msgid "Music"
-msgstr ""
-
-#: prefs.js:335
-#: prefs.js:1206
-msgid "Music Widget"
-msgstr ""
-
-#: prefs.js:1024
-#: prefs.js:1051
-msgid "New accelerator…"
-msgstr ""
-
-#: widgets/todo/widget.js:178
-msgid "New task…"
-msgstr ""
-
-#: widgets/screentime/widget.js:473
-msgid "No activity recorded"
-msgstr ""
-
-#: prefs.js:2108
-msgid "No App Launcher widgets found"
-msgstr ""
-
-#: widgets/applauncher/widget.js:204
-msgid "No apps configured"
-msgstr ""
-
-#: widgets/calendar/widget.js:310
-msgid "No events today"
-msgstr ""
-
-#: prefs.js:1645
-msgid "No Folder Launcher widgets found"
-msgstr ""
-
-#: widgets/folder/widget.js:218
-msgid "No folders configured"
-msgstr ""
-
-#: prefs.js:1994
-msgid "No matching applications"
-msgstr ""
-
-#: widgets/todo/widget.js:269
-msgid "No tasks yet"
-msgstr ""
-
-#: prefs.js:973
-msgid "Not a valid widget layout"
-msgstr ""
-
-#: prefs.js:51
-msgid "Notes"
-msgstr ""
-
-#: prefs.js:371
-#: prefs.js:1437
-msgid "Notes Widget"
-msgstr ""
-
-#: widgets/github/widget.js:43
-#: widgets/screentime/widget.js:50
-msgid "Nov"
-msgstr ""
-
-#: prefs.js:1536
-msgid "Number of completed work sessions before a long break"
-msgstr ""
-
-#: widgets/github/widget.js:43
-#: widgets/screentime/widget.js:50
-msgid "Oct"
-msgstr ""
-
-#: widgets/github/widget.js:673
-#: widgets/github/widget.js:836
-msgid "Offline — cached"
-msgstr ""
-
-#: prefs.js:1377
-msgid "Only available in the 2×1 and 2×1 mini sizes"
-msgstr ""
-
-#: prefs.js:2424
-msgid "Opacity of the glass background"
-msgstr ""
-
-#: widgets/weather/widget.js:648
-msgid "Open Weather to set a location"
-msgstr ""
-
-#: prefs.js:2359
-msgid "Override the system accent color for all widgets"
-msgstr ""
-
-#: prefs.js:920
-msgid "Overwrite"
-msgstr ""
-
-#: prefs.js:918
-msgid "Overwrite existing layout?"
-msgstr ""
-
-#: widgets/pomodoro/widget.js:563
-#: widgets/stopwatch/widget.js:352
-msgid "Pause"
-msgstr ""
-
-#: prefs.js:573
-msgid "Pause animations in fullscreen"
-msgstr ""
-
-#: prefs.js:1179
-msgid "Per-app screen time is tracked automatically while the widget is on your desktop."
-msgstr ""
-
-#: prefs.js:1111
-msgid "Photo size"
-msgstr ""
-
-#: prefs.js:44
-msgid "Photos"
-msgstr ""
-
-#: prefs.js:317
-#: prefs.js:1104
-msgid "Photos Widget"
-msgstr ""
-
-#: prefs.js:739
-msgid "Pick a saved layout to restore or delete"
-msgstr ""
-
-#: prefs.js:1709
-#: widgets/folder/widget.js:42
-msgid "Pictures"
-msgstr ""
-
-#: extension.js:1982
-#: extension.js:2672
-msgid "Pin widget"
-msgstr ""
-
-#: prefs.js:2138
-msgid "Pinned Apps"
-msgstr ""
-
-#: prefs.js:1695
-msgid "Pinned Folders"
-msgstr ""
-
-#: widgets/music/widget.js:575
-msgid "Play something to get going"
-msgstr ""
-
-#: widgets/calendar/widget.js:331
-#: widgets/digitalclock/widget.js:134
-msgid "PM"
-msgstr ""
-
-#: prefs.js:52
-msgid "Pomodoro"
-msgstr ""
-
-#: prefs.js:377
-#: prefs.js:1481
-msgid "Pomodoro Widget"
-msgstr ""
-
-#: prefs.js:1331
-msgid "Preferences for the date widget on your desktop."
-msgstr ""
-
-#: prefs.js:1207
-msgid "Preferences for the media player widget on your desktop."
-msgstr ""
-
-#: prefs.js:721
-msgid "Preset name"
-msgstr ""
-
-#: prefs.js:1213
-msgid "Prevent browsers (Chrome, Firefox, etc.) from taking over the music widget."
-msgstr ""
-
-#: prefs.js:619
-msgid "Quick add"
-msgstr ""
-
-#: widgets/notes/widget.js:53
-msgid "Quick Notes"
-msgstr ""
-
-#: prefs.js:1788
-#: prefs.js:2239
-msgid "Remove"
-msgstr ""
-
-#: extension.js:1968
-#: extension.js:2677
-msgid "Remove widget"
-msgstr ""
-
-#: prefs.js:2648
-msgid "Report an Issue"
-msgstr ""
-
-#: widgets/pomodoro/widget.js:520
-#: widgets/stopwatch/widget.js:326
-msgid "Reset"
-msgstr ""
-
-#: prefs.js:673
-msgid "Reset default widgets"
-msgstr ""
-
-#: prefs.js:2555
-msgid "Reset Style"
-msgstr ""
-
-#: prefs.js:744
-msgid "Restore"
-msgstr ""
-
-#: prefs.js:2556
-msgid "Restore default widget appearance"
-msgstr ""
-
-#: prefs.js:758
-msgid "Restore or delete the selected preset"
-msgstr ""
-
-#: prefs.js:674
-msgid "Restore the default widget layout"
-msgstr ""
-
-#: prefs.js:723
-msgid "Save layout"
-msgstr ""
-
-#: prefs.js:694
-msgid "Save the current widget layout to a JSON file"
-msgstr ""
-
-#: prefs.js:717
-msgid "Save the current widget positions under a name and restore them later."
-msgstr ""
-
-#: prefs.js:716
-msgid "Saved Layouts"
-msgstr ""
-
-#: prefs.js:738
-msgid "Saved presets"
-msgstr ""
-
-#: prefs.js:49
-msgid "Screen Time"
-msgstr ""
-
-#: prefs.js:329
-#: prefs.js:1178
-msgid "Screen Time Widget"
-msgstr ""
-
-#: prefs.js:1950
-msgid "Search applications..."
-msgstr ""
-
-#: widgets/stopwatch/widget.js:258
-msgid "Seconds"
-msgstr ""
-
-#: prefs.js:1855
-msgid "Select"
-msgstr ""
-
-#: widgets/photos/widget.js:89
-msgid "Select a photo"
-msgstr ""
-
-#: prefs.js:1852
-msgid "Select Folder"
-msgstr ""
-
-#: widgets/photos/widget.js:188
-msgid "Select photo"
-msgstr ""
-
-#: prefs/widgetPickerDialog.js:214
-msgid "Select Widget"
-msgstr ""
-
-#: prefs.js:620
-msgid "Select widget type from dropdown"
-msgstr ""
-
-#: widgets/github/widget.js:43
-#: widgets/screentime/widget.js:50
-msgid "Sep"
-msgstr ""
-
-#: prefs.js:1535
-msgid "Sessions before long break"
-msgstr ""
-
-#: widgets/github/widget.js:237
-msgid "Set user"
-msgstr ""
-
-#: widgets/applauncher/widget.js:42
-msgid "Settings"
-msgstr ""
-
-#: prefs.js:1582
-msgid "Settings that apply to all Folder Launcher widgets."
-msgstr ""
-
-#: prefs.js:2482
-msgid "Shadow Size"
-msgstr ""
-
-#: prefs.js:1503
-msgid "Short break duration"
-msgstr ""
-
-#: prefs.js:1386
-msgid "Show AM/PM"
-msgstr ""
-
-#: prefs.js:1162
-msgid "Show battery percentage"
-msgstr ""
-
-#: prefs.js:1588
-msgid "Show folder names"
-msgstr ""
-
-#: prefs.js:1376
-msgid "Show seconds"
-msgstr ""
-
-#: prefs.js:1335
-msgid "Single letter (M T W)"
-msgstr ""
-
-#: prefs.js:82
-#: prefs.js:85
-msgid "Small"
-msgstr ""
-
-#: prefs.js:550
-msgid "Space between widgets and screen edges"
-msgstr ""
-
-#: widgets/pomodoro/widget.js:509
-#: widgets/pomodoro/widget.js:563
-#: widgets/stopwatch/widget.js:314
-#: widgets/stopwatch/widget.js:363
-msgid "Start"
-msgstr ""
-
-#: prefs.js:54
-msgid "Stopwatch"
-msgstr ""
-
-#: prefs.js:82
-msgid "Stretch"
-msgstr ""
-
-#: widgets/github/widget.js:644
-#: widgets/github/widget.js:669
-#: widgets/github/widget.js:833
-msgid "Synced %s"
-msgstr ""
-
-#: prefs.js:50
-msgid "System Monitor"
-msgstr ""
-
-#: widgets/calendar/widget.js:574
-msgid "T"
-msgstr ""
-
-#: widgets/calendar/widget.js:575
-msgid "T %s"
-msgstr ""
-
-#: prefs.js:47
-msgid "Task"
-msgstr ""
-
-#: widgets/todo/widget.js:100
-msgid "Tasks"
-msgstr ""
-
 #: widgets/applauncher/widget.js:40
 msgid "Terminal"
 msgstr ""
 
-#: prefs.js:2320
-msgid "Thickness of widget borders"
+#: widgets/applauncher/widget.js:41
+msgid "Firefox"
 msgstr ""
 
-#: prefs.js:848
-msgid "This file is not a valid layout"
+#: widgets/applauncher/widget.js:181
+msgid "App Launcher"
 msgstr ""
 
-#: prefs.js:1365
-msgid "Time format"
+#: widgets/applauncher/widget.js:181
+#, javascript-format
+msgid "Could not launch %s"
 msgstr ""
 
-#: prefs.js:56
-#: widgets/timer/widget.js:427
-msgid "Timer"
+#: widgets/applauncher/widget.js:208
+msgid "No apps configured"
 msgstr ""
 
-#: widgets/timer/widget.js:427
-msgid "Timer finished!"
+#: widgets/battery/widget.js:143
+msgid "Computer"
 msgstr ""
 
-#: prefs.js:1443
-msgid "Title font size"
+#: widgets/battery/widget.js:146
+msgid "Mouse"
 msgstr ""
 
-#: widgets/notes/widget.js:84
-msgid "Title..."
+#: widgets/battery/widget.js:149
+msgid "Keyboard"
 msgstr ""
 
-#: widgets/github/widget.js:549
-#: widgets/weather/widget.js:158
-msgid "Today"
+#: widgets/battery/widget.js:152
+msgid "Device"
 msgstr ""
 
-#: prefs.js:2521
-msgid "Transparency of all desktop widgets"
+#: widgets/battery/widget.js:278 widgets/quicktoggles/widget.js:52
+#: prefs/quickTogglesPage.js:19
+msgid "Bluetooth"
 msgstr ""
 
-#: prefs.js:1335
-msgid "Two letters (Mo Tu We)"
+#: widgets/calendar/widget.js:386
+msgid "No events today"
 msgstr ""
 
-#: prefs.js:1052
-msgid "Type the shortcut to toggle edit mode. Press Backspace to clear."
+#: widgets/calendar/widget.js:406 widgets/digitalclock/widget.js:270
+msgid "AM"
 msgstr ""
 
-#: widgets/music/widget.js:567
-msgid "Unknown artist"
+#: widgets/calendar/widget.js:406 widgets/digitalclock/widget.js:270
+msgid "PM"
 msgstr ""
 
-#: extension.js:2697
-msgid "Unknown widget"
+#: widgets/calendar/widget.js:692 widgets/calendar/widget.js:914
+msgid "Events"
 msgstr ""
 
-#: prefs.js:855
-msgid "Unknown widget type"
+#: widgets/calendar/widget.js:809
+msgid "Tomorrow"
 msgstr ""
 
-#: extension.js:2672
-msgid "Unpin widget"
+#: widgets/calendar/widget.js:810
+msgid "All day"
 msgstr ""
 
-#: widgets/system/widget.js:575
-#: widgets/system/widget.js:719
-msgid "Upload"
+#: widgets/calendar/widget.js:815
+#, javascript-format
+msgid "Tomorrow, %s"
 msgstr ""
 
-#: prefs.js:1563
-msgid "Use accent color"
+#: widgets/folder/widget.js:171 widgets/folder/widget.js:187
+msgid "Folder Launcher"
 msgstr ""
 
-#: prefs.js:2358
-msgid "Use Custom Accent Color"
+#: widgets/folder/widget.js:171
+#, javascript-format
+msgid "Folder does not exist: %s"
 msgstr ""
 
-#: prefs.js:1408
-msgid "Use GitHub Green Colors"
+#: widgets/folder/widget.js:187
+#, javascript-format
+msgid "Could not open %s"
 msgstr ""
 
-#: prefs.js:1409
-msgid "Use GitHub's default green color scheme instead of the theme accent color"
+#: widgets/folder/widget.js:244
+msgid "No folders configured"
 msgstr ""
 
-#: prefs.js:1564
-msgid "Use system or custom accent color from Appearance settings. When disabled, uses neutral gray."
+#: widgets/github/widget.js:46 widgets/screentime/widget.js:175
+msgid "Jan"
 msgstr ""
 
-#: prefs.js:2638
-msgid "Version %s"
+#: widgets/github/widget.js:46 widgets/screentime/widget.js:175
+msgid "Feb"
 msgstr ""
 
-#: prefs.js:2653
-msgid "View sources on GitHub"
+#: widgets/github/widget.js:46 widgets/screentime/widget.js:175
+msgid "Mar"
+msgstr ""
+
+#: widgets/github/widget.js:46 widgets/screentime/widget.js:175
+msgid "Apr"
+msgstr ""
+
+#: widgets/github/widget.js:46 widgets/screentime/widget.js:175
+msgid "May"
+msgstr ""
+
+#: widgets/github/widget.js:46 widgets/screentime/widget.js:175
+msgid "Jun"
+msgstr ""
+
+#: widgets/github/widget.js:47 widgets/screentime/widget.js:176
+msgid "Jul"
+msgstr ""
+
+#: widgets/github/widget.js:47 widgets/screentime/widget.js:176
+msgid "Aug"
+msgstr ""
+
+#: widgets/github/widget.js:47 widgets/screentime/widget.js:176
+msgid "Sep"
+msgstr ""
+
+#: widgets/github/widget.js:47 widgets/screentime/widget.js:176
+msgid "Oct"
+msgstr ""
+
+#: widgets/github/widget.js:47 widgets/screentime/widget.js:176
+msgid "Nov"
+msgstr ""
+
+#: widgets/github/widget.js:47 widgets/screentime/widget.js:176
+msgid "Dec"
 msgstr ""
 
 #: widgets/github/widget.js:51
-msgid "W"
+msgid "Mon"
 msgstr ""
 
-#: prefs.js:43
-msgid "Weather"
-msgstr ""
-
-#: widgets/weather/widget.js:272
-#: widgets/weather/widget.js:645
-msgid "Weather unavailable"
-msgstr ""
-
-#: widgets/github/widget.js:48
+#: widgets/github/widget.js:52
 msgid "Wed"
 msgstr ""
 
-#: prefs.js:1339
-msgid "Weekday format"
+#: widgets/github/widget.js:53
+msgid "Fri"
 msgstr ""
 
-#: prefs.js:1690
-#: prefs.js:2133
-msgid "Widget"
+#: widgets/github/widget.js:54
+msgid "M"
 msgstr ""
 
-#: prefs.js:653
-msgid "Widget gallery"
+#: widgets/github/widget.js:55
+msgid "W"
 msgstr ""
 
-#: prefs.js:549
-msgid "Widget gap (px)"
+#: widgets/github/widget.js:56
+msgid "F"
 msgstr ""
 
-#: prefs.js:2520
-msgid "Widget opacity"
+#: widgets/github/widget.js:302 widgets/github/widget.js:977
+msgid "Click to set username"
 msgstr ""
 
-#: extension.js:2010
-#: extension.js:2648
-msgid "Widget size"
+#: widgets/github/widget.js:346
+msgid "Set user"
 msgstr ""
 
-#: prefs.js:2293
-msgid "Widget Styling"
+#: widgets/github/widget.js:346
+msgid "Click username to configure"
 msgstr ""
 
-#: prefs.js:535
-msgid "Widgets"
+#: widgets/github/widget.js:449
+msgid "Less"
 msgstr ""
 
-#: prefs.js:1487
-msgid "Work duration"
+#: widgets/github/widget.js:465
+msgid "More"
+msgstr ""
+
+#: widgets/github/widget.js:781 widgets/weather/widget.js:208
+msgid "Today"
+msgstr ""
+
+#: widgets/github/widget.js:782
+msgid "Current streak"
+msgstr ""
+
+#: widgets/github/widget.js:783
+msgid "Longest streak"
+msgstr ""
+
+#: widgets/github/widget.js:784
+msgid "Active days"
+msgstr ""
+
+#: widgets/github/widget.js:785
+msgid "Best day"
+msgstr ""
+
+#: widgets/github/widget.js:827
+msgid "Fetching…"
+msgstr ""
+
+#: widgets/github/widget.js:876 widgets/github/widget.js:1101
+#, javascript-format
+msgid "%s commits"
+msgstr ""
+
+#: widgets/github/widget.js:880 widgets/github/widget.js:905
+#: widgets/github/widget.js:1108
+#, javascript-format
+msgid "Synced %s"
+msgstr ""
+
+#: widgets/github/widget.js:908 widgets/github/widget.js:1111
+msgid "Cached"
+msgstr ""
+
+#: widgets/github/widget.js:908
+msgid "Error"
+msgstr ""
+
+#: widgets/github/widget.js:909 widgets/github/widget.js:1111
+msgid "Offline — cached"
+msgstr ""
+
+#: widgets/github/widget.js:909
+msgid "Error loading"
+msgstr ""
+
+#: widgets/music/widget.js:841
+msgid "No lyrics found"
+msgstr ""
+
+#: widgets/music/widget.js:1095 widgets/music/widget.js:1561
+msgid "Play something to get going"
+msgstr ""
+
+#: widgets/music/widget.js:1547
+msgid "Unknown artist"
+msgstr ""
+
+#. The real 🐾 emoji when a color emoji font is installed; without
+#. one the shell draws a white box ("tofu"), so the emoji is then
+#. stripped and the bundled paw picture stands in for it.
+#: widgets/music/widget.js:1557
+msgid "I'm waiting 🐾"
+msgstr ""
+
+#: widgets/notes/widget.js:63
+msgid "Title…"
+msgstr ""
+
+#: widgets/notes/widget.js:89
+msgid "Quick Notes"
+msgstr ""
+
+#: widgets/photos/widget.js:228
+msgid "Select a photo"
+msgstr ""
+
+#: widgets/photos/widget.js:336
+msgid "Select photo"
+msgstr ""
+
+#: widgets/pomodoro/widget.js:54
+msgid "Focus"
+msgstr ""
+
+#: widgets/pomodoro/widget.js:55
+msgid "Break"
+msgstr ""
+
+#: widgets/pomodoro/widget.js:56
+msgid "Long Break"
+msgstr ""
+
+#: widgets/pomodoro/widget.js:616
+msgid "Completed:"
+msgstr ""
+
+#: widgets/pomodoro/widget.js:639 widgets/pomodoro/widget.js:698
+#: widgets/stopwatch/widget.js:544 widgets/stopwatch/widget.js:606
+msgid "Start"
+msgstr ""
+
+#: widgets/pomodoro/widget.js:698 widgets/stopwatch/widget.js:594
+msgid "Pause"
+msgstr ""
+
+#: widgets/screentime/widget.js:151
+msgid "Social"
+msgstr ""
+
+#: widgets/screentime/widget.js:152
+msgid "Entertainment"
+msgstr ""
+
+#: widgets/screentime/widget.js:153
+msgid "Development"
+msgstr ""
+
+#: widgets/screentime/widget.js:154
+msgid "Creativity"
+msgstr ""
+
+#: widgets/screentime/widget.js:155
+msgid "Work"
+msgstr ""
+
+#: widgets/screentime/widget.js:156
+msgid "Web"
+msgstr ""
+
+#: widgets/screentime/widget.js:157
+msgid "Utilities"
+msgstr ""
+
+#: widgets/screentime/widget.js:158
+msgid "Other"
+msgstr ""
+
+#: widgets/screentime/widget.js:205
+#, javascript-format
+msgid "%sh %sm"
+msgstr ""
+
+#: widgets/screentime/widget.js:206 widgets/screentime/widget.js:223
+#, javascript-format
+msgid "%sm"
+msgstr ""
+
+#: widgets/screentime/widget.js:222
+#, javascript-format
+msgid "%sh"
+msgstr ""
+
+#: widgets/screentime/widget.js:715
+msgid "No activity"
+msgstr ""
+
+#: widgets/screentime/widget.js:1013 widgets/screentime/widget.js:1064
+#: widgets/screentime/widget.js:1132
+msgid "No activity recorded"
+msgstr ""
+
+#: widgets/stopwatch/widget.js:193
+msgid "Min : Sec"
+msgstr ""
+
+#: widgets/stopwatch/widget.js:375 widgets/stopwatch/widget.js:511
+msgid "Minutes"
+msgstr ""
+
+#: widgets/stopwatch/widget.js:512
+msgid "Seconds"
+msgstr ""
+
+#: widgets/stopwatch/widget.js:513
+msgid "Centiseconds"
+msgstr ""
+
+#: widgets/system/widget.js:923 widgets/system/widget.js:1114
+msgid "Upload"
+msgstr ""
+
+#: widgets/timer/widget.js:524
+msgid "Timer"
+msgstr ""
+
+#: widgets/timer/widget.js:524
+msgid "Timer finished!"
+msgstr ""
+
+#: widgets/todo/widget.js:49
+msgid "Make tea"
+msgstr ""
+
+#: widgets/todo/widget.js:50
+msgid "Make cake"
+msgstr ""
+
+#: widgets/todo/widget.js:51
+msgid "Linux os"
+msgstr ""
+
+#: widgets/todo/widget.js:107
+msgid "Tasks"
+msgstr ""
+
+#: widgets/todo/widget.js:185
+msgid "New task…"
+msgstr ""
+
+#: widgets/todo/widget.js:597
+msgid "No tasks yet"
+msgstr ""
+
+#: widgets/weather/widget.js:139
+msgid "It feels like"
+msgstr ""
+
+#: widgets/weather/widget.js:324
+msgid "Thunderstorm"
+msgstr ""
+
+#: widgets/weather/widget.js:325
+msgid "Snow"
+msgstr ""
+
+#: widgets/weather/widget.js:326
+msgid "Light rain"
+msgstr ""
+
+#: widgets/weather/widget.js:327
+msgid "Rain"
+msgstr ""
+
+#: widgets/weather/widget.js:328
+msgid "Fog"
+msgstr ""
+
+#: widgets/weather/widget.js:329
+msgid "Cloudy"
+msgstr ""
+
+#: widgets/weather/widget.js:330
+msgid "Partly cloudy"
+msgstr ""
+
+#: widgets/weather/widget.js:332
+msgid "Sunny"
+msgstr ""
+
+#: widgets/weather/widget.js:333
+msgid "Windy"
+msgstr ""
+
+#: widgets/weather/widget.js:340
+msgid "Unknown"
+msgstr ""
+
+#: widgets/weather/widget.js:355 widgets/weather/widget.js:958
+msgid "Weather unavailable"
+msgstr ""
+
+#: widgets/weather/widget.js:499
+#, javascript-format
+msgid "H:%s L:%s"
+msgstr ""
+
+#: widgets/weather/widget.js:961
+msgid "Open Weather to set a location"
+msgstr ""
+
+#: widgets/weather/widget.js:962
+msgid "GNOME Weather"
+msgstr ""
+
+#: widgets/weather/widget.js:1063
+msgid "No forecast"
+msgstr ""
+
+#: widgets/quicktoggles/widget.js:52 prefs/quickTogglesPage.js:19
+msgid "Wi‑Fi"
+msgstr ""
+
+#: widgets/quicktoggles/widget.js:52 prefs/quickTogglesPage.js:19
+msgid "Do Not Disturb"
+msgstr ""
+
+#: widgets/quicktoggles/widget.js:52 prefs/quickTogglesPage.js:19
+msgid "Dark Style"
+msgstr ""
+
+#: widgets/quicktoggles/widget.js:53 prefs/quickTogglesPage.js:20
+msgid "Night Light"
+msgstr ""
+
+#: widgets/quicktoggles/widget.js:53 prefs/quickTogglesPage.js:20
+msgid "Keep Awake"
+msgstr ""
+
+#: widgets/quicktoggles/widget.js:53 prefs/quickTogglesPage.js:20
+msgid "Microphone"
+msgstr ""
+
+#: widgets/quicktoggles/widget.js:53 prefs/quickTogglesPage.js:20
+msgid "Sound"
+msgstr ""
+
+#: widgets/quicktoggles/widget.js:54 prefs/quickTogglesPage.js:21
+msgid "Power Mode"
+msgstr ""
+
+#: widgets/quicktoggles/widget.js:59
+msgid "Power Saver"
+msgstr ""
+
+#: widgets/quicktoggles/widget.js:59
+msgid "Balanced"
+msgstr ""
+
+#: widgets/quicktoggles/widget.js:59
+msgid "Performance"
+msgstr ""
+
+#: widgets/quicktoggles/widget.js:64
+msgid "Unavailable"
+msgstr ""
+
+#: widgets/quicktoggles/widget.js:66
+msgid "Couldn’t switch"
+msgstr ""
+
+#: widgets/quicktoggles/widget.js:66
+msgid "Couldn’t turn off"
+msgstr ""
+
+#: widgets/quicktoggles/widget.js:66
+msgid "Couldn’t turn on"
+msgstr ""
+
+#: widgets/quicktoggles/widget.js:68
+msgid "Switching…"
+msgstr ""
+
+#: widgets/quicktoggles/widget.js:68
+msgid "Turning off…"
+msgstr ""
+
+#: widgets/quicktoggles/widget.js:68
+msgid "Turning on…"
+msgstr ""
+
+#: widgets/quicktoggles/widget.js:70
+msgid "Not connected"
+msgstr ""
+
+#: widgets/quicktoggles/widget.js:74
+#, javascript-format
+msgid "%d device"
+msgid_plural "%d devices"
+msgstr[0] ""
+msgstr[1] ""
+
+#: widgets/quicktoggles/widget.js:74 widgets/quicktoggles/widget.js:77
+#: widgets/quicktoggles/widget.js:79 prefs/gradientEditor.js:404
+msgid "On"
+msgstr ""
+
+#: widgets/quicktoggles/widget.js:77
+msgid "Muted"
+msgstr ""
+
+#: widgets/quicktoggles/widget.js:111
+#, javascript-format
+msgid "%s settings…"
+msgstr ""
+
+#: widgets/quicktoggles/widget.js:116
+msgid "Choose toggles…"
+msgstr ""
+
+#: widgets/quicktoggles/widget.js:143
+msgid "No toggles selected"
+msgstr ""
+
+#: widgets/quicktoggles/widget.js:148
+msgid "Choose toggles"
+msgstr ""
+
+#: prefs/widgetPickerDialog.js:221
+msgid "Select Widget"
+msgstr ""
+
+#: prefs/quickTogglesPage.js:30
+msgid "Mini"
+msgstr ""
+
+#: prefs/quickTogglesPage.js:36
+msgid "Choose which toggles the widget shows. Drag to change their order."
+msgstr ""
+
+#: prefs/quickTogglesPage.js:44
+msgid "Fill active toggles with the system or custom accent color"
+msgstr ""
+
+#: prefs/quickTogglesPage.js:56
+msgid "Reset to Defaults"
+msgstr ""
+
+#: prefs/quickTogglesPage.js:141
+msgid "No toggles selected: the widget will be empty."
+msgstr ""
+
+#: prefs/quickTogglesPage.js:143
+msgid "Every size shows all selected toggles."
+msgstr ""
+
+#: prefs/quickTogglesPage.js:145
+#, javascript-format
+msgid "%s shows the first %d of %d."
+msgstr ""
+
+#: prefs/gradientEditor.js:75
+msgid "Background Gradient"
+msgstr ""
+
+#: prefs/gradientEditor.js:76
+msgid ""
+"Paint widget backgrounds with a gradient of 2–6 colours. In Glass style it "
+"tints the glass."
+msgstr ""
+
+#: prefs/gradientEditor.js:83
+msgid "All widgets"
+msgstr ""
+
+#: prefs/gradientEditor.js:92
+msgid "Apply to"
+msgstr ""
+
+#: prefs/gradientEditor.js:93
+msgid "Changing it for all widgets resets their own gradients"
+msgstr ""
+
+#: prefs/gradientEditor.js:100
+msgid "Gradient"
+msgstr ""
+
+#: prefs/gradientEditor.js:172
+msgid "Where the colours flow to; the centre spreads them from the middle"
+msgstr ""
+
+#: prefs/gradientEditor.js:199
+msgid "From the first to the last"
+msgstr ""
+
+#: prefs/gradientEditor.js:221
+msgid ""
+"Click to select, double-click to change, drag onto another colour to swap"
+msgstr ""
+
+#: prefs/gradientEditor.js:328
+msgid "Remove selected colour"
+msgstr ""
+
+#: prefs/gradientEditor.js:339
+msgid "Add colour"
+msgstr ""
+
+#: prefs/gradientEditor.js:362
+msgid "Presets"
 msgstr ""

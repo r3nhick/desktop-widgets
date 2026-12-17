@@ -1,9 +1,9 @@
-#: extension.js:4241
+#: extension.js:5326
 msgid ""
 msgstr ""
 "Project-Id-Version: desktop-widgets@r3nhick\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-23 21:01+0300\n"
+"POT-Creation-Date: 2026-12-17 15:41+0200\n"
 "PO-Revision-Date: 2026-09-18 15:00+0300\n"
 "Last-Translator: r3nhick\n"
 "Language-Team: r3nhick\n"
@@ -14,277 +14,377 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-#: extension.js:202
+#: extension.js:214
 msgid "1×1 mini"
 msgstr "1×1 мини"
 
-#: extension.js:204
+#: extension.js:216
 msgid "2×1 mini"
 msgstr "2×1 мини"
 
-#: extension.js:206
+#: extension.js:218
 msgid "1×2 mini"
 msgstr "1×2 мини"
 
-#: extension.js:208
+#: extension.js:220
 msgid "2×2 mini"
 msgstr "2×2 мини"
 
-#: extension.js:210
+#: extension.js:222
 msgid "2×1 (compact)"
-msgstr ""
+msgstr "2×1 (компактный)"
 
-#: extension.js:212
+#: extension.js:224
 msgid "1×1"
 msgstr "1×1"
 
-#: extension.js:214
+#: extension.js:226
 msgid "2×1"
 msgstr "2×1"
 
-#: extension.js:216
+#: extension.js:228
 msgid "1×2"
 msgstr "1×2"
 
-#: extension.js:218
+#: extension.js:230
 msgid "2×2"
 msgstr "2×2"
 
-#: extension.js:220
+#: extension.js:232
 msgid "2×4"
 msgstr "2×4"
 
-#: extension.js:222
+#: extension.js:234
 msgid "4×2"
 msgstr "4×2"
 
-#: extension.js:224
+#: extension.js:236
 msgid "4×4"
 msgstr "4×4"
 
-#: extension.js:833 prefs.js:159 prefs.js:358
+#: extension.js:958 prefs.js:190 prefs.js:484
 msgid "Desktop Widgets"
 msgstr "Виджеты рабочего стола"
 
-#: extension.js:839
-#, fuzzy
+#: extension.js:964
 msgid "Edit Mode"
 msgstr "Режим редактирования"
 
-#: extension.js:848
-#, fuzzy
+#: extension.js:973
 msgid "Add Widgets"
-msgstr "Добавить виджет"
+msgstr "Добавить виджеты"
 
-#: extension.js:857
-#, fuzzy
+#: extension.js:982
 msgid "Arrange Widgets"
 msgstr "Выровнять виджеты"
 
-#: extension.js:2882 extension.js:3671
+#: extension.js:3278 extension.js:4450
 msgid "Remove widget"
 msgstr "Удалить виджет"
 
-#: extension.js:2896
+#: extension.js:3292
 msgid "Pin widget"
 msgstr "Закрепить виджет"
 
-#: extension.js:2935 extension.js:3602
+#: extension.js:3331 extension.js:4376
 msgid "Widget size"
 msgstr "Размер виджета"
 
-#: extension.js:3062 extension.js:3625
+#: extension.js:3458 extension.js:4399
 msgid "Change photo"
 msgstr "Сменить фото"
 
-#: extension.js:3643 prefs.js:2679 prefs.js:2895
-#, fuzzy
-msgid "Glass"
-msgstr "Размытие стекла"
-
-#: extension.js:3651
-msgid "Lock Position"
-msgstr ""
-
-#: extension.js:3659
-#, fuzzy
-msgid "Widget settings"
-msgstr "Оформление"
-
-#: extension.js:3740
-#, fuzzy
-msgid "Delete page"
-msgstr "Удалить"
-
-#: extension.js:3872
-#, fuzzy
+#. Widget-in-widget: add / remove pages above or below this widget.
+#: extension.js:4409 extension.js:4857 extension.js:4955
 msgid "Widget pages"
-msgstr "Виджеты"
+msgstr "Страницы виджета"
 
-#: extension.js:3891 extension.js:4361 prefs.js:1107
+#. Switch rows mirror the reference's Glass/Lock toggles. Glass is the
+#. global style-mode (0 = glass, 1 = solid) — the same switch that lives
+#. in preferences, now quickly reachable from the widget itself; the
+#. 'changed::appearance' listener above rebuilds styles live.
+#: extension.js:4419 prefs.js:3107 prefs.js:3357
+msgid "Glass"
+msgstr "Стекло"
+
+#: extension.js:4427
+msgid "Lock Position"
+msgstr "Заблокировать позицию"
+
+#. Every per-widget page lives under one collapsible sidebar section.
+#: extension.js:4435 prefs.js:258
+msgid "Widget settings"
+msgstr "Настройки виджета"
+
+#: extension.js:4468
+msgid "Background"
+msgstr "Фон"
+
+#: extension.js:4476 prefs/gradientEditor.js:405
+msgid "Same as all widgets"
+msgstr "Как у всех виджетов"
+
+#: extension.js:4477 prefs/gradientEditor.js:405
+msgid "Own gradient"
+msgstr "Свой градиент"
+
+#: extension.js:4478
+msgid "No gradient"
+msgstr "Без градиента"
+
+#: extension.js:4506 prefs/gradientEditor.js:171
+msgid "Direction"
+msgstr "Направление"
+
+#. ── Colours ──────────────────────────────────────────────────────────
+#: extension.js:4527 prefs/gradientEditor.js:199
+msgid "Colors"
+msgstr "Цвета"
+
+#: extension.js:4557
+msgid "Edit colors…"
+msgstr "Изменить цвета…"
+
+#: extension.js:4786
+msgid "Showing"
+msgstr "Показана"
+
+#: extension.js:4797 extension.js:4865 prefs.js:2339 prefs.js:2790
+msgid "Move up"
+msgstr "Вверх"
+
+#: extension.js:4798 extension.js:4866 prefs.js:2350 prefs.js:2801
+msgid "Move down"
+msgstr "Вниз"
+
+#: extension.js:4799
+msgid "Delete page"
+msgstr "Удалить страницу"
+
+#: extension.js:4858
+msgid "Hold a page and drag it to move it"
+msgstr "Удерживайте страницу и перетащите, чтобы переместить"
+
+#: extension.js:4859 extension.js:5063
+msgid "Add page above"
+msgstr "Добавить страницу выше"
+
+#: extension.js:4860 extension.js:5103
+msgid "Add page below"
+msgstr "Добавить страницу ниже"
+
+#: extension.js:4861 extension.js:5063 extension.js:5103
+msgid "Page limit reached"
+msgstr "Достигнут предел страниц"
+
+#: extension.js:4862 extension.js:5076
+msgid "Main widget"
+msgstr "Основной виджет"
+
+#: extension.js:4863 extension.js:5082
+msgid "Above"
+msgstr "Выше"
+
+#: extension.js:4864 extension.js:5082
+msgid "Below"
+msgstr "Ниже"
+
+#: extension.js:4867
+msgid "Remove page"
+msgstr "Удалить страницу"
+
+#: extension.js:4868 extension.js:4958
+#, javascript-format
+msgid "%d of %d pages added"
+msgstr "Добавлено %d из %d страниц"
+
+#: extension.js:4869
+msgid "This widget no longer exists"
+msgstr "Этого виджета больше не существует"
+
+#: extension.js:4962 extension.js:5446 prefs.js:1296
 msgid "Close"
 msgstr "Закрыть"
 
-#: extension.js:4002
-msgid "Flip pages: drag UP at the bottom edge or DOWN at the top edge."
-msgstr ""
+#: extension.js:5139
+msgid "Hold the right mouse button on the widget and drag up or down to flip pages."
+msgstr "Удерживайте правую кнопку мыши на виджете и тяните вверх или вниз, чтобы переключать страницы."
 
-#: extension.js:4008
+#: extension.js:5150
 msgid "Done"
-msgstr ""
+msgstr "Готово"
 
-#: extension.js:4337
-#, fuzzy
-msgid "Choose a widget"
-msgstr "Виджет фотографий"
+#: extension.js:5427
+msgid "Back"
+msgstr "Назад"
 
-#: extension.js:4346
-#, fuzzy
+#: extension.js:5438
+msgid "Add a page"
+msgstr "Добавить страницу"
+
+#: extension.js:5440
+#, javascript-format
+msgid "Above %s"
+msgstr "Выше %s"
+
+#: extension.js:5441
+#, javascript-format
+msgid "Below %s"
+msgstr "Ниже %s"
+
+#: extension.js:5459
 msgid "Search widgets"
-msgstr "Выбрать виджет"
+msgstr "Поиск виджетов"
 
-#: extension.js:4420
-#, fuzzy
+#: extension.js:5583
 msgid "No widgets found"
-msgstr "Виджеты панели приложений не найдены"
+msgstr "Виджеты не найдены"
 
-#: extension.js:4660
+#: extension.js:5713
 msgid "Unknown widget"
 msgstr "Неизвестный виджет"
 
-#: prefs.js:65
+#: prefs.js:91
 msgid "Cover"
 msgstr "Заполнение"
 
-#: prefs.js:65
+#: prefs.js:91
 msgid "Contain"
 msgstr "По размеру"
 
-#: prefs.js:65
+#: prefs.js:91
 msgid "Stretch"
 msgstr "Растянуть"
 
-#: prefs.js:65 prefs.js:68
+#: prefs.js:91 prefs.js:94 prefs/quickTogglesPage.js:30
 msgid "Small"
 msgstr "Маленькая"
 
-#: prefs.js:68
+#: prefs.js:94 prefs/quickTogglesPage.js:30
 msgid "Medium"
 msgstr "Средняя"
 
-#: prefs.js:68
+#: prefs.js:94
 msgid "Large"
 msgstr "Большая"
 
-#: prefs.js:198
+#: prefs.js:251
 msgid "General"
 msgstr "Основные"
 
-#: prefs.js:205 prefs.js:1200
+#: prefs.js:262 prefs.js:1389
 msgid "Photos Widget"
 msgstr "Виджет фотографий"
 
-#: prefs.js:211 prefs.js:1224
+#: prefs.js:269 prefs.js:1413
 msgid "Battery Widget"
 msgstr "Виджет батареи"
 
-#: prefs.js:217 prefs.js:1286
+#: prefs.js:276 prefs.js:1475
 msgid "Screen Time Widget"
 msgstr "Виджет экранного времени"
 
-#: prefs.js:223 prefs.js:1321
+#: prefs.js:283 prefs.js:1510
 msgid "Music Widget"
 msgstr "Виджет музыки"
 
-#: prefs.js:229 prefs.js:1445
+#: prefs.js:290 prefs.js:1634
 msgid "Calendar Widget"
 msgstr "Виджет календаря"
 
-#: prefs.js:235 prefs.js:1558
-#, fuzzy
+#: prefs.js:297 prefs.js:1754
 msgid "Weather Widget"
-msgstr "Виджет батареи"
+msgstr "Виджет погоды"
 
-#: prefs.js:241 prefs.js:1601
-#, fuzzy
+#: prefs.js:304 prefs.js:1797
 msgid "Analog Clock Widget"
-msgstr "Виджет цифровых часов"
+msgstr "Виджет аналоговых часов"
 
-#: prefs.js:247 prefs.js:1625
+#: prefs.js:311 prefs.js:1821
 msgid "Digital Clock Widget"
 msgstr "Виджет цифровых часов"
 
-#: prefs.js:253 prefs.js:1683
-#, fuzzy
+#: prefs.js:318 prefs.js:1879
 msgid "Binary Clock Widget"
 msgstr "Бинарные часы"
 
-#: prefs.js:259 prefs.js:1707
+#: prefs.js:325 prefs.js:1903
 msgid "GitHub Widget"
 msgstr "Виджет GitHub"
 
-#: prefs.js:265 prefs.js:2479
+#: prefs.js:332 prefs.js:2676
 msgid "App Launcher Widget"
 msgstr "Виджет запуска приложений"
 
-#: prefs.js:271
+#: prefs.js:339
 msgid "Folder Launcher Widget"
 msgstr "Виджет «Запускник папок»"
 
-#: prefs.js:277 prefs.js:1779
+#: prefs.js:346 prefs.js:1976
 msgid "Notes Widget"
 msgstr "Виджет заметок"
 
-#: prefs.js:283 prefs.js:1823
+#: prefs.js:353 prefs.js:2020
 msgid "Pomodoro Widget"
 msgstr "Виджет «Помодоро»"
 
-#: prefs.js:289 prefs.js:1899
-#, fuzzy
+#: prefs.js:360 prefs/quickTogglesPage.js:35
+msgid "Quick Toggles Widget"
+msgstr "Виджет быстрых переключателей"
+
+#: prefs.js:367 prefs.js:2096
 msgid "System Monitor Widget"
 msgstr "Системный монитор"
 
-#: prefs.js:295 prefs.js:1934
+#: prefs.js:374 prefs.js:2131
 msgid "Lava Lamp Widget"
 msgstr "Виджет «Лавовая лампа»"
 
-#: prefs.js:301
+#: prefs.js:381
 msgid "Appearance"
 msgstr "Внешний вид"
 
-#: prefs.js:307
+#: prefs.js:388
 msgid "About"
 msgstr "О расширении"
 
-#: prefs.js:444
+#: prefs.js:625
 msgid "Widgets"
 msgstr "Виджеты"
 
-#: prefs.js:445
+#: prefs.js:626
 msgid "Configure desktop widgets. Changes apply immediately."
 msgstr "Настройте виджеты. Изменения применяются сразу."
 
-#: prefs.js:450
+#: prefs.js:631
 msgid "Edit mode"
 msgstr "Режим редактирования"
 
-#: prefs.js:451
+#: prefs.js:632
 msgid "Enable to move and remove widgets on the desktop"
 msgstr "Включите, чтобы перемещать и удалять виджеты"
 
-#: prefs.js:458
+#: prefs.js:639
 msgid "Widget gap (px)"
 msgstr "Промежуток между виджетами (px)"
 
-#: prefs.js:459
+#: prefs.js:640
 msgid "Space between widgets and screen edges"
 msgstr "Расстояние между виджетами и краями экрана"
 
-#: prefs.js:482
+#: prefs.js:663
+msgid "Show placement grid"
+msgstr "Показывать сетку размещения"
+
+#: prefs.js:664
+msgid "While dragging a widget in edit mode, show the free 1×1 cells and drop it onto the highlighted ones"
+msgstr "При перетаскивании виджета в режиме редактирования показывать свободные ячейки 1×1 и сбрасывать его на подсвеченные"
+
+#: prefs.js:671
 msgid "Pause animations in fullscreen"
 msgstr "Приостановить анимации в полноэкранном режиме"
 
-#: prefs.js:483
+#: prefs.js:672
 msgid ""
 "Automatically pause widget animations when a window is fullscreen to save "
 "resources"
@@ -292,307 +392,304 @@ msgstr ""
 "Автоматически приостанавливать анимации виджетов, когда окно развёрнуто на "
 "весь экран, для экономии ресурсов"
 
-#: prefs.js:490
-#, fuzzy
+#: prefs.js:679
 msgid "Show panel icon"
-msgstr "Показывать секунды"
+msgstr "Показывать значок панели"
 
-#: prefs.js:491
+#: prefs.js:680
 msgid "Display icon in top panel for quick access to edit mode"
-msgstr ""
+msgstr "Показывать значок в верхней панели для быстрого доступа к режиму редактирования"
 
-#: prefs.js:499
-#, fuzzy
+#: prefs.js:688
 msgid "Widget theme settings"
-msgstr "Оформление"
+msgstr "Настройки темы виджетов"
 
-#: prefs.js:500
+#: prefs.js:689
 msgid "Configure custom theme for widgets"
-msgstr ""
+msgstr "Настроить собственную тему для виджетов"
 
-#: prefs.js:564
-#, fuzzy
+#: prefs.js:753
 msgid "Custom"
-msgstr "Своё приложение"
+msgstr "Своя"
 
-#: prefs.js:564 prefs.js:592 prefs.js:609
+#: prefs.js:753 prefs.js:781 prefs.js:798 widgets/quicktoggles/widget.js:75
 msgid "Dark"
-msgstr ""
+msgstr "Тёмная"
 
-#: prefs.js:564 prefs.js:592 prefs.js:609
+#: prefs.js:753 prefs.js:781 prefs.js:798 widgets/quicktoggles/widget.js:75
 msgid "Light"
-msgstr ""
+msgstr "Светлая"
 
-#: prefs.js:584
-#, fuzzy
+#: prefs.js:773
 msgid "Widget theme"
-msgstr "Размер виджета"
+msgstr "Тема виджета"
 
-#: prefs.js:585
-#, fuzzy
+#: prefs.js:774
 msgid "Theme for widgets"
-msgstr "Удалить виджет"
+msgstr "Тема для виджетов"
 
-#: prefs.js:602
+#: prefs.js:791
 msgid "For light system theme"
-msgstr ""
+msgstr "Для светлой системной темы"
 
-#: prefs.js:619
+#: prefs.js:808
 msgid "For dark system theme"
-msgstr ""
+msgstr "Для тёмной системной темы"
 
-#: prefs.js:630
+#: prefs.js:819
 msgid "Dot"
-msgstr ""
+msgstr "Точка"
 
-#: prefs.js:630
+#: prefs.js:819
 msgid "Dash"
-msgstr ""
+msgstr "Штрих"
 
-#: prefs.js:639
+#: prefs.js:828
 msgid "Page indicator"
-msgstr ""
+msgstr "Индикатор страниц"
 
-#: prefs.js:640
+#: prefs.js:829
 msgid "Swipe-page markers in the calendar and system monitor"
-msgstr ""
+msgstr "Маркеры листаемых страниц в календаре и системном мониторе"
 
-#: prefs.js:678 prefs.js:1114
+#: prefs.js:867 prefs.js:1303
 msgid "Edit Mode Shortcut"
 msgstr "Горячая клавиша"
 
-#: prefs.js:701
+#: prefs.js:890
 msgid "Add Widget"
 msgstr "Добавить виджет"
 
-#: prefs.js:702
+#: prefs.js:891
 msgid "Add a new widget to your desktop."
 msgstr "Добавить новый виджет на рабочий стол."
 
-#: prefs.js:708
+#: prefs.js:897
 msgid "Quick add"
 msgstr "Быстрое добавление"
 
-#: prefs.js:709
+#: prefs.js:898
 msgid "Select widget type from dropdown"
 msgstr "Выбрать тип виджета из списка"
 
-#: prefs.js:720 prefs.js:2429
+#: prefs.js:909 prefs.js:2626 prefs/widgetPickerDialog.js:424
 msgid "Add"
 msgstr "Добавить"
 
-#: prefs.js:742
+#: prefs.js:931
 msgid "Widget gallery"
 msgstr "Галерея виджетов"
 
-#: prefs.js:743
+#: prefs.js:932
 msgid "Browse all widgets with icons and search"
 msgstr "Просматривайте все виджеты с иконками и поиском"
 
-#: prefs.js:762
+#: prefs.js:951
 msgid "Reset default widgets"
 msgstr "Сбросить виджеты по умолчанию"
 
-#: prefs.js:763
+#: prefs.js:952
 msgid "Restore the default widget layout"
 msgstr "Восстановить раскладку по умолчанию"
 
-#: prefs.js:772
+#: prefs.js:961
 msgid "Arrange widgets"
 msgstr "Выровнять виджеты"
 
-#: prefs.js:773
+#: prefs.js:962
 msgid "Align all widgets into a grid of columns and rows"
 msgstr "Выровнять все виджеты в сетку колонок и строк"
 
-#: prefs.js:782 prefs.js:892
+#: prefs.js:971 prefs.js:1081
 msgid "Export layout"
 msgstr "Экспорт раскладки"
 
-#: prefs.js:783
+#: prefs.js:972
 msgid "Save the current widget layout to a JSON file"
 msgstr "Сохранить текущую раскладку в JSON-файл"
 
-#: prefs.js:792 prefs.js:919
+#: prefs.js:981 prefs.js:1108
 msgid "Import layout"
 msgstr "Импорт раскладки"
 
-#: prefs.js:793
+#: prefs.js:982
 msgid "Load a widget layout from a JSON file"
 msgstr "Загрузить раскладку из JSON-файла"
 
-#: prefs.js:805
+#: prefs.js:994
 msgid "Saved Layouts"
 msgstr "Сохранённые раскладки"
 
-#: prefs.js:806
+#: prefs.js:995
 msgid "Save the current widget positions under a name and restore them later."
 msgstr ""
 "Сохраните расположение виджетов под именем для последующего восстановления."
 
-#: prefs.js:810
+#: prefs.js:999
 msgid "Preset name"
 msgstr "Название пресета"
 
-#: prefs.js:812
+#: prefs.js:1001
 msgid "Save layout"
 msgstr "Сохранить раскладку"
 
-#: prefs.js:827
+#: prefs.js:1016
 msgid "Saved presets"
 msgstr "Сохранённые пресеты"
 
-#: prefs.js:828
+#: prefs.js:1017
 msgid "Pick a saved layout to restore or delete"
 msgstr "Выберите сохранённую раскладку для восстановления или удаления"
 
-#: prefs.js:833
+#: prefs.js:1022
 msgid "Restore"
 msgstr "Восстановить"
 
-#: prefs.js:835 prefs.js:1084
+#: prefs.js:1024 prefs.js:1273
 msgid "Delete"
 msgstr "Удалить"
 
-#: prefs.js:847
+#: prefs.js:1036
 msgid "Restore or delete the selected preset"
 msgstr "Восстановить или удалить выбранный пресет"
 
-#: prefs.js:874
-#, fuzzy
+#: prefs.js:1063
 msgid "No saved layout selected"
-msgstr "Выберите сохранённую раскладку для восстановления или удаления"
+msgstr "Сохранённая раскладка не выбрана"
 
-#: prefs.js:895
+#: prefs.js:1084
 msgid "Export"
 msgstr "Экспорт"
 
-#: prefs.js:896 prefs.js:923 prefs.js:1016 prefs.js:1084 prefs.js:2233
+#: prefs.js:1085 prefs.js:1112 prefs.js:1205 prefs.js:1273 prefs.js:2430
+#: prefs.js:3815
 msgid "Cancel"
 msgstr "Отмена"
 
-#: prefs.js:910
+#: prefs.js:1099
 msgid "Could not export the layout"
 msgstr "Не удалось экспортировать раскладку"
 
-#: prefs.js:922
+#: prefs.js:1111
 msgid "Import"
 msgstr "Импорт"
 
-#: prefs.js:937 prefs.js:1062
+#: prefs.js:1126 prefs.js:1251
 msgid "Could not read the file"
 msgstr "Не удалось прочитать файл"
 
-#: prefs.js:944
+#: prefs.js:1133
 msgid "This file is not a valid layout"
 msgstr "Файл не является раскладкой"
 
-#: prefs.js:951
+#: prefs.js:1140
 msgid "Unknown widget type"
 msgstr "Неизвестный тип виджета"
 
-#: prefs.js:957
+#: prefs.js:1146
 msgid "Could not import the layout"
 msgstr "Не удалось импортировать раскладку"
 
-#: prefs.js:1014
+#: prefs.js:1203
 msgid "Overwrite existing layout?"
 msgstr "Заменить существующую раскладку?"
 
-#: prefs.js:1016
+#: prefs.js:1205
 msgid "Overwrite"
 msgstr "Заменить"
 
-#: prefs.js:1046
+#: prefs.js:1235
 msgid "Could not write the file"
 msgstr "Не удалось записать файл"
 
-#: prefs.js:1051
+#: prefs.js:1240
 msgid "Could not save the layout"
 msgstr "Не удалось сохранить раскладку"
 
-#: prefs.js:1069
+#: prefs.js:1258
 msgid "Not a valid widget layout"
 msgstr "Файл раскладки повреждён"
 
-#: prefs.js:1075
+#: prefs.js:1264
 msgid "Could not restore the layout"
 msgstr "Не удалось восстановить раскладку"
 
-#: prefs.js:1082
+#: prefs.js:1271
 msgid "Delete saved layout?"
 msgstr "Удалить сохранённую раскладку?"
 
-#: prefs.js:1098
+#: prefs.js:1287
 msgid "Could not delete the layout"
 msgstr "Не удалось удалить раскладку"
 
-#: prefs.js:1115
+#: prefs.js:1304
 msgid "Global shortcut to toggle edit mode. Press Backspace to clear."
 msgstr ""
 "Глобальная горячая клавиша для режима редактирования. Backspace — очистить."
 
-#: prefs.js:1120 prefs.js:1147
+#: prefs.js:1309 prefs.js:1336
 msgid "New accelerator…"
 msgstr "Новое сочетание клавиш…"
 
-#: prefs.js:1148
+#: prefs.js:1337
 msgid "Type the shortcut to toggle edit mode. Press Backspace to clear."
 msgstr "Введите сочетание клавиш. Backspace — очистить."
 
-#: prefs.js:1201
+#: prefs.js:1390
 msgid ""
 "Configure how your pictures are scaled and cropped inside the Photos widget "
 "bounds."
 msgstr "Настройте масштабирование и обрезку фотографий."
 
-#: prefs.js:1207
+#: prefs.js:1396
 msgid "Photo size"
 msgstr "Размер фото"
 
-#: prefs.js:1208
+#: prefs.js:1397
 msgid "How the photo fits the widget bounds"
 msgstr "Как фото вписывается в виджет"
 
-#: prefs.js:1225
+#: prefs.js:1414
 msgid ""
 "Adjust the visual size of the device indicators displayed inside the battery "
 "charge rings."
 msgstr "Настроить размер индикаторов устройств внутри колец заряда."
 
-#: prefs.js:1231
+#: prefs.js:1420
 msgid "Battery icon size"
 msgstr "Размер иконки батареи"
 
-#: prefs.js:1232
+#: prefs.js:1421
 msgid "How large the device icon is inside the charging ring"
 msgstr "Размер иконки устройства внутри кольца заряда"
 
-#: prefs.js:1242
+#: prefs.js:1431
 msgid "Battery slot count"
 msgstr "Количество слотов"
 
-#: prefs.js:1243
+#: prefs.js:1432
 msgid "Maximum number of devices shown"
 msgstr "Максимальное количество отображаемых устройств"
 
-#: prefs.js:1258
+#: prefs.js:1447
 msgid "Show battery percentage"
 msgstr "Показывать процент заряда"
 
-#: prefs.js:1259
+#: prefs.js:1448
 msgid "Display the charge percentage below each ring"
 msgstr "Показывать процент заряда под каждым кольцом"
 
-#: prefs.js:1270 prefs.js:1520 prefs.js:1564 prefs.js:1691 prefs.js:1940
+#. Use accent color
+#: prefs.js:1459 prefs.js:1709 prefs.js:1760 prefs.js:1887 prefs.js:2137
+#: prefs.js:2969 prefs/quickTogglesPage.js:43
 msgid "Use accent color"
 msgstr "Использовать акцентный цвет"
 
-#: prefs.js:1271
+#: prefs.js:1460
 msgid "Charge rings use the accent color instead of the red/orange/green scale"
-msgstr ""
+msgstr "Кольца заряда используют акцентный цвет вместо шкалы красный/оранжевый/зелёный"
 
-#: prefs.js:1287
+#: prefs.js:1476
 msgid ""
 "Per-app screen time is tracked automatically while the widget is on your "
 "desktop."
@@ -600,156 +697,152 @@ msgstr ""
 "Время экрана по приложениям отслеживается автоматически, пока виджет "
 "находится на рабочем столе."
 
-#: prefs.js:1292
+#: prefs.js:1481
 msgid "Keep history for"
 msgstr "Хранить историю"
 
-#: prefs.js:1293
+#: prefs.js:1482
 msgid "Days of data to keep before older days are deleted"
 msgstr "Сколько дней данных хранить, пока старые дни не будут удалены"
 
-#: prefs.js:1308
+#: prefs.js:1497
 msgid "Show navigation buttons"
-msgstr ""
+msgstr "Показывать кнопки навигации"
 
-#: prefs.js:1309
+#: prefs.js:1498
 msgid "Previous/next day arrows on the screen time widget."
-msgstr ""
+msgstr "Стрелки предыдущий/следующий день на виджете экранного времени."
 
-#: prefs.js:1322
+#: prefs.js:1511
 msgid "Preferences for the media player widget on your desktop."
 msgstr "Настройки виджета музыкального проигрывателя."
 
-#: prefs.js:1327
+#: prefs.js:1516
 msgid "Ignore Web Browsers"
 msgstr "Игнорировать браузеры"
 
-#: prefs.js:1328
+#: prefs.js:1517
 msgid ""
 "Prevent browsers (Chrome, Firefox, etc.) from taking over the music widget."
 msgstr "Не давать браузерам перехватывать виджет музыки."
 
-#: prefs.js:1336
+#: prefs.js:1525
 msgid "Empty state GIF"
 msgstr "Анимация для пустого состояния"
 
-#: prefs.js:1337
+#: prefs.js:1526
 msgid "Animation shown when no track is playing"
 msgstr "Анимация, когда ничего не играет"
 
-#: prefs.js:1350
+#: prefs.js:1539
 msgid "Custom app"
 msgstr "Своё приложение"
 
-#: prefs.js:1351 prefs.js:1409
+#: prefs.js:1540 prefs.js:1598
 msgid ""
 "App launched when the widget is clicked. Takes priority over built-in players"
 msgstr ""
 "Приложение, запускаемое при нажатии на виджет. Имеет приоритет над "
 "встроенными плеерами"
 
-#: prefs.js:1371
+#: prefs.js:1560
 msgid "Choose application"
 msgstr "Выбрать приложение"
 
-#: prefs.js:1378
+#: prefs.js:1567 prefs.js:3498 widgets/weather/widget.js:331
 msgid "Clear"
 msgstr "Очистить"
 
-#: prefs.js:1408
+#: prefs.js:1597
 #, javascript-format
 msgid "Launched when the widget is clicked: %s"
 msgstr "Запускается при нажатии на виджет: %s"
 
-#: prefs.js:1446
+#: prefs.js:1635
 msgid "Preferences for the date widget on your desktop."
 msgstr "Настройки виджета даты на вашем рабочем столе."
 
-#: prefs.js:1450
+#: prefs.js:1639
 msgid "Two letters (Mo Tu We)"
 msgstr "Две буквы (Пн Вт Ср)"
 
-#: prefs.js:1450
+#: prefs.js:1639
 msgid "Single letter (M T W)"
 msgstr "Одна буква (П В С)"
 
-#: prefs.js:1454
+#: prefs.js:1643
 msgid "Weekday format"
 msgstr "Формат дней недели"
 
-#: prefs.js:1455
+#: prefs.js:1644
 msgid "How weekday labels appear in the calendar header"
 msgstr "Как дни недели отображаются в шапке календаря"
 
-#: prefs.js:1464
-#, fuzzy
+#: prefs.js:1653
 msgid "24-hour (14:30)"
-msgstr "24-часовой"
+msgstr "24-часовой (14:30)"
 
-#: prefs.js:1464
+#: prefs.js:1653
 msgid "12-hour (2:30 PM)"
-msgstr ""
+msgstr "12-часовой (2:30 PM)"
 
-#: prefs.js:1468 prefs.js:1634
+#: prefs.js:1657 prefs.js:1830
 msgid "Time format"
 msgstr "Формат времени"
 
-#: prefs.js:1469
-#, fuzzy
+#: prefs.js:1658
 msgid "How event times appear in the calendar"
-msgstr "Как дни недели отображаются в шапке календаря"
+msgstr "Как время событий отображается в календаре"
 
-#: prefs.js:1481
+#: prefs.js:1670
 msgid "From the locale"
-msgstr ""
+msgstr "Из локали"
 
-#: prefs.js:1482
+#: prefs.js:1671
 msgid "Sunday"
-msgstr ""
+msgstr "Воскресенье"
 
-#: prefs.js:1483
+#: prefs.js:1672
 msgid "Monday"
-msgstr ""
+msgstr "Понедельник"
 
-#: prefs.js:1487
+#: prefs.js:1676
 msgid "First day of the week"
-msgstr ""
+msgstr "Первый день недели"
 
-#: prefs.js:1488
+#: prefs.js:1677
 msgid "Which day starts the calendar weeks"
-msgstr ""
+msgstr "Какой день начинает недели календаря"
 
-#: prefs.js:1501
-#, fuzzy
+#: prefs.js:1690
 msgid "Today and tomorrow"
-msgstr "Завтра"
+msgstr "Сегодня и завтра"
 
-#: prefs.js:1502
-#, fuzzy
+#: prefs.js:1691
 msgid "7 days"
-msgstr "Весь день"
+msgstr "7 дней"
 
-#: prefs.js:1503
+#: prefs.js:1692
 msgid "14 days"
-msgstr ""
+msgstr "14 дней"
 
-#: prefs.js:1504
+#: prefs.js:1693
 msgid "30 days"
-msgstr ""
+msgstr "30 дней"
 
-#: prefs.js:1505
+#: prefs.js:1694
 msgid "60 days"
-msgstr ""
+msgstr "60 дней"
 
-#: prefs.js:1509
+#: prefs.js:1698
 msgid "Show events for the next"
-msgstr ""
+msgstr "Показывать события на следующие"
 
-#: prefs.js:1510
+#: prefs.js:1699
 msgid "How far ahead the events list looks"
-msgstr ""
+msgstr "На сколько дней вперёд смотрит список событий"
 
-#: prefs.js:1521 prefs.js:1565 prefs.js:1941
+#: prefs.js:1710 prefs.js:1761 prefs.js:2138
 msgid ""
 "Use system or custom accent color from Appearance settings. When disabled, "
 "uses neutral gray."
@@ -757,563 +850,781 @@ msgstr ""
 "Использовать системный или собственный акцентный цвет из настроек «Внешний "
 "вид». Если отключено, используется нейтральный серый."
 
-#: prefs.js:1530 prefs.js:1575
-#, fuzzy
+#: prefs.js:1719 prefs.js:1771
 msgid "Show page dots"
-msgstr "Показывать секунды"
+msgstr "Показывать точки страниц"
 
-#: prefs.js:1531
+#: prefs.js:1720
 msgid "Two page-indicator dots at the bottom of the 1x1 calendar"
-msgstr ""
+msgstr "Две точки-индикатора страниц внизу календаря 1x1"
 
-#: prefs.js:1542 prefs.js:1585 prefs.js:1918
-#, fuzzy
+#: prefs.js:1729
+msgid "Hide the date when there are many events"
+msgstr "Скрывать дату, когда много событий"
+
+#: prefs.js:1730
+msgid "2x1 calendar: the weekday and day number make room when the events don’t fit below them"
+msgstr "Календарь 2x1: день недели и число освобождают место, когда события не помещаются под ними"
+
+#: prefs.js:1738 prefs.js:1781 prefs.js:2115
 msgid "Use accent color for page indicator"
-msgstr "Использовать акцентный цвет"
+msgstr "Использовать акцентный цвет для индикатора страниц"
 
-#: prefs.js:1543 prefs.js:1586
-msgid ""
-"Accent color for the page markers. When off, they follow the theme text "
-"color."
-msgstr ""
+#: prefs.js:1739 prefs.js:1782
+msgid "Accent color for the page markers. When off, they follow the theme text color."
+msgstr "Акцентный цвет для маркеров страниц. Если отключено — следуют цвету текста темы."
 
-#: prefs.js:1559
-#, fuzzy
+#: prefs.js:1755
 msgid "Preferences for the weather widget on your desktop."
-msgstr "Настройки виджета даты на вашем рабочем столе."
+msgstr "Настройки виджета погоды на рабочем столе."
 
-#: prefs.js:1576
-msgid ""
-"Two page-indicator dots at the bottom of the 1x1 weather (weather/hourly "
-"swipe pages)"
-msgstr ""
+#: prefs.js:1772
+msgid "Two page-indicator dots at the bottom of the 1x1 weather (weather/hourly swipe pages)"
+msgstr "Две точки-индикатора страниц внизу погоды 1x1 (страницы погоды/почасового свайпа)"
 
-#: prefs.js:1602
-#, fuzzy
+#: prefs.js:1798
 msgid "Appearance of the analog clock on your desktop."
-msgstr "Внешний вид часов на вашем рабочем столе."
+msgstr "Внешний вид аналоговых часов на рабочем столе."
 
-#: prefs.js:1609
-#, fuzzy
+#: prefs.js:1805
 msgid "Smooth second hand"
-msgstr "Показывать секунды"
+msgstr "Плавная секундная стрелка"
 
-#: prefs.js:1610
+#: prefs.js:1806
 msgid "Sweep the second hand continuously; off steps once per second"
-msgstr ""
+msgstr "Секундная стрелка движется непрерывно; если выключено — шаг раз в секунду"
 
-#: prefs.js:1626
+#: prefs.js:1822
 msgid "Appearance of the clock on your desktop."
 msgstr "Внешний вид часов на вашем рабочем столе."
 
-#: prefs.js:1630
+#: prefs.js:1826
 msgid "12-hour"
 msgstr "12-часовой"
 
-#: prefs.js:1630
+#: prefs.js:1826
 msgid "24-hour"
 msgstr "24-часовой"
 
-#: prefs.js:1635
+#: prefs.js:1831
 msgid "How the clock shows the hour"
 msgstr "Как часы показывают час"
 
-#: prefs.js:1645
+#: prefs.js:1841
 msgid "Show seconds"
 msgstr "Показывать секунды"
 
-#: prefs.js:1646
+#: prefs.js:1842
 msgid "Only available in the 2×1 and 2×1 mini sizes"
 msgstr "Доступно только в размерах 2×1 и 2×1 mini"
 
-#: prefs.js:1655
+#: prefs.js:1851
 msgid "Show AM/PM"
 msgstr "Показывать AM/PM"
 
-#: prefs.js:1656
+#: prefs.js:1852
 msgid "Available with the 12-hour format"
 msgstr "Доступно с 12-часовым форматом"
 
-#: prefs.js:1667
-#, fuzzy
+#: prefs.js:1863
 msgid "Smooth second ring"
-msgstr "Показывать секунды"
+msgstr "Плавное секундное кольцо"
 
-#: prefs.js:1668
+#: prefs.js:1864
 msgid "Animate the ring every frame; off steps it once per second"
-msgstr ""
+msgstr "Анимировать кольцо каждый кадр; если выключено — шаг раз в секунду"
 
-#: prefs.js:1684
-#, fuzzy
+#: prefs.js:1880
 msgid "Appearance of the binary clock on your desktop."
-msgstr "Внешний вид часов на вашем рабочем столе."
+msgstr "Внешний вид бинарных часов на рабочем столе."
 
-#: prefs.js:1692
-#, fuzzy
-msgid ""
-"Use system or custom accent color from Appearance settings. When disabled, "
-"uses neutral color (white on dark, black on light)."
-msgstr ""
-"Использовать системный или собственный акцентный цвет из настроек «Внешний "
-"вид». Если отключено, используется нейтральный серый."
+#: prefs.js:1888
+msgid "Use system or custom accent color from Appearance settings. When disabled, uses neutral color (white on dark, black on light)."
+msgstr "Использовать системный или собственный акцентный цвет из настроек «Внешний вид». Если отключено, используется нейтральный цвет (белый на тёмном, чёрный на светлом)."
 
-#: prefs.js:1708
+#: prefs.js:1904
 msgid "Customize the GitHub Activity widget appearance."
 msgstr "Настройка внешнего вида виджета активности GitHub"
 
-#: prefs.js:1713
+#: prefs.js:1909
 msgid "Use GitHub Green Colors"
 msgstr "Использовать зелёные цвета GitHub"
 
-#: prefs.js:1714
+#: prefs.js:1910
 msgid ""
 "Use GitHub's default green color scheme instead of the theme accent color"
 msgstr ""
 "Использовать фирменную зелёную цветовую схему GitHub вместо акцентного цвета "
 "темы"
 
-#: prefs.js:1723
+#: prefs.js:1919
 msgid "GitHub username"
 msgstr "Имя пользователя GitHub"
 
-#: prefs.js:1727
+#: prefs.js:1923
 msgid "Applied to all GitHub widgets. Empty to set a username per widget"
 msgstr ""
 "Применяется ко всем виджетам GitHub. Пусто — чтобы задавать имя отдельно для "
 "каждого виджета"
 
-#: prefs.js:1756
-#, fuzzy
+#: prefs.js:1953
 msgid "Apply username"
-msgstr "Имя пользователя GitHub"
+msgstr "Применить имя пользователя"
 
-#: prefs.js:1780
+#: prefs.js:1977
 msgid "Customize the Notes widget font sizes."
 msgstr "Настройка размера шрифта виджета заметок."
 
-#: prefs.js:1785
+#: prefs.js:1982
 msgid "Title font size"
 msgstr "Размер шрифта заголовка"
 
-#: prefs.js:1786
+#: prefs.js:1983
 msgid "Font size in pixels for the notes title"
 msgstr "Размер шрифта в пикселях для заголовка заметок"
 
-#: prefs.js:1801
+#: prefs.js:1998
 msgid "Content font size"
 msgstr "Размер шрифта контента"
 
-#: prefs.js:1802
+#: prefs.js:1999
 msgid "Font size in pixels for the notes content text"
 msgstr "Размер шрифта в пикселях для текста заметок"
 
-#: prefs.js:1824
+#: prefs.js:2021
 msgid "Configure the Pomodoro timer durations and work sessions."
 msgstr "Настройте длительности таймера Pomodoro и рабочие сессии."
 
-#: prefs.js:1829
+#: prefs.js:2026
 msgid "Work duration"
 msgstr "Длительность работы"
 
-#: prefs.js:1830
+#: prefs.js:2027
 msgid "Length of the focus/work phase in minutes"
 msgstr "Длительность фазы фокуса/работы в минутах"
 
-#: prefs.js:1845
+#: prefs.js:2042
 msgid "Short break duration"
 msgstr "Длительность короткого перерыва"
 
-#: prefs.js:1846
+#: prefs.js:2043
 msgid "Length of the short break in minutes"
 msgstr "Длительность короткого перерыва в минутах"
 
-#: prefs.js:1861
+#: prefs.js:2058
 msgid "Long break duration"
 msgstr "Длительность длинного перерыва"
 
-#: prefs.js:1862
+#: prefs.js:2059
 msgid "Length of the long break in minutes"
 msgstr "Длительность длинного перерыва в минутах"
 
-#: prefs.js:1877
+#: prefs.js:2074
 msgid "Sessions before long break"
 msgstr "Сессий до длинного перерыва"
 
-#: prefs.js:1878
+#: prefs.js:2075
 msgid "Number of completed work sessions before a long break"
 msgstr "Количество завершённых рабочих сессий до длинного перерыва"
 
-#: prefs.js:1900
-#, fuzzy
+#: prefs.js:2097
 msgid "Preferences for the CPU, RAM, GPU and network widget."
-msgstr "Настройки виджета даты на вашем рабочем столе."
+msgstr "Настройки виджета процессора, памяти, графики и сети."
 
-#: prefs.js:1906
-#, fuzzy
+#: prefs.js:2103
 msgid "Show page dashes"
-msgstr "Показывать названия папок"
+msgstr "Показывать штрихи страниц"
 
-#: prefs.js:1907
+#: prefs.js:2104
 msgid "Swipe-page dashes at the bottom of the system monitor"
-msgstr ""
+msgstr "Штрихи листаемых страниц внизу системного монитора"
 
-#: prefs.js:1919
-msgid ""
-"Accent color for the page dashes. When off, they follow the theme text color."
-msgstr ""
+#: prefs.js:2116
+msgid "Accent color for the page dashes. When off, they follow the theme text color."
+msgstr "Акцентный цвет для штрихов страниц. Если отключено — следуют цвету текста темы."
 
-#: prefs.js:1935
+#: prefs.js:2132
 msgid "Configure the appearance of animated lava balls."
 msgstr "Настройте внешний вид анимированных шариков лавы."
 
-#: prefs.js:1958
+#: prefs.js:2155
 msgid "Global Settings"
 msgstr "Общие настройки"
 
-#: prefs.js:1959
+#: prefs.js:2156
 msgid "Settings that apply to all Folder Launcher widgets."
 msgstr "Настройки, применяемые ко всем виджетам «Запускник папок»."
 
-#: prefs.js:1965
+#: prefs.js:2162
 msgid "Show folder names"
 msgstr "Показывать названия папок"
 
-#: prefs.js:1966
+#: prefs.js:2163
 msgid "Display folder names below icons"
 msgstr "Показывать названия папок под иконками"
 
-#: prefs.js:1976
+#: prefs.js:2173
 msgid "File Manager"
 msgstr "Файловый менеджер"
 
-#: prefs.js:1977
+#: prefs.js:2174
 msgid "Application to open folders with"
 msgstr "Приложение для открытия папок"
 
-#: prefs.js:2016
+#: prefs.js:2213
 msgid "Folder Launcher Widgets"
 msgstr "Виджеты «Запускник папок»"
 
-#: prefs.js:2017
+#: prefs.js:2214
 msgid "Manage folders for each widget. Changes apply instantly."
 msgstr ""
 "Управляйте папками для каждого виджета. Изменения применяются мгновенно."
 
-#: prefs.js:2022
+#: prefs.js:2219
 msgid "No Folder Launcher widgets found"
 msgstr "Виджеты «Запускник папок» не найдены"
 
-#: prefs.js:2023
+#: prefs.js:2220
 msgid "Add a Folder Launcher widget from the General page first"
 msgstr "Сначала добавьте виджет «Запускник папок» на странице «Общие»"
 
-#: prefs.js:2067 prefs.js:2510
+#: prefs.js:2264 prefs.js:2707
 msgid "Widget"
 msgstr "Виджет"
 
-#: prefs.js:2072
+#: prefs.js:2269
 msgid "Pinned Folders"
 msgstr "Закреплённые папки"
 
-#: prefs.js:2073
+#: prefs.js:2270
 msgid "Folders shown on this widget, in grid order"
 msgstr "Папки, отображаемые на этом виджете, в порядке сетки"
 
-#: prefs.js:2083 widgets/folder/widget.js:39
+#: prefs.js:2280 widgets/folder/widget.js:39
 msgid "Home"
 msgstr "Дом"
 
-#: prefs.js:2084 widgets/folder/widget.js:40
+#: prefs.js:2281 widgets/folder/widget.js:40
 msgid "Documents"
 msgstr "Документы"
 
-#: prefs.js:2085 widgets/folder/widget.js:41
+#: prefs.js:2282 widgets/folder/widget.js:41
 msgid "Downloads"
 msgstr "Загрузки"
 
-#: prefs.js:2086 widgets/folder/widget.js:42
+#: prefs.js:2283 widgets/folder/widget.js:42
 msgid "Pictures"
 msgstr "Изображения"
 
-#: prefs.js:2116
+#: prefs.js:2313
 msgid "Folders"
 msgstr "Папки"
 
-#: prefs.js:2142 prefs.js:2593
-msgid "Move up"
-msgstr "Вверх"
-
-#: prefs.js:2153 prefs.js:2604
-msgid "Move down"
-msgstr "Вниз"
-
-#: prefs.js:2165 prefs.js:2616
+#: prefs.js:2362 prefs.js:2813
 msgid "Remove"
 msgstr "Удалить"
 
-#: prefs.js:2183
+#: prefs.js:2380
 msgid "Add Folder"
 msgstr "Добавить папку"
 
-#: prefs.js:2229
+#: prefs.js:2426
 msgid "Select Folder"
 msgstr "Выбрать папку"
 
-#: prefs.js:2232
+#: prefs.js:2429
 msgid "Select"
 msgstr "Выбрать"
 
-#: prefs.js:2306
+#: prefs.js:2503
 msgid "Add Applications"
 msgstr "Добавить приложения"
 
-#: prefs.js:2327
+#: prefs.js:2524
 msgid "Search applications..."
 msgstr "Поиск приложений…"
 
-#: prefs.js:2370
+#: prefs.js:2567
 msgid "Maximum apps reached"
 msgstr "Достигнут максимум приложений"
 
-#: prefs.js:2371
+#: prefs.js:2568
 msgid "No matching applications"
 msgstr "Нет подходящих приложений"
 
-#: prefs.js:2480
+#: prefs.js:2677
 msgid "Manage apps for each widget. Changes apply instantly."
 msgstr ""
 "Управляйте приложениями для каждого виджета. Изменения применяются сразу."
 
-#: prefs.js:2485
+#: prefs.js:2682
 msgid "No App Launcher widgets found"
 msgstr "Виджеты панели приложений не найдены"
 
-#: prefs.js:2486
+#: prefs.js:2683
 msgid "Add an App Launcher widget from the General page first"
 msgstr "Сначала добавьте виджет запуска приложений со страницы «Основные»"
 
-#: prefs.js:2515
+#: prefs.js:2712
 msgid "Pinned Apps"
 msgstr "Закреплённые приложения"
 
-#: prefs.js:2516
+#: prefs.js:2713
 msgid "Apps shown on this widget, in grid order"
 msgstr "Приложения, отображаемые на этом виджете, в порядке сетки"
 
-#: prefs.js:2567
+#: prefs.js:2764
 msgid "Apps"
 msgstr "Приложения"
 
-#: prefs.js:2632
+#: prefs.js:2829
 msgid "Add Apps"
 msgstr "Добавить программы"
 
-#: prefs.js:2674
-#, fuzzy
+#: prefs.js:2873
+msgid "Tint"
+msgstr "Оттенок"
+
+#: prefs.js:2874
+msgid "Draw every widget in one colour on a dark tile, like macOS tinted widgets and the Tahoe icons."
+msgstr "Рисовать каждый виджет одним цветом на тёмной плитке, как тонированные виджеты macOS и значки Tahoe."
+
+#. The swatches
+#: prefs.js:2982
+msgid "Colour"
+msgstr "Цвет"
+
+#: prefs.js:3015 prefs.js:3076 widgets/quicktoggles/widget.js:70
+#: widgets/quicktoggles/widget.js:73 widgets/quicktoggles/widget.js:79
+#: prefs/gradientEditor.js:404 prefs/gradientEditor.js:405
+msgid "Off"
+msgstr "Выкл."
+
+#: prefs.js:3019
+msgid "Custom colour"
+msgstr "Свой цвет"
+
+#: prefs.js:3020
+msgid "Pick a custom colour…"
+msgstr "Выбрать свой цвет…"
+
+#: prefs.js:3031 prefs.js:3041
+msgid "Tint colour"
+msgstr "Цвет оттенка"
+
+#: prefs.js:3075
+#, javascript-format
+msgid "Custom · %s"
+msgstr "Свой · %s"
+
+#: prefs.js:3078
+msgid "Your custom accent colour from Widget Styling"
+msgstr "Ваш собственный акцентный цвет из оформления виджетов"
+
+#: prefs.js:3079
+msgid "The system accent colour"
+msgstr "Системный акцентный цвет"
+
+#: prefs.js:3102
 msgid "Widget Style"
 msgstr "Оформление"
 
-#: prefs.js:2680
+#: prefs.js:3108
 msgid "Live blurred wallpaper backdrop, refraction and highlights."
-msgstr ""
+msgstr "Живой размытый фон обоев, преломление и блики."
 
-#: prefs.js:2684 prefs.js:2897
+#: prefs.js:3112 prefs.js:3359
 msgid "Solid"
-msgstr ""
+msgstr "Сплошной"
 
-#: prefs.js:2685
+#: prefs.js:3113
 msgid "Classic opaque background with a border."
-msgstr ""
+msgstr "Классический непрозрачный фон с рамкой."
 
-#: prefs.js:2689
+#: prefs.js:3117
 msgid "Widget Styling"
 msgstr "Оформление"
 
-#: prefs.js:2690
+#: prefs.js:3118
 msgid "Shared options for both styles."
-msgstr ""
+msgstr "Общие параметры для обоих стилей."
 
-#: prefs.js:2696
+#: prefs.js:3124
 msgid "Border Radius"
 msgstr "Радиус скругления"
 
-#: prefs.js:2697
+#: prefs.js:3125
 msgid "Corner roundness of widgets"
 msgstr "Скругление углов виджетов"
 
-#: prefs.js:2716
+#: prefs.js:3144
 msgid "Border Width"
 msgstr "Толщина рамки"
 
-#: prefs.js:2717
+#: prefs.js:3145
 msgid "Thickness of widget borders"
 msgstr "Толщина рамок виджетов"
 
-#: prefs.js:2735
+#: prefs.js:3163
 msgid "Background Color"
 msgstr "Цвет фона"
 
-#: prefs.js:2736
+#: prefs.js:3164
 msgid "Choose background color (also used as the glass tint in Glass style)"
-msgstr ""
+msgstr "Выбрать цвет фона (также используется как оттенок стекла в стиле «Стекло»)"
 
-#: prefs.js:2745
+#: prefs.js:3173
 msgid "Border Color"
 msgstr "Цвет рамки"
 
-#: prefs.js:2746
+#: prefs.js:3174
 msgid "Choose border color"
 msgstr "Выбрать цвет рамки"
 
-#: prefs.js:2755
+#: prefs.js:3183
 msgid "Use Custom Accent Color"
 msgstr "Использовать свой акцентный цвет"
 
-#: prefs.js:2756
+#: prefs.js:3184
 msgid "Override the system accent color for all widgets"
 msgstr "Заменить системный акцентный цвет для всех виджетов"
 
-#: prefs.js:2762
+#: prefs.js:3190
 msgid "Accent Color"
 msgstr "Акцентный цвет"
 
-#: prefs.js:2763
+#: prefs.js:3191
 msgid "Custom accent color used by all widgets"
 msgstr "Свой акцентный цвет для всех виджетов"
 
-#: prefs.js:2896
+#: prefs.js:3358
 msgid "Blurred wallpaper backdrop, refraction, specular highlights"
-msgstr ""
+msgstr "Размытый фон обоев, преломление, зеркальные блики"
 
-#: prefs.js:2898
+#: prefs.js:3360
 msgid "Opaque background, classic desktop look"
-msgstr ""
+msgstr "Непрозрачный фон, классический вид рабочего стола"
 
-#: prefs.js:3018
-#, fuzzy
-msgid "Blur Radius"
-msgstr "Радиус скругления"
-
-#: prefs.js:3019
-msgid "Background blur radius in pixels (0–60)"
-msgstr ""
-
-#: prefs.js:3024
-msgid "Refraction Thickness"
-msgstr ""
-
-#: prefs.js:3025
-msgid "Width of the refracting edge band in pixels (0 disables refraction)"
-msgstr ""
-
-#: prefs.js:3029
-msgid "Refraction IOR (×100)"
-msgstr ""
-
-#: prefs.js:3030
-msgid "Index of refraction: 100 = no bending, 170 ≈ glass"
-msgstr ""
-
-#: prefs.js:3034
-msgid "Refraction Scale"
-msgstr ""
-
-#: prefs.js:3035
-msgid "How far the edge displaces the wallpaper (0–200)"
-msgstr ""
-
-#: prefs.js:3039
-msgid "Chromatic Aberration (%)"
-msgstr ""
-
-#: prefs.js:3040
-msgid "Rainbow fringing along the refracting edge (0–100)"
-msgstr ""
-
-#: prefs.js:3044
-#, fuzzy
-msgid "Tint Opacity (%)"
-msgstr "Прозрачность виджета"
-
-#: prefs.js:3045
-msgid "How strongly the glass tint colours the backdrop (0–100)"
-msgstr ""
-
-#: prefs.js:3049
-msgid "Specular Highlights (%)"
-msgstr ""
-
-#: prefs.js:3050
-msgid "Strength of the glossy edge and cursor highlights (0–100)"
-msgstr ""
-
-#: prefs.js:3062
+#: prefs.js:3484
 msgid "⚠ Warning: Glass Style increases GPU usage"
 msgstr "⚠ Предупреждение: Glass Style повышает нагрузку на GPU"
 
-#: prefs.js:3063
-#, fuzzy
-msgid ""
-"Glass widgets render a blurred wallpaper backdrop and a shader every frame, "
-"which raises GPU load. If the desktop becomes slow or your GPU heats up, "
-"switch to Solid style."
-msgstr ""
-"Стеклянные виджеты перерисовываются на каждом кадре с эффектами "
-"прозрачности, что повышает нагрузку на GPU. Если рабочий стол стал медленным "
-"или GPU перегревается, отключите Glass Style."
+#: prefs.js:3485
+msgid "Glass widgets render a blurred wallpaper backdrop and a shader every frame, which raises GPU load. If the desktop becomes slow or your GPU heats up, switch to Solid style."
+msgstr "Стеклянные виджеты отрисовывают размытый фон обоев и шейдер каждый кадр, что повышает нагрузку на GPU. Если рабочий стол стал медленным или GPU перегревается, переключитесь на сплошной стиль."
 
-#: prefs.js:3070
+#. Look: one click sets every slider below to a Liquid Glass preset.
+#. The pill stays empty while the sliders hold a custom mix.
+#: prefs.js:3493 prefs/quickTogglesPage.js:41
+msgid "Look"
+msgstr "Вид"
+
+#: prefs.js:3498
+msgid "Regular"
+msgstr "Обычный"
+
+#: prefs.js:3498
+msgid "Frosted"
+msgstr "Матовый"
+
+#: prefs.js:3526
+msgid "Crystal clear: the wallpaper shows through, bent at the edges"
+msgstr "Кристально чистый: обои просвечивают, преломляясь по краям"
+
+#: prefs.js:3527
+msgid "Liquid glass: lightly blurred, with refracting edges"
+msgstr "Жидкое стекло: лёгкое размытие, преломляющие края"
+
+#: prefs.js:3528
+msgid "Frosted: soft and calm behind busy wallpapers"
+msgstr "Матовый: мягкий и спокойный на фоне насыщенных обоев"
+
+#: prefs.js:3529
+msgid "Custom mix of the sliders below"
+msgstr "Собственное сочетание ползунков ниже"
+
+#: prefs.js:3537
+msgid "Adaptive contrast"
+msgstr "Адаптивный контраст"
+
+#: prefs.js:3538
+msgid "Dims the glass over bright wallpapers, or lifts it over dark ones, so text stays readable"
+msgstr "Затемняет стекло на светлых обоях или осветляет на тёмных, чтобы текст оставался читаемым"
+
+#: prefs.js:3544
+msgid "Blur Radius"
+msgstr "Радиус размытия"
+
+#: prefs.js:3545
+msgid "Background blur radius in pixels (0–60)"
+msgstr "Радиус размытия фона в пикселях (0–60)"
+
+#: prefs.js:3550
+msgid "Refraction Thickness"
+msgstr "Толщина преломления"
+
+#: prefs.js:3551
+msgid "Width of the refracting edge band in pixels (0 disables refraction)"
+msgstr "Ширина полосы преломляющего края в пикселях (0 отключает преломление)"
+
+#: prefs.js:3555
+msgid "Refraction IOR (×100)"
+msgstr "Показатель преломления IOR (×100)"
+
+#: prefs.js:3556
+msgid "Index of refraction: 100 = no bending, 170 ≈ glass"
+msgstr "Показатель преломления: 100 = без изгиба, 170 ≈ стекло"
+
+#: prefs.js:3560
+msgid "Refraction Scale"
+msgstr "Масштаб преломления"
+
+#: prefs.js:3561
+msgid "How far the edge displaces the wallpaper (0–200)"
+msgstr "Насколько край смещает обои (0–200)"
+
+#: prefs.js:3565
+msgid "Chromatic Aberration (%)"
+msgstr "Хроматическая аберрация (%)"
+
+#: prefs.js:3566
+msgid "Rainbow fringing along the refracting edge (0–100)"
+msgstr "Радужная кайма вдоль края преломления (0–100)"
+
+#: prefs.js:3570
+msgid "Tint Opacity (%)"
+msgstr "Непрозрачность оттенка (%)"
+
+#: prefs.js:3571
+msgid "How strongly the glass tint colours the backdrop (0–100)"
+msgstr "Насколько сильно оттенок стекла окрашивает фон (0–100)"
+
+#: prefs.js:3575
+msgid "Specular Highlights (%)"
+msgstr "Зеркальные блики (%)"
+
+#: prefs.js:3576
+msgid "Strength of the glossy edge and cursor highlights (0–100)"
+msgstr "Сила глянцевого края и подсветки курсора (0–100)"
+
+#: prefs.js:3586
 msgid "Box Shadow"
 msgstr "Тень"
 
-#: prefs.js:3071
+#: prefs.js:3587
 msgid "Choose shadow color. Leave unset for default."
 msgstr "Выбрать цвет тени. Оставьте пустым для темы по умолчанию."
 
-#: prefs.js:3075
+#: prefs.js:3591
 msgid "Shadow Size"
 msgstr "Размер тени"
 
-#: prefs.js:3076
+#: prefs.js:3592
 msgid "Blur radius of the shadow"
 msgstr "Радиус размытия тени"
 
-#: prefs.js:3113
+#: prefs.js:3629
 msgid "Widget opacity"
 msgstr "Прозрачность виджета"
 
-#: prefs.js:3114
+#: prefs.js:3630
 msgid "Transparency of all desktop widgets"
 msgstr "Прозрачность всех виджетов"
 
-#: prefs.js:3148
+#: prefs.js:3664
 msgid "Reset Style"
 msgstr "Сбросить стиль"
 
-#: prefs.js:3149
+#: prefs.js:3665
 msgid "Restore default widget appearance"
 msgstr "Восстановить виджеты по умолчанию"
 
-#: prefs.js:3246
+#: prefs.js:3761
 #, javascript-format
 msgid "Version %s"
 msgstr "Версия %s"
 
-#: prefs.js:3256
-msgid "Report an Issue"
+#: prefs.js:3776
+msgid "Website"
+msgstr "Вебсайт"
+
+#: prefs.js:3779
+msgid "Features, installing and updating"
+msgstr "Возможности, установка и обновление"
+
+#: prefs.js:3782
+msgid "Report a problem"
 msgstr "Сообщить о проблеме"
 
-#: prefs.js:3261
-msgid "View sources on GitHub"
-msgstr "Посмотреть исходники на GitHub"
+#: prefs.js:3785
+msgid "On GitHub; paste the report below in it"
+msgstr "На GitHub; вставьте отчёт ниже туда"
 
-#: prefs.js:3266
+#: prefs.js:3788
+msgid "Copy a bug report"
+msgstr "Копировать отчёт об ошибке"
+
+#: prefs.js:3789
+msgid "What’s installed, your widgets and recent errors, ready to paste into a report"
+msgstr "Что установлено, ваши виджеты и последние ошибки — готово для вставки в отчёт"
+
+#: prefs.js:3796
 msgid "License"
 msgstr "Лицензия"
 
-#: prefs.js:3269
+#: prefs.js:3799
 msgid "GNU General Public License, version 3 or later"
 msgstr "GNU General Public License, версия 3 или новее"
+
+#. Reset everything but the widgets themselves.
+#: prefs.js:3804 widgets/applauncher/widget.js:42
+msgid "Settings"
+msgstr "Параметры"
+
+#: prefs.js:3806
+msgid "Reset all settings"
+msgstr "Сбросить все настройки"
+
+#: prefs.js:3807
+msgid "Back to the defaults; your widgets and their places stay"
+msgstr "Возврат к значениям по умолчанию; ваши виджеты и их места остаются"
+
+#: prefs.js:3812
+msgid "Reset all settings?"
+msgstr "Сбросить все настройки?"
+
+#: prefs.js:3813
+msgid "Every option goes back to its default. Your widgets, their places and their content stay."
+msgstr "Каждый параметр возвращается к значению по умолчанию. Ваши виджеты, их места и содержимое остаются."
+
+#: prefs.js:3816 widgets/pomodoro/widget.js:650 widgets/stopwatch/widget.js:556
+msgid "Reset"
+msgstr "Сбросить"
+
+#: prefs.js:3872
+msgid "today"
+msgstr "сегодня"
+
+#: prefs.js:3872
+msgid "yesterday"
+msgstr "вчера"
+
+#: prefs.js:3883 widgets/system/widget.js:922 widgets/system/widget.js:1113
+msgid "Download"
+msgstr "Загрузка"
+
+#: prefs.js:3887 prefs.js:3941
+msgid "Update"
+msgstr "Обновить"
+
+#: prefs.js:3888
+msgid "Log Out"
+msgstr "Выйти"
+
+#: prefs.js:3905
+msgid "Check for new versions"
+msgstr "Проверять новые версии"
+
+#: prefs.js:3906
+msgid "Asks GitHub once a day; nothing else is sent"
+msgstr "Запрашивает GitHub раз в день; больше ничего не отправляется"
+
+#: prefs.js:3930
+#, javascript-format
+msgid "Updating to Desktop Widgets %s…"
+msgstr "Обновление до Desktop Widgets %s…"
+
+#: prefs.js:3930
+msgid "Downloading from GitHub"
+msgstr "Загрузка с GitHub"
+
+#: prefs.js:3932
+msgid "Try Again"
+msgstr "Попробовать снова"
+
+#: prefs.js:3933
+msgid "Couldn’t update"
+msgstr "Не удалось обновить"
+
+#: prefs.js:3935
+#, javascript-format
+msgid "Desktop Widgets %s is installed"
+msgstr "Desktop Widgets %s установлен"
+
+#: prefs.js:3936
+msgid "Log out and back in to finish"
+msgstr "Выйдите из сеанса и войдите снова, чтобы завершить"
+
+#: prefs.js:3938
+msgid "Not checking for new versions"
+msgstr "Не проверять новые версии"
+
+#: prefs.js:3939
+msgid "Turn it on below to hear when one is out"
+msgstr "Включите ниже, чтобы узнавать о выходе новых версий"
+
+#. Older notification API: a plain banner still tells the news.
+#: prefs.js:3942 lib/updates.js:147 lib/updates.js:158
+#, javascript-format
+msgid "Desktop Widgets %s is out"
+msgstr "Вышел Desktop Widgets %s"
+
+#: prefs.js:3943
+msgid "Your widgets and settings stay"
+msgstr "Ваши виджеты и настройки остаются"
+
+#: prefs.js:3943
+msgid "Download it from GitHub"
+msgstr "Скачать с GitHub"
+
+#: prefs.js:3946
+msgid "You’re up to date"
+msgstr "У вас последняя версия"
+
+#: prefs.js:3947
+#, javascript-format
+msgid "Checked %s"
+msgstr "Проверено %s"
+
+#: prefs.js:3949
+msgid "Not checked yet"
+msgstr "Ещё не проверялось"
+
+#: prefs.js:3950
+msgid "Desktop Widgets asks GitHub once a day"
+msgstr "Desktop Widgets запрашивает GitHub раз в день"
+
+#: prefs.js:3984
+msgid "This copy has local changes; git didn’t overwrite them. Commit or stash them, or download instead"
+msgstr "Эта копия имеет локальные изменения; git их не перезаписал. Зафиксируйте или спрячьте их либо скачайте вместо этого"
+
+#: prefs.js:3986
+msgid "GitHub couldn’t be reached; try again later"
+msgstr "Не удалось связаться с GitHub; попробуйте позже"
+
+#: prefs.js:3987
+msgid "git pull failed"
+msgstr "git pull не удался"
+
+#: prefs.js:3998
+msgid "This copy already matches GitHub; nothing new was downloaded. Check metadata.json for local edits"
+msgstr "Эта копия уже совпадает с GitHub; ничего нового не загружено. Проверьте metadata.json на локальные правки"
+
+#: prefs.js:3999
+msgid "git finished, but the version on disk didn’t change"
+msgstr "git завершился, но версия на диске не изменилась"
+
+#: prefs.js:4084
+msgid "Copied — paste it into the report on GitHub"
+msgstr "Скопировано — вставьте это в отчёт на GitHub"
+
+#: lib/updates.js:148 lib/updates.js:159
+msgid "Open Settings → About to see how to update."
+msgstr "Откройте «Параметры → О расширении», чтобы узнать, как обновить."
+
+#: lib/updates.js:151
+msgid "Open Settings"
+msgstr "Открыть параметры"
 
 #: widgets/applauncher/widget.js:39
 msgid "Files"
@@ -1326,10 +1637,6 @@ msgstr "Терминал"
 #: widgets/applauncher/widget.js:41
 msgid "Firefox"
 msgstr "Firefox"
-
-#: widgets/applauncher/widget.js:42
-msgid "Settings"
-msgstr "Параметры"
 
 #: widgets/applauncher/widget.js:181
 msgid "App Launcher"
@@ -1360,35 +1667,36 @@ msgstr "Клавиатура"
 msgid "Device"
 msgstr "Устройство"
 
-#: widgets/battery/widget.js:278
+#: widgets/battery/widget.js:278 widgets/quicktoggles/widget.js:52
+#: prefs/quickTogglesPage.js:19
 msgid "Bluetooth"
 msgstr "Bluetooth"
 
-#: widgets/calendar/widget.js:383
+#: widgets/calendar/widget.js:386
 msgid "No events today"
 msgstr "Сегодня без событий"
 
-#: widgets/calendar/widget.js:403 widgets/digitalclock/widget.js:267
+#: widgets/calendar/widget.js:406 widgets/digitalclock/widget.js:270
 msgid "AM"
 msgstr "AM"
 
-#: widgets/calendar/widget.js:403 widgets/digitalclock/widget.js:267
+#: widgets/calendar/widget.js:406 widgets/digitalclock/widget.js:270
 msgid "PM"
 msgstr "PM"
 
-#: widgets/calendar/widget.js:689
+#: widgets/calendar/widget.js:692 widgets/calendar/widget.js:914
 msgid "Events"
-msgstr ""
+msgstr "События"
 
-#: widgets/calendar/widget.js:806
+#: widgets/calendar/widget.js:809
 msgid "Tomorrow"
 msgstr "Завтра"
 
-#: widgets/calendar/widget.js:807
+#: widgets/calendar/widget.js:810
 msgid "All day"
 msgstr "Весь день"
 
-#: widgets/calendar/widget.js:812
+#: widgets/calendar/widget.js:815
 #, javascript-format
 msgid "Tomorrow, %s"
 msgstr "Завтра, %s"
@@ -1411,178 +1719,181 @@ msgstr "Не удалось открыть %s"
 msgid "No folders configured"
 msgstr "Нет настроенных папок"
 
-#: widgets/github/widget.js:43 widgets/screentime/widget.js:175
+#: widgets/github/widget.js:46 widgets/screentime/widget.js:175
 msgid "Jan"
 msgstr "Янв"
 
-#: widgets/github/widget.js:43 widgets/screentime/widget.js:175
+#: widgets/github/widget.js:46 widgets/screentime/widget.js:175
 msgid "Feb"
 msgstr "Фев"
 
-#: widgets/github/widget.js:43 widgets/screentime/widget.js:175
+#: widgets/github/widget.js:46 widgets/screentime/widget.js:175
 msgid "Mar"
 msgstr "Мар"
 
-#: widgets/github/widget.js:43 widgets/screentime/widget.js:175
+#: widgets/github/widget.js:46 widgets/screentime/widget.js:175
 msgid "Apr"
 msgstr "Апр"
 
-#: widgets/github/widget.js:43 widgets/screentime/widget.js:175
+#: widgets/github/widget.js:46 widgets/screentime/widget.js:175
 msgid "May"
 msgstr "Май"
 
-#: widgets/github/widget.js:43 widgets/screentime/widget.js:175
+#: widgets/github/widget.js:46 widgets/screentime/widget.js:175
 msgid "Jun"
 msgstr "Июн"
 
-#: widgets/github/widget.js:44 widgets/screentime/widget.js:176
+#: widgets/github/widget.js:47 widgets/screentime/widget.js:176
 msgid "Jul"
 msgstr "Июл"
 
-#: widgets/github/widget.js:44 widgets/screentime/widget.js:176
+#: widgets/github/widget.js:47 widgets/screentime/widget.js:176
 msgid "Aug"
 msgstr "Авг"
 
-#: widgets/github/widget.js:44 widgets/screentime/widget.js:176
+#: widgets/github/widget.js:47 widgets/screentime/widget.js:176
 msgid "Sep"
 msgstr "Сен"
 
-#: widgets/github/widget.js:44 widgets/screentime/widget.js:176
+#: widgets/github/widget.js:47 widgets/screentime/widget.js:176
 msgid "Oct"
 msgstr "Окт"
 
-#: widgets/github/widget.js:44 widgets/screentime/widget.js:176
+#: widgets/github/widget.js:47 widgets/screentime/widget.js:176
 msgid "Nov"
 msgstr "Ноя"
 
-#: widgets/github/widget.js:44 widgets/screentime/widget.js:176
+#: widgets/github/widget.js:47 widgets/screentime/widget.js:176
 msgid "Dec"
 msgstr "Дек"
 
-#: widgets/github/widget.js:48
+#: widgets/github/widget.js:51
 msgid "Mon"
 msgstr "Пн"
 
-#: widgets/github/widget.js:49
+#: widgets/github/widget.js:52
 msgid "Wed"
 msgstr "Ср"
 
-#: widgets/github/widget.js:50
+#: widgets/github/widget.js:53
 msgid "Fri"
 msgstr "Пт"
 
-#: widgets/github/widget.js:51
+#: widgets/github/widget.js:54
 msgid "M"
 msgstr "П"
 
-#: widgets/github/widget.js:52
+#: widgets/github/widget.js:55
 msgid "W"
 msgstr "С"
 
-#: widgets/github/widget.js:53
+#: widgets/github/widget.js:56
 msgid "F"
 msgstr "П"
 
-#: widgets/github/widget.js:226 widgets/github/widget.js:842
+#: widgets/github/widget.js:302 widgets/github/widget.js:977
 msgid "Click to set username"
 msgstr "Нажмите, чтобы указать имя пользователя"
 
-#: widgets/github/widget.js:270
+#: widgets/github/widget.js:346
 msgid "Set user"
 msgstr "Указать пользователя"
 
-#: widgets/github/widget.js:270
+#: widgets/github/widget.js:346
 msgid "Click username to configure"
 msgstr "Нажмите на имя, чтобы настроить"
 
-#: widgets/github/widget.js:369
+#: widgets/github/widget.js:449
 msgid "Less"
 msgstr "Меньше"
 
-#: widgets/github/widget.js:385
+#: widgets/github/widget.js:465
 msgid "More"
 msgstr "Больше"
 
-#: widgets/github/widget.js:657 widgets/weather/widget.js:167
+#: widgets/github/widget.js:781 widgets/weather/widget.js:208
 msgid "Today"
 msgstr "Сегодня"
 
-#: widgets/github/widget.js:658
+#: widgets/github/widget.js:782
 msgid "Current streak"
 msgstr "Текущая серия"
 
-#: widgets/github/widget.js:659
+#: widgets/github/widget.js:783
 msgid "Longest streak"
 msgstr "Самая длинная серия"
 
-#: widgets/github/widget.js:660
+#: widgets/github/widget.js:784
 msgid "Active days"
-msgstr ""
+msgstr "Активные дни"
 
-#: widgets/github/widget.js:661
+#: widgets/github/widget.js:785
 msgid "Best day"
-msgstr ""
+msgstr "Лучший день"
 
-#: widgets/github/widget.js:703
+#: widgets/github/widget.js:827
 msgid "Fetching…"
 msgstr "Загрузка…"
 
-#: widgets/github/widget.js:752 widgets/github/widget.js:966
+#: widgets/github/widget.js:876 widgets/github/widget.js:1101
 #, javascript-format
 msgid "%s commits"
 msgstr "%s коммитов"
 
-#: widgets/github/widget.js:756 widgets/github/widget.js:781
-#: widgets/github/widget.js:973
+#: widgets/github/widget.js:880 widgets/github/widget.js:905
+#: widgets/github/widget.js:1108
 #, javascript-format
 msgid "Synced %s"
 msgstr "Синхронизировано %s"
 
-#: widgets/github/widget.js:784 widgets/github/widget.js:976
+#: widgets/github/widget.js:908 widgets/github/widget.js:1111
 msgid "Cached"
 msgstr "Кэш"
 
-#: widgets/github/widget.js:784
+#: widgets/github/widget.js:908
 msgid "Error"
 msgstr "Ошибка"
 
-#: widgets/github/widget.js:785 widgets/github/widget.js:976
+#: widgets/github/widget.js:909 widgets/github/widget.js:1111
 msgid "Offline — cached"
 msgstr "Офлайн — кэш"
 
-#: widgets/github/widget.js:785
+#: widgets/github/widget.js:909
 msgid "Error loading"
 msgstr "Ошибка загрузки"
 
-#: widgets/music/widget.js:708
+#: widgets/music/widget.js:841
 msgid "No lyrics found"
-msgstr ""
+msgstr "Текст песни не найден"
 
-#: widgets/music/widget.js:813 widgets/music/widget.js:1114
+#: widgets/music/widget.js:1095 widgets/music/widget.js:1561
 msgid "Play something to get going"
 msgstr "Включи что-нибудь, чтобы начать"
 
-#: widgets/music/widget.js:1106
+#: widgets/music/widget.js:1547
 msgid "Unknown artist"
 msgstr "Неизвестный исполнитель"
 
-#: widgets/music/widget.js:1113
+#. The real 🐾 emoji when a color emoji font is installed; without
+#. one the shell draws a white box ("tofu"), so the emoji is then
+#. stripped and the bundled paw picture stands in for it.
+#: widgets/music/widget.js:1557
 msgid "I'm waiting 🐾"
 msgstr "Я жду 🐾"
 
-#: widgets/notes/widget.js:59
+#: widgets/notes/widget.js:63
+msgid "Title…"
+msgstr "Название…"
+
+#: widgets/notes/widget.js:89
 msgid "Quick Notes"
 msgstr "Быстрые заметки"
 
-#: widgets/notes/widget.js:91
-msgid "Title..."
-msgstr "Заголовок…"
-
-#: widgets/photos/widget.js:91
+#: widgets/photos/widget.js:228
 msgid "Select a photo"
 msgstr "Выбрать фото"
 
-#: widgets/photos/widget.js:199
+#: widgets/photos/widget.js:336
 msgid "Select photo"
 msgstr "Выбрать фотографию"
 
@@ -1598,57 +1909,50 @@ msgstr "Перерыв"
 msgid "Long Break"
 msgstr "Длинный перерыв"
 
-#: widgets/pomodoro/widget.js:606
+#: widgets/pomodoro/widget.js:616
 msgid "Completed:"
 msgstr "Завершено:"
 
-#: widgets/pomodoro/widget.js:629 widgets/pomodoro/widget.js:688
-#: widgets/stopwatch/widget.js:508 widgets/stopwatch/widget.js:566
+#: widgets/pomodoro/widget.js:639 widgets/pomodoro/widget.js:698
+#: widgets/stopwatch/widget.js:544 widgets/stopwatch/widget.js:606
 msgid "Start"
 msgstr "Старт"
 
-#: widgets/pomodoro/widget.js:640 widgets/stopwatch/widget.js:520
-msgid "Reset"
-msgstr "Сбросить"
-
-#: widgets/pomodoro/widget.js:688 widgets/stopwatch/widget.js:554
+#: widgets/pomodoro/widget.js:698 widgets/stopwatch/widget.js:594
 msgid "Pause"
 msgstr "Пауза"
 
 #: widgets/screentime/widget.js:151
 msgid "Social"
-msgstr ""
+msgstr "Соцсети"
 
 #: widgets/screentime/widget.js:152
 msgid "Entertainment"
-msgstr ""
+msgstr "Развлечения"
 
 #: widgets/screentime/widget.js:153
-#, fuzzy
 msgid "Development"
-msgstr "Документы"
+msgstr "Разработка"
 
 #: widgets/screentime/widget.js:154
 msgid "Creativity"
-msgstr ""
+msgstr "Творчество"
 
 #: widgets/screentime/widget.js:155
 msgid "Work"
-msgstr ""
+msgstr "Работа"
 
 #: widgets/screentime/widget.js:156
-#, fuzzy
 msgid "Web"
-msgstr "Фев"
+msgstr "Веб"
 
 #: widgets/screentime/widget.js:157
 msgid "Utilities"
-msgstr ""
+msgstr "Утилиты"
 
 #: widgets/screentime/widget.js:158
-#, fuzzy
 msgid "Other"
-msgstr "Погода"
+msgstr "Другое"
 
 #: widgets/screentime/widget.js:205
 #, javascript-format
@@ -1661,49 +1965,44 @@ msgid "%sm"
 msgstr "%sм"
 
 #: widgets/screentime/widget.js:222
-#, fuzzy, javascript-format
+#, javascript-format
 msgid "%sh"
-msgstr "%sм"
+msgstr "%sч"
 
 #: widgets/screentime/widget.js:715
-#, fuzzy
 msgid "No activity"
-msgstr "Активность не записана"
+msgstr "Нет активности"
 
 #: widgets/screentime/widget.js:1013 widgets/screentime/widget.js:1064
 #: widgets/screentime/widget.js:1132
 msgid "No activity recorded"
 msgstr "Активность не записана"
 
-#: widgets/stopwatch/widget.js:145
+#: widgets/stopwatch/widget.js:193
 msgid "Min : Sec"
 msgstr "Мин : С"
 
-#: widgets/stopwatch/widget.js:341
+#: widgets/stopwatch/widget.js:375 widgets/stopwatch/widget.js:511
 msgid "Minutes"
 msgstr "Минуты"
 
-#: widgets/stopwatch/widget.js:388
+#: widgets/stopwatch/widget.js:512
 msgid "Seconds"
 msgstr "Секунды"
 
-#: widgets/stopwatch/widget.js:411
+#: widgets/stopwatch/widget.js:513
 msgid "Centiseconds"
 msgstr "Сантисекунды"
 
-#: widgets/system/widget.js:818 widgets/system/widget.js:1040
-msgid "Download"
-msgstr "Загрузка"
-
-#: widgets/system/widget.js:819 widgets/system/widget.js:1041
+#: widgets/system/widget.js:923 widgets/system/widget.js:1114
 msgid "Upload"
 msgstr "Выгрузка"
 
-#: widgets/timer/widget.js:462
+#: widgets/timer/widget.js:524
 msgid "Timer"
 msgstr "Таймер"
 
-#: widgets/timer/widget.js:462
+#: widgets/timer/widget.js:524
 msgid "Timer finished!"
 msgstr "Таймер завершён!"
 
@@ -1727,123 +2026,262 @@ msgstr "Задачи"
 msgid "New task…"
 msgstr "Новая задача…"
 
-#: widgets/todo/widget.js:594
+#: widgets/todo/widget.js:597
 msgid "No tasks yet"
 msgstr "Задач пока нет"
 
-#: widgets/weather/widget.js:98
+#: widgets/weather/widget.js:139
 msgid "It feels like"
 msgstr "Ощущается как"
 
-#: widgets/weather/widget.js:281 widgets/weather/widget.js:751
+#: widgets/weather/widget.js:324
+msgid "Thunderstorm"
+msgstr "Гроза"
+
+#: widgets/weather/widget.js:325
+msgid "Snow"
+msgstr "Снег"
+
+#: widgets/weather/widget.js:326
+msgid "Light rain"
+msgstr "Небольшой дождь"
+
+#: widgets/weather/widget.js:327
+msgid "Rain"
+msgstr "Дождь"
+
+#: widgets/weather/widget.js:328
+msgid "Fog"
+msgstr "Туман"
+
+#: widgets/weather/widget.js:329
+msgid "Cloudy"
+msgstr "Облачно"
+
+#: widgets/weather/widget.js:330
+msgid "Partly cloudy"
+msgstr "Переменная облачность"
+
+#: widgets/weather/widget.js:332
+msgid "Sunny"
+msgstr "Солнечно"
+
+#: widgets/weather/widget.js:333
+msgid "Windy"
+msgstr "Ветрено"
+
+#: widgets/weather/widget.js:340
+msgid "Unknown"
+msgstr "Неизвестно"
+
+#: widgets/weather/widget.js:355 widgets/weather/widget.js:958
 msgid "Weather unavailable"
 msgstr "Погода недоступна"
 
-#: widgets/weather/widget.js:425
+#: widgets/weather/widget.js:499
 #, javascript-format
 msgid "H:%s L:%s"
 msgstr "В:%s Н:%s"
 
-#: widgets/weather/widget.js:754
+#: widgets/weather/widget.js:961
 msgid "Open Weather to set a location"
 msgstr "Откройте «Погоду» и выберите город"
 
-#: widgets/weather/widget.js:755
+#: widgets/weather/widget.js:962
 msgid "GNOME Weather"
 msgstr "Погода GNOME"
 
-#: widgets/weather/widget.js:849
+#: widgets/weather/widget.js:1063
 msgid "No forecast"
-msgstr ""
+msgstr "Нет прогноза"
 
-#~ msgid ""
-#~ "- [ ] Task 1\n"
-#~ "- [x] Task 2\n"
-#~ "\n"
-#~ "**Click edit to start**"
-#~ msgstr ""
-#~ "- [ ] Задача 1\n"
-#~ "- [x] Задача 2\n"
-#~ "\n"
-#~ "**Нажмите «Изменить», чтобы начать**"
+#: widgets/quicktoggles/widget.js:52 prefs/quickTogglesPage.js:19
+msgid "Wi‑Fi"
+msgstr "Wi‑Fi"
 
-#~ msgid "Apply a glass effect with transparency and blur to all widgets"
-#~ msgstr "Применять к виджетам эффект стекла с прозрачностью и размытием"
+#: widgets/quicktoggles/widget.js:52 prefs/quickTogglesPage.js:19
+msgid "Do Not Disturb"
+msgstr "Тишина"
 
-#~ msgid "Battery"
-#~ msgstr "Батарея"
+#: widgets/quicktoggles/widget.js:52 prefs/quickTogglesPage.js:19
+msgid "Dark Style"
+msgstr "Тёмный стиль"
 
-#~ msgid "Blur radius of the glass effect"
-#~ msgstr "Радиус размытия эффекта стекла"
+#: widgets/quicktoggles/widget.js:53 prefs/quickTogglesPage.js:20
+msgid "Night Light"
+msgstr "Ночной свет"
 
-#~ msgid "Calendar"
-#~ msgstr "Календарь"
+#: widgets/quicktoggles/widget.js:53 prefs/quickTogglesPage.js:20
+msgid "Keep Awake"
+msgstr "Не засыпать"
 
-#~ msgid "Choose background color"
-#~ msgstr "Выбрать цвет фона"
+#: widgets/quicktoggles/widget.js:53 prefs/quickTogglesPage.js:20
+msgid "Microphone"
+msgstr "Микрофон"
 
-#~ msgid "Clock"
-#~ msgstr "Часы"
+#: widgets/quicktoggles/widget.js:53 prefs/quickTogglesPage.js:20
+msgid "Sound"
+msgstr "Звук"
 
-#~ msgid "Customize the appearance of all widgets."
-#~ msgstr "Настройте внешний вид виджетов."
+#: widgets/quicktoggles/widget.js:54 prefs/quickTogglesPage.js:21
+msgid "Power Mode"
+msgstr "Режим питания"
 
-#~ msgid "Digital Clock"
-#~ msgstr "Цифровые часы"
+#: widgets/quicktoggles/widget.js:59
+msgid "Power Saver"
+msgstr "Экономия энергии"
 
-#~ msgid "GitHub Activity"
-#~ msgstr "Активность GitHub"
+#: widgets/quicktoggles/widget.js:59
+msgid "Balanced"
+msgstr "Сбалансированный"
 
-#~ msgid "Glass Opacity"
-#~ msgstr "Прозрачность стекла"
+#: widgets/quicktoggles/widget.js:59
+msgid "Performance"
+msgstr "Производительность"
 
-#~ msgid "Glass Style"
-#~ msgstr "Стиль «Стекло»"
+#: widgets/quicktoggles/widget.js:64
+msgid "Unavailable"
+msgstr "Недоступно"
 
-#~ msgid "Lava Lamp"
-#~ msgstr "Лавовая лампа"
+#: widgets/quicktoggles/widget.js:66
+msgid "Couldn’t switch"
+msgstr "Не удалось переключить"
 
-#~ msgid "Music"
-#~ msgstr "Музыка"
+#: widgets/quicktoggles/widget.js:66
+msgid "Couldn’t turn off"
+msgstr "Не удалось выключить"
 
-#~ msgid "Notes"
-#~ msgstr "Заметки"
+#: widgets/quicktoggles/widget.js:66
+msgid "Couldn’t turn on"
+msgstr "Не удалось включить"
 
-#~ msgid "Opacity of the glass background"
-#~ msgstr "Прозрачность фона стекла"
+#: widgets/quicktoggles/widget.js:68
+msgid "Switching…"
+msgstr "Переключение…"
 
-#~ msgid "Photos"
-#~ msgstr "Фотографии"
+#: widgets/quicktoggles/widget.js:68
+msgid "Turning off…"
+msgstr "Выключение…"
 
-#~ msgid "Pomodoro"
-#~ msgstr "Помодоро"
+#: widgets/quicktoggles/widget.js:68
+msgid "Turning on…"
+msgstr "Включение…"
 
-#~ msgid "Screen Time"
-#~ msgstr "Экранное время"
+#: widgets/quicktoggles/widget.js:70
+msgid "Not connected"
+msgstr "Не подключено"
 
-#~ msgid "Stopwatch"
-#~ msgstr "Секундомер"
+#: widgets/quicktoggles/widget.js:74
+#, javascript-format
+msgid "%d device"
+msgid_plural "%d devices"
+msgstr[0] "%d устройство"
+msgstr[1] "%d устройства"
+msgstr[2] "%d устройств"
 
-#~ msgid "T"
-#~ msgstr "T"
+#: widgets/quicktoggles/widget.js:74 widgets/quicktoggles/widget.js:77
+#: widgets/quicktoggles/widget.js:79 prefs/gradientEditor.js:404
+msgid "On"
+msgstr "Вкл."
 
-#~ msgid "T %s"
-#~ msgstr "T %s"
+#: widgets/quicktoggles/widget.js:77
+msgid "Muted"
+msgstr "Без звука"
 
-#~ msgid "Task"
-#~ msgstr "Задача"
+#: widgets/quicktoggles/widget.js:111
+#, javascript-format
+msgid "%s settings…"
+msgstr "Настройки %s…"
 
-#~ msgid "Unpin widget"
-#~ msgstr "Открепить виджет"
+#: widgets/quicktoggles/widget.js:116
+msgid "Choose toggles…"
+msgstr "Выбрать переключатели…"
 
-#~ msgid "Cached offline"
-#~ msgstr "Кэш офлайн"
+#: widgets/quicktoggles/widget.js:143
+msgid "No toggles selected"
+msgstr "Переключатели не выбраны"
 
-#~ msgid "more"
-#~ msgstr "ещё"
+#: widgets/quicktoggles/widget.js:148
+msgid "Choose toggles"
+msgstr "Выбрать переключатели"
 
-#~ msgid "Select image"
-#~ msgstr "Выбрать изображение"
+#: prefs/widgetPickerDialog.js:221
+msgid "Select Widget"
+msgstr "Выбрать виджет"
 
-#~ msgid "Select widget to add"
-#~ msgstr "Выберите виджет для добавления"
+#: prefs/quickTogglesPage.js:30
+msgid "Mini"
+msgstr "Мини"
+
+#: prefs/quickTogglesPage.js:36
+msgid "Choose which toggles the widget shows. Drag to change their order."
+msgstr "Выберите, какие переключатели показывает виджет. Перетаскивайте, чтобы изменить порядок."
+
+#: prefs/quickTogglesPage.js:44
+msgid "Fill active toggles with the system or custom accent color"
+msgstr "Заполнять активные переключатели системным или собственным акцентным цветом"
+
+#: prefs/quickTogglesPage.js:56
+msgid "Reset to Defaults"
+msgstr "Сбросить по умолчанию"
+
+#: prefs/quickTogglesPage.js:141
+msgid "No toggles selected: the widget will be empty."
+msgstr "Переключатели не выбраны: виджет будет пустым."
+
+#: prefs/quickTogglesPage.js:143
+msgid "Every size shows all selected toggles."
+msgstr "Каждый размер показывает все выбранные переключатели."
+
+#: prefs/quickTogglesPage.js:145
+#, javascript-format
+msgid "%s shows the first %d of %d."
+msgstr "%s показывает первые %d из %d."
+
+#: prefs/gradientEditor.js:75
+msgid "Background Gradient"
+msgstr "Градиент фона"
+
+#: prefs/gradientEditor.js:76
+msgid "Paint widget backgrounds with a gradient of 2–6 colours. In Glass style it tints the glass."
+msgstr "Раскрашивать фон виджетов градиентом из 2–6 цветов. В стиле «Стекло» он тонирует стекло."
+
+#: prefs/gradientEditor.js:83
+msgid "All widgets"
+msgstr "Все виджеты"
+
+#: prefs/gradientEditor.js:92
+msgid "Apply to"
+msgstr "Применить к"
+
+#: prefs/gradientEditor.js:93
+msgid "Changing it for all widgets resets their own gradients"
+msgstr "Изменение для всех виджетов сбрасывает их собственные градиенты"
+
+#: prefs/gradientEditor.js:100
+msgid "Gradient"
+msgstr "Градиент"
+
+#: prefs/gradientEditor.js:172
+msgid "Where the colours flow to; the centre spreads them from the middle"
+msgstr "Куда текут цвета; центр рассеивает их из середины"
+
+#: prefs/gradientEditor.js:199
+msgid "From the first to the last"
+msgstr "От первого к последнему"
+
+#: prefs/gradientEditor.js:221
+msgid "Click to select, double-click to change, drag onto another colour to swap"
+msgstr "Клик — выбрать, двойной клик — изменить, перетащите на другой цвет, чтобы поменять местами"
+
+#: prefs/gradientEditor.js:328
+msgid "Remove selected colour"
+msgstr "Удалить выбранный цвет"
+
+#: prefs/gradientEditor.js:339
+msgid "Add colour"
+msgstr "Добавить цвет"
+
+#: prefs/gradientEditor.js:362
+msgid "Presets"
+msgstr "Пресеты"

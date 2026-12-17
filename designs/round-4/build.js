@@ -56,7 +56,7 @@ h1{font-size:22px;margin-bottom:4px}p{opacity:.75;font-size:14px;max-width:780px
 .tile:active .disc{transform:scale(.94)}
 .disc{flex:none;display:grid;place-items:center;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55);transition:transform .15s}
 .tile.on .disc{background:#fff;color:#1d2b33;box-shadow:none}
-body.accent .widget:not(.tint){background:linear-gradient(color-mix(in srgb,var(--acc) 24%,transparent),color-mix(in srgb,var(--acc) 24%,transparent)),rgba(255,255,255,.13)}
+body.accent .tile.on .disc{background:var(--acc);color:var(--accic);box-shadow:none}
 .ctl{display:flex;gap:14px;align-items:center;margin:18px 0 0;font-size:14px}.sw{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer}.sw.sel{border-color:#fff}
 .lbl{display:flex;flex-direction:column;min-width:0}.lbl b{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.88}
 .lbl i{font-style:normal;font-weight:500;font-size:13px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

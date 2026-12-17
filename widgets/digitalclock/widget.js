@@ -60,8 +60,8 @@ function escapeMarkup(text) {
 // and a comet trail fades out behind it over 270 degrees.
 const DigitalClockRing = GObject.registerClass(
 	class DigitalClockRing extends St.DrawingArea {
-		_init(options) {
-			super._init({
+		constructor(options) {
+			super({
 				x_expand: true,
 				y_expand: true,
 				x_align: Clutter.ActorAlign.FILL,
@@ -82,44 +82,15 @@ const DigitalClockRing = GObject.registerClass(
 			// Smooth seconds — repaint every frame while mapped. Clutter's
 			// map/unmap are vfuncs, not signals — track notify::mapped.
 			this._timeline = new Clutter.Timeline({actor: this, duration: 1000, repeat_count: -1});
-			this._timeline.connect('new-frame', () => this.queue_repaint());
+			this._frameId = this._timeline.connect('new-frame', () => this.queue_repaint());
 			this._tickSourceId = 0;
-
-			this._syncTicker = () => {
-				if (this._timeline)
-					this._timeline.stop();
-				if (this._tickSourceId) {
-					GLib.Source.remove(this._tickSourceId);
-					this._tickSourceId = 0;
-				}
-				if (!this.mapped)
-					return;
-				if (this._smooth) {
-					this._timeline.start();
-				} else {
-					// Repaint at the next second boundary, then once a second.
-					this._tickSourceId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 1000 - (Date.now() % 1000) + 1, () => {
-						this._tickSourceId = 0;
-						this.queue_repaint();
-						this._syncTicker();
-						return GLib.SOURCE_REMOVE;
-					});
-				}
-			};
 
 			this.connect('notify::mapped', () => {
 				if (!this._timeline)
 					return;
 				this._syncTicker();
 			});
-			this.connect('destroy', () => {
-				this._timeline?.stop();
-				this._timeline = null;
-				if (this._tickSourceId) {
-					GLib.Source.remove(this._tickSourceId);
-					this._tickSourceId = 0;
-				}
-			});
+			this.connect('destroy', this._onDestroy.bind(this));
 			this.connect('notify::width', () => {
 				this._ticks = null;
 				this.queue_repaint();
@@ -128,6 +99,40 @@ const DigitalClockRing = GObject.registerClass(
 				this._ticks = null;
 				this.queue_repaint();
 			});
+		};
+
+		_syncTicker() {
+			if (this._timeline)
+				this._timeline.stop();
+			if (this._tickSourceId) {
+				GLib.source_remove(this._tickSourceId);
+				this._tickSourceId = 0;
+			}
+			if (!this.mapped)
+				return;
+			if (this._smooth) {
+				this._timeline.start();
+			} else {
+				// Repaint at the next second boundary, then once a second.
+				this._tickSourceId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 1000 - (Date.now() % 1000) + 1, () => {
+					this._tickSourceId = 0;
+					this.queue_repaint();
+					this._syncTicker();
+					return GLib.SOURCE_REMOVE;
+				});
+			}
+		};
+
+		_onDestroy() {
+			if (this._timeline && this._frameId)
+				this._timeline.disconnect(this._frameId);
+			this._frameId = 0;
+			this._timeline?.stop();
+			this._timeline = null;
+			if (this._tickSourceId) {
+				GLib.source_remove(this._tickSourceId);
+				this._tickSourceId = 0;
+			}
 		};
 
 		vfunc_repaint() {
@@ -186,8 +191,8 @@ const DigitalClockRing = GObject.registerClass(
 
 const DigitalClockFace = GObject.registerClass(
 	class DigitalClockFace extends St.DrawingArea {
-		_init(options) {
-			super._init({
+		constructor(options) {
+			super({
 				x_expand: true,
 				y_expand: true,
 				x_align: Clutter.ActorAlign.FILL,
@@ -215,7 +220,7 @@ const DigitalClockFace = GObject.registerClass(
 
 		_onDestroy() {
 			if (this._repaintTimeoutId) {
-				GLib.Source.remove(this._repaintTimeoutId);
+				GLib.source_remove(this._repaintTimeoutId);
 				this._repaintTimeoutId = 0;
 			};
 		};

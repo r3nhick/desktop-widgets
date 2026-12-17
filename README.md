@@ -761,8 +761,7 @@ desktop-widgets@r3nhick/
 │   │   └── widget.js
 │   └── .../
 ├── utils/                   # Shared utilities
-│   ├── ported.js           # Utility functions
-│   └── gnomeCompat.js      # GNOME version compatibility
+│   └── ported.js           # Utility functions
 ├── schemas/                 # GSettings schemas
 │   └── org.gnome.shell.extensions.desktop-widgets-r3nhick.gschema.xml
 ├── locale/                  # Translations
