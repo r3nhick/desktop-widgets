@@ -59,7 +59,8 @@ function launchEditor(file, fontSize, focus) {
         return; // already open
     try {
         const titleHint = _('Title…');
-        const proc = Gio.Subprocess.new(['gjs', '-m', `${EXTENSION_PATH}/subprocess/notesEditor.js`, `${file}`, `${fontSize}`, `${focus}`, `${titleHint}`],
+        const appName = _('Quick Notes');
+        const proc = Gio.Subprocess.new(['gjs', '-m', `${EXTENSION_PATH}/subprocess/notesEditor.js`, `${file}`, `${fontSize}`, `${focus}`, `${titleHint}`, `${appName}`],
             Gio.SubprocessFlags.NONE);
         openEditors.set(file, proc);
         proc.wait_async(null, () => openEditors.delete(file));

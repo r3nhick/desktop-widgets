@@ -101,7 +101,8 @@ function main() {
         const css = new Gtk.CssProvider();
         css.load_from_string('.qp-page, .qp-page:hover, .qp-page:active { background: none; } .qp-drop { box-shadow: inset 0 3px 0 @accent_bg_color; } .qp-card { padding: 10px; border-radius: 18px; } .qp-preview { margin: 4px 0; } .qp-card:hover { background: alpha(@accent_bg_color, 0.14); }');
         Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION);
-        const win = new Adw.ApplicationWindow({application: app, default_width: 760, default_height: 780});
+        GLib.set_application_name(L.title);
+        const win = new Adw.ApplicationWindow({application: app, title: L.title, default_width: 760, default_height: 780});
         const toolbar = new Adw.ToolbarView();
         const header = new Adw.HeaderBar();
         const heading = new Adw.WindowTitle({title: L.title, subtitle: ''});

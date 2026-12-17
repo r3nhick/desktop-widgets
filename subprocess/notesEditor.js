@@ -8,7 +8,7 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk?version=4.0';
 
-const [file, fontArg = '18', focus = 'body', titleHint = 'Title…'] = ARGV;
+const [file, fontArg = '18', focus = 'body', titleHint = 'Title…', appName = 'Quick Notes'] = ARGV;
 if (!file) {
     printerr('usage: subprocess/notesEditor.js <file> [font-size] [title|body]');
     imports.system.exit(2);
@@ -33,7 +33,8 @@ function main() {
 
     app.connect('activate', () => {
         const data = load();
-        const win = new Adw.ApplicationWindow({application: app, default_width: 520, default_height: 460});
+        GLib.set_application_name(appName);
+        const win = new Adw.ApplicationWindow({application: app, title: appName, default_width: 520, default_height: 460});
 
         const title = new Gtk.Entry({text: data.title, placeholder_text: titleHint, hexpand: true});
         const view = new Gtk.TextView({
@@ -74,7 +75,14 @@ function main() {
                 return GLib.SOURCE_REMOVE;
             });
         };
-        title.connect('changed', schedule);
+        const syncTitle = () => {
+            win.title = title.text.trim() || appName;
+        };
+        syncTitle();
+        title.connect('changed', () => {
+            syncTitle();
+            schedule();
+        });
         view.buffer.connect('changed', schedule);
         title.connect('activate', () => view.grab_focus());
         win.connect('close-request', () => {
