@@ -27,17 +27,6 @@ const MIN_SETTLE_MS = 200;
 const MAX_SETTLE_MS = 380;
 const RUBBER = 0.3;            // resistance past the first/last page
 
-function newPageKey() {
-	return Math.random().toString(36).slice(2, 9);
-};
-
-// A page's own state files (pomodoro, timer…) key on widget.id; a random
-// key at add-time keeps a stacked widget's save file stable even when an
-// earlier sibling is deleted and the indices shift.
-export function makeStackEntry(type, size = null) {
-	return {type, key: newPageKey(), data: {}, size: size ?? null};
-};
-
 export function attachWidgetStack({
 	paneRoot,
 	baseActor,

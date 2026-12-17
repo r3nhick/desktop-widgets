@@ -17,9 +17,14 @@ Update this file (`/map`) when structure changes.
 4. Other keys (`style-*`, `glass`/`refract-*`, `<widget>-*`) are read by the controller or by widgets via `settings`.
 5. Prefs → shell commands go through trigger keys: `open-widget-picker`, `open-prefs-page`, `gradient-edit-target`, `arrange-widgets`, `drag-active`.
 
-## extension.js (~5800 lines)
+## extension.js (~2800 lines) + controller/ mixins
 Top: constants (`GRID_SIZE`, `CELL_SIZE`, `WIDGET_GAP`), `WIDGET_MODULES` list, size tables (`WIDGET_SIZE_SHAPES`, `WIDGET_CELL_SIZES`), geometry helpers (`rectForWidget`, `rectsOverlap`, `snap`).
-`class WidgetController` — everything; method groups (grep `  _name(`):
+`class WidgetController` — lifecycle, rendering, sizes, stacks, tint, weather/battery; the rest lives in `controller/*.js` and is mixed into the prototype at the bottom of extension.js with `Object.assign(WidgetController.prototype, xMethods)` (so every `this._method()` call keeps working). Modules in `controller/` must NEVER import extension.js (no cycles); constants/helpers shared by both sides live in `controller/shared.js`.
+- `controller/contextMenu.js` — right-click menu, background menu, pages-window launcher (`_showContextMenu`, `_addBackgroundMenu`, `_openPagesWindow`).
+- `controller/editMode.js` — edit mode, edit buttons, drag, snap, guides, placement grid.
+- `controller/glass.js` — Liquid Glass sync/params/geometry.
+- `controller/arrange.js` — auto-arrange (`_arrangeWidgets`, `_spaceOut`).
+Method groups (grep `  _name(` in extension.js and controller/):
 - Lifecycle: `enable`, `destroy`, `_createLayer`, `_destroyLayer`, `_placeLayerAboveDesktopIcons` (DING compatibility), `_syncLayerGeometry`.
 - Rendering: `_rebuildWidgets`, `_refreshWidgets`, `_createWidget`, `_fillWidgetBody`, `_renderWidgetModule` (passes the render context, see below), `_restyleWidgets`, `_styleForWidget`.
 - Theme/tint: `_tint`, `_applyTint`, `_widgetDark`, `_gnomeTheme`, `_contentTheme`.
