@@ -12,6 +12,7 @@ import * as Util from 'resource:///org/gnome/shell/misc/util.js';
 import {COMPACT_NAMES, SIZE_LAYOUT, SUPPORTED_SIZES, gridRows, parseItems, tileLayout, toggleInfo, visibleItems} from '../../lib/quickToggles.js';
 import {cssColorToRgba} from '../../utils/ported.js';
 import {boxLayoutProps} from '../../utils/gnomeCompat.js';
+import {bindHoverShrink} from '../../lib/buttonBounce.js';
 import {getHub} from './backends.js';
 
 export const type = 'quicktoggles';
@@ -122,14 +123,6 @@ export function render({body, widget, theme, settings, sizeForWidget}) {
     const hub = getHub();
     const text = theme.text;
     const dark = theme.dark !== false;
-    const useAccent = settings?.get_boolean('quicktoggles-use-accent-color') ?? false;
-    const accent = theme.accent || '#3584e4';
-    // Icon on an accent disc: white or black, whichever reads better.
-    const accentIcon = (() => {
-        const m = cssColorToRgba(accent, 1).match(/[\d.]+/g) ?? [];
-        const [r, g, b] = m.map(Number);
-        return (0.299 * r + 0.587 * g + 0.114 * b) > 160 ? 'rgba(0,0,0,0.85)' : '#ffffff';
-    })();
 
     const root = new St.BoxLayout(boxLayoutProps({vertical: true, x_expand: true, y_expand: true, style: 'spacing: 10px;'}));
     body.add_child(root);
@@ -171,17 +164,12 @@ export function render({body, widget, theme, settings, sizeForWidget}) {
             return;
         const state = hub.state(id);
         const f = flags.get(id);
-        const editMode = settings?.get_boolean('edit-mode') ?? false;
         const on = state.available && state.active && !f.failed;
 
         // Plate: on tiles lift, off tiles recede to a hairline (fix 2).
         let plate = 'transparent';
         if (hasPlate)
-            plate = on
-                ? cssColorToRgba(useAccent ? accent : text, useAccent ? (t.button.hover ? 0.26 : 0.2) : (t.button.hover ? 0.14 : 0.09))
-                : cssColorToRgba(text, t.button.hover ? 0.05 : 0);
-        else if (t.button.hover)
-            plate = cssColorToRgba(text, 0.08);
+            plate = on ? cssColorToRgba(text, 0.09) : 'transparent';
         const border = t.button.has_key_focus()
             ? `2px solid ${theme.accent}`
             : (hasPlate ? `1px solid ${cssColorToRgba(text, 0.14)}` : '2px solid transparent');
@@ -189,10 +177,9 @@ export function render({body, widget, theme, settings, sizeForWidget}) {
             + (mode === 'card' ? ' padding: 12px;' : (hasPlate ? ' padding: 0 10px;' : '')));
 
         // Disc: on = filled with the text colour, icon inverted (fix 1).
-        const iconColor = useAccent ? accentIcon : (dark ? 'rgba(0,0,0,0.85)' : '#ffffff');
-        const discFill = useAccent ? accent : text;
+        const iconColor = dark ? 'rgba(0,0,0,0.85)' : '#ffffff';
         t.disc.set_style(`width: ${discSize}px; height: ${discSize}px; border-radius: ${discSize / 2}px;`
-            + (on ? ` background-color: ${discFill};` : ` border: 1.5px solid ${cssColorToRgba(text, 0.55)};`));
+            + (on ? ` background-color: ${text};` : ` border: 1.5px solid ${cssColorToRgba(text, 0.55)};`));
         const icon = iconFor(id, state);
         if (typeof icon === 'string')
             t.icon.icon_name = icon;
@@ -205,8 +192,6 @@ export function render({body, widget, theme, settings, sizeForWidget}) {
         t.failBadge.visible = f.failed;
         t.failBadge.set_style(`color: ${text}; background-color: ${dark ? '#1d2b33' : '#ffffff'};`
             + ` border-radius: 9px; padding: 2px; border: 1.5px solid ${text};`);
-        t.lockBadge.visible = editMode && state.available;
-        t.lockBadge.set_style(`color: ${cssColorToRgba(text, 0.75)};`);
 
         const status = statusFor(id, state, f);
         if (t.name) {
@@ -265,7 +250,7 @@ export function render({body, widget, theme, settings, sizeForWidget}) {
                 x_expand: true,
                 y_expand: true,
                 can_focus: true,
-                track_hover: true,
+                track_hover: false,
                 reactive: true,
             });
             const vertical = mode !== 'row' && mode !== 'icon';
@@ -320,9 +305,6 @@ export function render({body, widget, theme, settings, sizeForWidget}) {
                 parts.forEach(l => labels.add_child(l));
                 content.add_child(labels);
             }
-            const lockBadge = new St.Icon({icon_name: 'changes-prevent-symbolic', icon_size: 11, visible: false,
-                y_align: Clutter.ActorAlign.START});
-            content.add_child(lockBadge);
 
             // Press: the disc gives (fix 5). Long press opens Settings.
             let pressedAt = 0;
@@ -340,11 +322,12 @@ export function render({body, widget, theme, settings, sizeForWidget}) {
                 else
                     activate(id);
             });
-            for (const signal of ['notify::hover', 'key-focus-in', 'key-focus-out'])
+            bindHoverShrink(button); // same hover as the other widgets' buttons
+            for (const signal of ['key-focus-in', 'key-focus-out'])
                 button.connect(signal, () => paint(id));
 
             rowBox.add_child(button);
-            tiles.set(id, {button, disc, icon, failBadge, lockBadge, name, status});
+            tiles.set(id, {button, disc, icon, failBadge, name, status});
             body._qtTiles.push({actor: button, id});
         }
     }

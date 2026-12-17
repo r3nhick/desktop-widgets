@@ -607,7 +607,7 @@ class WidgetController {
       'changed::github-username', () => this._scheduleAppearance('refresh'),
       'changed::binaryclock-use-accent-color', () => this._scheduleAppearance('refresh'),
       'changed::quicktoggles-items', () => this._scheduleAppearance('refresh'),
-      'changed::quicktoggles-use-accent-color', () => this._scheduleAppearance('refresh'),
+      'changed::quicktoggles-use-accent-color', () => this._updateAllGlassParams(),
       'changed::style-border-radius', () => this._scheduleAppearance('rebuild'),
       'changed::style-border-width', () => this._scheduleAppearance('rebuild'),
       'changed::style-background', () => this._scheduleAppearance('rebuild'),
@@ -2647,12 +2647,12 @@ class WidgetController {
     this._refreshWeather(false);
 
     // Stacked pages of refreshable types are re-rendered in place too.
-    const REFRESHABLE = ['battery', 'calendar', 'digitalclock', 'photos', 'weather', 'github', 'system', 'clock', 'binaryclock'];
+    const REFRESHABLE = ['battery', 'calendar', 'digitalclock', 'photos', 'weather', 'github', 'system', 'clock', 'binaryclock', 'quicktoggles'];
     for (const view of this._views.values())
       view._stackPrism?.refill?.(type => REFRESHABLE.includes(type));
 
     for (const [id, view] of this._views) {
-      if (!['battery', 'calendar', 'digitalclock', 'photos', 'weather', 'github', 'system', 'clock', 'binaryclock'].includes(view.widget.type)) {
+      if (!['battery', 'calendar', 'digitalclock', 'photos', 'weather', 'github', 'system', 'clock', 'binaryclock', 'quicktoggles'].includes(view.widget.type)) {
         continue;
       };
 
@@ -2911,6 +2911,14 @@ class WidgetController {
       adapt: s.get_boolean('glass-adaptive') ? (colors.glassIsLight ? -1 : 1) : 0,
       solid: false,
     };
+
+    // Quick Toggles › "Use accent color": a light accent wash over the whole
+    // glass pane (the discs stay neutral).
+    if (widget?.type === 'quicktoggles' && s.get_boolean('quicktoggles-use-accent-color') && !gradient) {
+      params.tint = parseCssColor(widgetAccentColor(s, this._interfaceSettings));
+      params.tintBottom = null;
+      params.tintAlpha = Math.max(params.tintAlpha, 0.22);
+    }
 
     if (gradient) {
       params.gradient = gradientUniforms(gradient);
