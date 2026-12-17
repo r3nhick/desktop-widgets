@@ -121,6 +121,13 @@ const WIDGET_CATALOG_DATA = [
 		category: 'productivity',
 	},
 	{
+		type: 'quicktoggles',
+		labelKey: 'Quick Toggles',
+		descKey: 'Wi‑Fi, sound, theme in one click',
+		icon: 'quick_toggles.svg',
+		category: 'productivity',
+	},
+	{
 		type: 'pomodoro',
 		labelKey: 'Pomodoro',
 		descKey: 'Time management timer',

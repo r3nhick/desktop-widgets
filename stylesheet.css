@@ -264,3 +264,28 @@
 .popup-menu-item.desktop-widgets-destructive-item:active .popup-menu-icon {
   color: #ffffff;
 }
+
+/* Background gradient picker (widget context menu → Background) */
+.desktop-widgets-gradient-dir {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  font-size: 16px;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+.desktop-widgets-gradient-dir:hover {
+  background-color: rgba(255, 255, 255, 0.16);
+}
+.desktop-widgets-gradient-dir:checked {
+  background-color: -st-accent-color;
+  color: -st-accent-fg-color;
+}
+.desktop-widgets-gradient-swatch {
+  padding: 0;
+  border-radius: 15px;
+  border: 2px solid transparent;
+}
+.desktop-widgets-gradient-swatch:hover,
+.desktop-widgets-gradient-swatch:focus {
+  border: 2px solid rgba(255, 255, 255, 0.85);
+}

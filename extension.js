@@ -41,6 +41,7 @@ import * as GithubWidget from './widgets/github/widget.js';
 import * as ScreenTimeWidget from './widgets/screentime/widget.js';import * as SystemWidget from './widgets/system/widget.js';
 import * as NotesWidget from './widgets/notes/widget.js';
 import * as PomodoroWidget from './widgets/pomodoro/widget.js';
+import * as QuickTogglesWidget from './widgets/quicktoggles/widget.js';
 import * as LavaWidget from './widgets/lava/widget.js';
 import * as StopwatchWidget from './widgets/stopwatch/widget.js';
 import * as FolderWidget from './widgets/folder/widget.js';
@@ -58,6 +59,8 @@ import { boxLayoutProps } from './utils/gnomeCompat.js';
 import { WorkspaceIntegration } from './workspaceIntegration.js';
 import { LAYOUT_KEY, LAYOUT_VERSION, layoutJson } from './layoutDoc.js';
 import { macColors } from './lib/colors.js';
+import { DIRECTION_GRID, PRESETS as GRADIENT_PRESETS, effectiveGradient, gradientUniforms, hexToRgb, linearEndpoints, parseGradient } from './lib/gradient.js';
+import Cairo from 'cairo';
 import { isActorDestroyed, parseCssColor } from './utils/ported.js';
 // Widget-in-widget stack plumbing (vertical pages under a primary widget).
 import { attachWidgetStack, makeStackEntry } from './widgets/widgetStack.js';
@@ -97,6 +100,7 @@ const WIDGET_MODULES = [
   StopwatchWidget,
   FolderWidget,
   TimerWidget,
+  QuickTogglesWidget,
 ];
 const WIDGETS = new Map(WIDGET_MODULES.map(widgetModule => [widgetModule.type, widgetModule]));
 // Widget type → prefs sidebar page id (derived from the page title in
@@ -116,6 +120,7 @@ const WIDGET_PREFS_PAGES = new Map([
   ['notes', 'notes-widget'],
   ['photos', 'photos-widget'],
   ['pomodoro', 'pomodoro-widget'],
+  ['quicktoggles', 'quick-toggles-widget'],
   ['screentime', 'screen-time-widget'],
   ['system', 'system-monitor-widget'],
   ['weather', 'weather-widget'],
@@ -481,6 +486,24 @@ function monitorAtStage(monitors, x, y) {
   return nearest;
 };
 
+
+// A round preview of a gradient spec (same mapping as the glass shader).
+function paintGradientSwatch(cr, spec, w, h) {
+  let pattern;
+  if (spec.dir === 'radial') {
+    pattern = new Cairo.RadialGradient(w / 2, h / 2, 0, w / 2, h / 2, Math.hypot(w, h) / 2);
+  } else {
+    pattern = new Cairo.LinearGradient(...linearEndpoints(spec.dir, w, h));
+  }
+  spec.colors.forEach((hex, i) => {
+    const c = hexToRgb(hex);
+    pattern.addColorStopRGB(i / (spec.colors.length - 1), c.r, c.g, c.b);
+  });
+  cr.arc(w / 2, h / 2, Math.min(w, h) / 2, 0, 2 * Math.PI);
+  cr.setSource(pattern);
+  cr.fill();
+}
+
 class WidgetController {
   constructor(extension) {
     this._extension = extension;
@@ -583,9 +606,12 @@ class WidgetController {
       'changed::github-use-green', () => this._scheduleAppearance('refresh'),
       'changed::github-username', () => this._scheduleAppearance('refresh'),
       'changed::binaryclock-use-accent-color', () => this._scheduleAppearance('refresh'),
+      'changed::quicktoggles-items', () => this._scheduleAppearance('refresh'),
+      'changed::quicktoggles-use-accent-color', () => this._scheduleAppearance('refresh'),
       'changed::style-border-radius', () => this._scheduleAppearance('rebuild'),
       'changed::style-border-width', () => this._scheduleAppearance('rebuild'),
       'changed::style-background', () => this._scheduleAppearance('rebuild'),
+      'changed::style-background-gradient', () => this._scheduleAppearance('rebuild'),
       'changed::style-border-color', () => this._scheduleAppearance('rebuild'),
       'changed::style-shadow', () => this._scheduleAppearance('rebuild'),
       'changed::style-widget-opacity', () => this._scheduleAppearance('rebuild'),
@@ -1008,6 +1034,11 @@ class WidgetController {
               })
             : [],
           pinned: !!widget.pinned,
+          // Background gradient override: 'none' = off for this widget,
+          // a spec = own gradient, absent = the global one.
+          ...(widget.background === 'none' || parseGradient(widget.background)
+            ? {background: widget.background === 'none' ? 'none' : parseGradient(widget.background)}
+            : {}),
         };
       });
 
@@ -1465,6 +1496,20 @@ class WidgetController {
     return NO_GLASS_BACKDROP.has(widget.type);
   };
 
+  // The background gradient a widget is drawn with, or null.
+  _gradientFor(widget) {
+    return effectiveGradient(widget?.background,
+      this._layoutSettings.get_string('style-background-gradient'));
+  };
+
+  // Whether the widget gets a LiquidGlass pane: always in glass mode, and in
+  // solid mode when it has a gradient (the shader's solid path paints it).
+  _widgetUsesBackdrop(widget) {
+    if (this._widgetSkipsGlass(widget))
+      return false;
+    return this._layoutSettings.get_int('style-mode') === 0 || !!this._gradientFor(widget);
+  };
+
   _styleForWidget(widget) {
     const widgetModule = WIDGETS.get(widget.type);
 
@@ -1479,8 +1524,10 @@ class WidgetController {
     // Solid mode must be fully opaque and clipped to its own rounded edges;
     // otherwise the transparent wrapper + nested widget fills create the
     // visible "glass halo" artifacts on the borders and the corners leak.
+    const gradientRoot = theme.isSolid && this._widgetUsesBackdrop(widget);
     if (theme.isSolid) {
-      styleStr += ` background-color: ${theme.background};`;
+      // A solid gradient is painted by the glass pane behind the content.
+      styleStr += ` background-color: ${gradientRoot ? 'transparent' : theme.background};`;
       styleStr += ` border-radius: ${theme.radius}px;`;
       styleStr += ' overflow: hidden;';
       styleStr += ' box-shadow: none;';
@@ -1511,7 +1558,7 @@ class WidgetController {
     // Tinted solid card: the Tahoe icon tile — a top-to-bottom grey
     // gradient with a faint light rim along the top edge.
     const tintTile = theme.tint && theme.isSolid && !theme.customBackground
-      && !this._widgetSkipsGlass(widget);
+      && !this._widgetSkipsGlass(widget) && !gradientRoot;
     if (tintTile) {
       styleStr += ' background-gradient-direction: vertical;';
       styleStr += ` background-gradient-start: ${theme.tile[0]};`;
@@ -1538,9 +1585,10 @@ class WidgetController {
   // Stacked pages (widget-in-widget) share the primary's style pipeline so
   // the Glass switch and dark/light theme changes reach them too. The stub
   // mirrors the page record: photos' skip rule reads the entry's own data.
-  _styleForStackPage(entry, hostType = null) {
+  _styleForStackPage(entry, host = null) {
     const stub = {
-      id: hostType ? `stack-page-${hostType}` : 'stack-page',
+      id: host ? `stack-page-${host.type}` : 'stack-page',
+      background: host?.background,
       type: entry.type,
       size: entry.size ?? null,
       data: entry.data && typeof entry.data === 'object' ? entry.data : {},
@@ -1568,10 +1616,10 @@ class WidgetController {
         baseGlass: view.glass ?? null,
         widget: view.widget,
         theme: this._gnomeTheme(),
-        styleForEntry: entry => this._styleForStackPage(entry, view.widget.type),
+        styleForEntry: entry => this._styleForStackPage(entry, view.widget),
         decorateBody: (body, entry) => this._applyTint(body, entry?.type),
-        wantsGlassEntry: entry => this._wantsGlassForStackPage(entry),
-        glassParams: () => this._glassParamsFor(),
+        wantsGlassEntry: entry => this._wantsGlassForStackPage(entry, view.widget),
+        glassParams: () => this._glassParamsFor(view.widget),
         startPage: startPage ?? view._stackStartPage ?? 0,
         pageSizeFor: sizeKey => widgetSizesFor(this._widgetGap ?? WIDGET_GAP)[sizeKey] ?? null,
         renderPage: (record, pageBody, pageRoot) => this._fillWidgetBody(record, pageBody, pageRoot),
@@ -1606,13 +1654,14 @@ class WidgetController {
     view._stackPrism = null;
   };
 
-  _wantsGlassForStackPage(entry) {
+  _wantsGlassForStackPage(entry, host = null) {
     const stub = {
       type: entry.type,
       data: entry.data && typeof entry.data === 'object' ? entry.data : {},
+      background: host?.background,
     };
 
-    return this._gnomeTheme().isGlass && !this._widgetSkipsGlass(stub);
+    return this._widgetUsesBackdrop(stub);
   };
 
   _clearWeatherInfo() {
@@ -2677,13 +2726,12 @@ class WidgetController {
     const theme = this._gnomeTheme();
     const radius = theme.radius;
     if (radius > 0) {
-      const wrapperBg = theme.isSolid ? theme.background : 'rgba(0,0,0,0)';
+      const wrapperBg = theme.isSolid && !this._widgetUsesBackdrop(widget) ? theme.background : 'rgba(0,0,0,0)';
       wrapper.set_style(`border-radius: ${radius}px; overflow: hidden; background-color: ${wrapperBg};`);
     }
 
     // Add glass as first child (backdrop) if widget uses glass effect
-    const isGlass = this._layoutSettings.get_int('style-mode') === 0;
-    const usesGlass = isGlass && !this._widgetSkipsGlass(widget);
+    const usesGlass = this._widgetUsesBackdrop(widget);
     let glass = null;
 
     if (usesGlass) {
@@ -2805,14 +2853,15 @@ class WidgetController {
   _updateGlassParamsForView(view) {
     if (!view.glass) return;
 
-    view.glass.setParams(this._glassParamsFor());
+    view.glass.setParams(this._glassParamsFor(view.widget));
   }
 
   // One source of truth for glass parameters: the wrapper panes of primary
   // widgets AND the stacked pages' panes through attachWidgetStack's
   // glassParams() callback. Slider changes stay live for both.
-  _glassParamsFor() {
+  _glassParamsFor(widget = null) {
     const s = this._layoutSettings;
+    const gradient = this._gradientFor(widget);
     const systemIsDark = this._interfaceSettings?.get_string('color-scheme') === 'prefer-dark';
     const dark = this._widgetDark();
     const colors = macColors(0, dark ? 0 : 1, systemIsDark);
@@ -2843,7 +2892,7 @@ class WidgetController {
       tintAlpha = Math.max(tintAlpha, s.get_boolean('glass-adaptive') ? 0.25 : 0.45);
     }
 
-    return {
+    const params = {
       radius: s.get_int('style-border-radius'),
       roundness: 2, // Match CSS border-radius used by the widget frame.
       refractThickness: s.get_int('refract-thickness'),
@@ -2862,6 +2911,22 @@ class WidgetController {
       adapt: s.get_boolean('glass-adaptive') ? (colors.glassIsLight ? -1 : 1) : 0,
       solid: false,
     };
+
+    if (gradient) {
+      params.gradient = gradientUniforms(gradient);
+      params.tintBottom = null;
+      if (s.get_int('style-mode') !== 0) {
+        // Solid: an opaque card painted entirely by the gradient.
+        params.solid = true;
+        params.solidColor = parseCssColor(gradient.colors[0]);
+      } else {
+        // Glass: the gradient tints the glass; the tint slider adds to a
+        // floor that keeps the colours readable.
+        params.tintAlpha = 0.45 + 0.55 * (s.get_int('tint-alpha-pct') / 100);
+      }
+    }
+
+    return params;
   }
 
   /**
@@ -2997,8 +3062,7 @@ class WidgetController {
       return;
     };
 
-    const isGlass = this._layoutSettings.get_int('style-mode') === 0;
-    const wantsGlass = isGlass && !this._widgetSkipsGlass(widget);
+    const wantsGlass = this._widgetUsesBackdrop(widget);
     const [width, height] = this._sizeFor(widget);
 
     if (wantsGlass && !view.glass) {
@@ -4260,6 +4324,23 @@ sizeButton.connectObject('destroy', () => {
     const supportedSizes = widgetModule?.supportedSizes ?? [];
     const menuSizes = orderedSizes(supportedSizes);
 
+    // Widget-specific items on top (Quick Toggles: "<Toggle> settings…").
+    let moduleItems = [];
+    try {
+      moduleItems = widgetModule?.contextMenuItems?.({
+        widget: view.widget, body: view.body, settings: this._layoutSettings,
+      }) ?? [];
+    } catch (e) {
+      warn('context-menu-items', `Widget menu items failed: ${e.message}`);
+    };
+    for (const {label, activate} of moduleItems) {
+      const item = new PopupMenu.PopupMenuItem(label);
+      item.connectObject('activate', () => activate(), this);
+      menu.addMenuItem(item);
+    };
+    if (moduleItems.length > 0)
+      menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+
     if (menuSizes.length > 0) {
       const sizeItem = new PopupMenu.PopupSubMenuMenuItem(_('Widget size'), false);
 
@@ -4290,6 +4371,8 @@ sizeButton.connectObject('destroy', () => {
       }, this);
       menu.addMenuItem(photoItem);
     };
+
+    this._addBackgroundMenu(menu, view);
 
     // Widget-in-widget: add / remove pages above or below this widget.
     const stackItem = new PopupMenu.PopupMenuItem(_('Widget pages'));
@@ -4344,6 +4427,141 @@ sizeButton.connectObject('destroy', () => {
 
     view.contextMenu = menu;
     menu.open();
+  };
+
+  // "Background" submenu: Global / Own / Off, a 3×3 direction picker (the
+  // arrow says where the gradient runs to; the centre is radial) and preset
+  // palettes. Full colour editing lives in prefs (Appearance page).
+  _addBackgroundMenu(menu, view) {
+    const widget = view.widget;
+    const sub = new PopupMenu.PopupSubMenuMenuItem(_('Background'), false);
+    const current = () => this._gradientFor(widget)
+      ?? {dir: 'b', colors: [...GRADIENT_PRESETS[0].colors]};
+    const modeOf = () => widget.background === 'none'
+      ? 'none'
+      : (parseGradient(widget.background) ? 'own' : 'global');
+
+    const modeItems = [
+      ['global', _('Same as all widgets')],
+      ['own', _('Own gradient')],
+      ['none', _('No gradient')],
+    ].map(([mode, text]) => {
+      const item = new PopupMenu.PopupMenuItem(text);
+      item.connectObject('activate', () => {
+        if (mode === 'global')
+          this._setWidgetBackground(view, null);
+        else if (mode === 'none')
+          this._setWidgetBackground(view, 'none');
+        else
+          this._setWidgetBackground(view, current());
+      }, this);
+      sub.menu.addMenuItem(item);
+      return [mode, item];
+    });
+
+    const buttons = [];
+    let swatches = [];
+    const sync = () => {
+      const mode = modeOf();
+      for (const [m, item] of modeItems)
+        item.setOrnament(m === mode ? PopupMenu.Ornament.DOT : PopupMenu.Ornament.NONE);
+      const dir = this._gradientFor(widget)?.dir ?? null;
+      for (const [d, button] of buttons)
+        button.checked = d === dir;
+      for (const area of swatches ?? [])
+        area.queue_repaint();
+    };
+
+    sub.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem(_('Direction')));
+    const gridItem = new PopupMenu.PopupBaseMenuItem({reactive: false, can_focus: false});
+    const layout = new Clutter.GridLayout({column_spacing: 6, row_spacing: 6});
+    const grid = new St.Widget({layout_manager: layout, x_expand: true, x_align: Clutter.ActorAlign.CENTER});
+    DIRECTION_GRID.forEach(([dir, arrow], i) => {
+      const button = new St.Button({
+        label: arrow,
+        style_class: 'desktop-widgets-gradient-dir',
+        can_focus: true,
+        toggle_mode: false,
+      });
+      button.connectObject('clicked', () => {
+        this._setWidgetBackground(view, {...current(), dir});
+        sync();
+      }, this);
+      layout.attach(button, i % 3, Math.floor(i / 3), 1, 1);
+      buttons.push([dir, button]);
+    });
+    gridItem.add_child(grid);
+    sub.menu.addMenuItem(gridItem);
+
+    sub.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem(_('Colors')));
+    const presetItem = new PopupMenu.PopupBaseMenuItem({reactive: false, can_focus: false});
+    const presetLayout = new Clutter.GridLayout({column_spacing: 6, row_spacing: 6});
+    const presetGrid = new St.Widget({layout_manager: presetLayout, x_expand: true, x_align: Clutter.ActorAlign.CENTER});
+    swatches = [];
+    GRADIENT_PRESETS.forEach((preset, i) => {
+      // Drawn with Cairo so every stop shows, in the widget's direction.
+      const area = new St.DrawingArea({width: 26, height: 26});
+      area.connect('repaint', () => {
+        const cr = area.get_context();
+        const [w, h] = area.get_surface_size();
+        paintGradientSwatch(cr, {dir: current().dir, colors: preset.colors}, w, h);
+        cr.$dispose();
+      });
+      const swatch = new St.Button({
+        child: area,
+        style_class: 'desktop-widgets-gradient-swatch',
+        can_focus: true,
+        accessible_name: _(preset.name),
+      });
+      swatch.connectObject('clicked', () => {
+        this._setWidgetBackground(view, {dir: current().dir, colors: [...preset.colors]});
+        sync();
+      }, this);
+      presetLayout.attach(swatch, i % 8, Math.floor(i / 8), 1, 1);
+      swatches.push(area);
+    });
+    presetItem.add_child(presetGrid);
+    sub.menu.addMenuItem(presetItem);
+
+    const editItem = new PopupMenu.PopupMenuItem(_('Edit colors…'));
+    editItem.connectObject('activate', () => {
+      this._layoutSettings.set_string('gradient-edit-target', widget.id);
+      this._layoutSettings.set_string('open-prefs-page', 'appearance');
+      this._extension.openPreferences();
+    }, this);
+    sub.menu.addMenuItem(editItem);
+
+    sync();
+    menu.addMenuItem(sub);
+  };
+
+  // value: a gradient spec (own), 'none' (off for this widget) or null
+  // (follow the global gradient). Applied live while the widget keeps its
+  // glass pane; a pane appearing/disappearing (solid mode) rebuilds.
+  _setWidgetBackground(view, value) {
+    const widget = view.widget;
+    const hadBackdrop = !!view.glass;
+
+    if (value === null)
+      delete widget.background;
+    else if (value === 'none')
+      widget.background = 'none';
+    else
+      widget.background = parseGradient(value) ?? undefined;
+
+    this._saveWidgets();
+
+    if (this._widgetUsesBackdrop(widget) !== hadBackdrop) {
+      this._hideContextMenus();
+      this._scheduleAppearance('rebuild');
+      return;
+    };
+
+    const style = this._styleForWidget(widget);
+    if (style)
+      (view.box ?? view.actor).set_style(style);
+    this._updateGlassParamsForView(view);
+    view._stackPrism?.restyle?.();
   };
 
   _destroyContextMenu(view) {
@@ -5036,6 +5254,7 @@ sizeButton.connectObject('destroy', () => {
       notes: 'notes.svg',
       photos: 'photo.svg',
       pomodoro: 'pomodoro.svg',
+      quicktoggles: 'quick_toggles.svg',
       screentime: 'sreen_time.svg',
       stopwatch: 'stopwatch.svg',
       system: 'system_monitor.svg',

@@ -201,6 +201,26 @@
       <summary>Background Color</summary>
       <description>Custom CSS background color. Leave empty for default.</description>
     </key>
+    <key name="style-background-gradient" type="s">
+      <default>''</default>
+      <summary>Background gradient</summary>
+      <description>JSON {"dir": "t|tr|r|br|b|bl|l|tl|radial", "colors": ["#rrggbb", ...]} with 2–6 colours; empty = off. Widgets can override it in the layout (background).</description>
+    </key>
+    <key name="quicktoggles-items" type="as">
+      <default>['wifi', 'bluetooth', 'dnd', 'dark', 'nightlight', 'sound']</default>
+      <summary>Quick Toggles: shown toggles</summary>
+      <description>Toggle ids in display order: wifi, bluetooth, dnd, dark, nightlight, keepawake, mic, sound, power.</description>
+    </key>
+    <key name="quicktoggles-use-accent-color" type="b">
+      <default>false</default>
+      <summary>Quick Toggles: accent color</summary>
+      <description>Fill active toggles with the accent color instead of the text color.</description>
+    </key>
+    <key name="gradient-edit-target" type="s">
+      <default>''</default>
+      <summary>Gradient editor target</summary>
+      <description>Widget id whose own gradient the prefs editor should open on (set by the widget context menu, consumed by prefs).</description>
+    </key>
     <key name="style-border-color" type="s">
       <default>''</default>
       <summary>Border Color</summary>

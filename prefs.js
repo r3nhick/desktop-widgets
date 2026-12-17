@@ -12,6 +12,8 @@ import {ExtensionPreferences, gettext as _}
 
 import {clearLayout, layoutJson, writeLayout} from './layoutDoc.js';
 import {openWidgetPicker} from './prefs/widgetPickerDialog.js';
+import {createGradientGroup} from './prefs/gradientEditor.js';
+import {createQuickTogglesPage} from './prefs/quickTogglesPage.js';
 import {settingsIconPath} from './paths.js';
 import {WIDGET_TYPE_LABELS} from './lib/widgetTypes.js';
 import {TINTS, ACCENT_HEX, tintById} from './lib/tintPalette.js';
@@ -57,6 +59,7 @@ const WIDGET_TYPES = [
     {type: 'stopwatch'},
     {type: 'folder'},
     {type: 'timer'},
+    {type: 'quicktoggles'},
 ];
 
 const widgetTypeLabel = (type) => _(WIDGET_TYPE_LABELS[type] ?? type);
@@ -81,6 +84,7 @@ const DEFAULT_SIZES = {
     stopwatch: 'medium',
     folder: 'medium',
     timer: 'medium',
+    quicktoggles: 'medium',
 };
 
 const PHOTO_SIZES = ['cover', 'contain', 'fill', 'small'];
@@ -350,6 +354,13 @@ export default class WidgetsPrefs extends ExtensionPreferences {
         pomodoroPage._dwId = 'pomodoro-widget';
         pomodoroPage.set_icon_name('alarm-symbolic');
         this._addSidebarPage(pomodoroPage, this._sidebarWidgetGroup);
+
+        // Quick Toggles page
+        const quickTogglesPage = createQuickTogglesPage(settings);
+        quickTogglesPage.set_title(_('Quick Toggles Widget'));
+        quickTogglesPage._dwId = 'quick-toggles-widget';
+        quickTogglesPage.set_icon_name('emblem-system-symbolic');
+        this._addSidebarPage(quickTogglesPage, this._sidebarWidgetGroup);
 
         // System Monitor page
         const systemMonitorPage = this._createSystemMonitorPage(settings);
@@ -3665,6 +3676,7 @@ export default class WidgetsPrefs extends ExtensionPreferences {
             // Common settings.
             settings.set_double('style-widget-opacity', 1.0);
             settings.set_string('style-background', '');
+            settings.set_string('style-background-gradient', '');
             settings.set_string('style-border-color', '');
             settings.set_boolean('style-use-custom-accent', false);
             settings.set_string('style-accent-color', '');
@@ -3704,6 +3716,7 @@ export default class WidgetsPrefs extends ExtensionPreferences {
         page.add(styleGroup);
         page.add(this._createTintGroup(settings));
         page.add(group);
+        page.add(createGradientGroup(settings, {trackSource: id => this._trackSource(id)}));
         page.add(glassGroup);
         page.add(solidGroup);
         // Re-assert the section visibility after the groups are parented, so
