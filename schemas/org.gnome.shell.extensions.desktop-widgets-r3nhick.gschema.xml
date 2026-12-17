@@ -249,7 +249,7 @@
     <key name="style-mode" type="i">
       <default>0</default>
       <summary>Style mode</summary>
-      <description>0 = Glass (transparent with refraction), 1 = Solid (opaque background)</description>
+      <description>0 = Glass (transparent with refraction), 1 = Solid (opaque background), 2 = Gradient (opaque card painted by the gradient)</description>
     </key>
     <key name="widget-tint" type="s">
       <default>''</default>

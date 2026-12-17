@@ -43,8 +43,9 @@ export const glassMethods = {
 
   // The background gradient a widget is drawn with, or null.
   _gradientFor(widget) {
-    return effectiveGradient(widget?.background,
-      this._layoutSettings.get_string('style-background-gradient'));
+    const global = this._layoutSettings.get_int('style-mode') === 2
+      ? this._layoutSettings.get_string('style-background-gradient') : '';
+    return effectiveGradient(widget?.background, global);
   },
 
   // Whether the widget gets a LiquidGlass pane: always in glass mode, and in

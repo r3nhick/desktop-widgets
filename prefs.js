@@ -17,6 +17,7 @@ import {createQuickTogglesPage} from './prefs/quickTogglesPage.js';
 import {settingsIconPath} from './paths.js';
 import {WIDGET_TYPE_LABELS} from './lib/widgetTypes.js';
 import {TINTS, ACCENT_HEX, tintById} from './lib/tintPalette.js';
+import {PRESETS as GRADIENT_PRESETS, hexToRgb, linearEndpoints, serializeGradient} from './lib/gradient.js';
 
 // Liquid Glass looks (like Apple's Clear / Regular glass, plus a frosted
 // one): each sets every glass slider. Regular is also the schema default
@@ -3307,6 +3308,20 @@ export default class WidgetsPrefs extends ExtensionPreferences {
                 cr.setSource(rim);
                 cr.setLineWidth(1.2);
                 cr.stroke();
+            } else if (kind === 'gradient') {
+                const colors = GRADIENT_PRESETS[0].colors;
+                const [x0, y0, x1, y1] = linearEndpoints('b', paneW, paneH);
+                const pattern = new cairo.LinearGradient(
+                    paneX + x0, paneY + y0, paneX + x1, paneY + y1);
+                colors.forEach((hex, i) => {
+                    const c = hexToRgb(hex);
+                    pattern.addColorStopRGB(i / (colors.length - 1), c.r, c.g, c.b);
+                });
+                cr.setSource(pattern);
+                cr.fillPreserve();
+                cr.setSourceRGBA(1, 1, 1, 0.16);
+                cr.setLineWidth(1);
+                cr.stroke();
             } else {
                 cr.setSourceRGB(0.14, 0.14, 0.15);
                 cr.fillPreserve();
@@ -3365,13 +3380,27 @@ export default class WidgetsPrefs extends ExtensionPreferences {
         const solidCard = makeStyleCard('solid', _('Solid'),
             _('Opaque background, classic desktop look'));
         solidCard.group = glassCard;
+        const gradientCard = makeStyleCard('gradient', _('Gradient'),
+            _('Opaque card painted with your own color gradient'));
+        gradientCard.group = glassCard;
+
+        let gradientGroup = null;
+        const ensureDefaultGradient = () => {
+            if (!settings.get_string('style-background-gradient')) {
+                settings.set_string('style-background-gradient',
+                    serializeGradient({dir: 'b', colors: [...GRADIENT_PRESETS[0].colors]}));
+            }
+        };
 
         const syncStyleVisibility = () => {
-            const glass = settings.get_int('style-mode') === 0;
-            glassCard.active = glass;
-            solidCard.active = !glass;
-            glassGroup.visible = glass;
-            solidGroup.visible = !glass;
+            const mode = settings.get_int('style-mode');
+            glassCard.active = mode === 0;
+            solidCard.active = mode === 1;
+            gradientCard.active = mode === 2;
+            glassGroup.visible = mode === 0;
+            solidGroup.visible = mode === 1 || mode === 2;
+            if (gradientGroup)
+                gradientGroup.visible = mode === 2;
         };
         syncStyleVisibility();
 
@@ -3383,6 +3412,12 @@ export default class WidgetsPrefs extends ExtensionPreferences {
         solidCard.connect('toggled', () => {
             if (solidCard.active && settings.get_int('style-mode') !== 1) {
                 settings.set_int('style-mode', 1);
+            };
+        });
+        gradientCard.connect('toggled', () => {
+            if (gradientCard.active && settings.get_int('style-mode') !== 2) {
+                settings.set_int('style-mode', 2);
+                ensureDefaultGradient();
             };
         });
         // Reset Style (and any external change) re-syncs the cards too.
@@ -3683,6 +3718,8 @@ export default class WidgetsPrefs extends ExtensionPreferences {
             settings.set_double('style-widget-opacity', 1.0);
             settings.set_string('style-background', '');
             settings.set_string('style-background-gradient', '');
+            if (settings.get_int('style-mode') === 2)
+                ensureDefaultGradient();
             settings.set_string('style-border-color', '');
             settings.set_boolean('style-use-custom-accent', false);
             settings.set_string('style-accent-color', '');
@@ -3722,7 +3759,8 @@ export default class WidgetsPrefs extends ExtensionPreferences {
         page.add(styleGroup);
         page.add(this._createTintGroup(settings));
         page.add(group);
-        page.add(createGradientGroup(settings, {trackSource: id => this._trackSource(id)}));
+        gradientGroup = createGradientGroup(settings, {trackSource: id => this._trackSource(id)});
+        page.add(gradientGroup);
         page.add(glassGroup);
         page.add(solidGroup);
         // Re-assert the section visibility after the groups are parented, so
@@ -4044,7 +4082,7 @@ export default class WidgetsPrefs extends ExtensionPreferences {
         } catch (_e) {}
         lines.push(`Session: ${GLib.getenv('XDG_SESSION_TYPE') ?? '?'}, desktop: ${GLib.getenv('XDG_CURRENT_DESKTOP') ?? '?'}`);
         lines.push(`Install: ${GLib.file_test(GLib.build_filenamev([this.path, '.git']), GLib.FileTest.EXISTS) ? 'git checkout' : 'package'}`);
-        lines.push(`Style: ${settings.get_int('style-mode') === 0 ? 'Glass' : 'Solid'}`);
+        lines.push(`Style: ${['Glass', 'Solid', 'Gradient'][settings.get_int('style-mode')] ?? 'Solid'}`);
 
         try {
             const doc = JSON.parse(settings.get_string('layout-json') || '{}');

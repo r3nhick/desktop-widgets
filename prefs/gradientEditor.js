@@ -73,7 +73,7 @@ export function createGradientGroup(settings, {trackSource = () => {}} = {}) {
 
     const group = new Adw.PreferencesGroup({
         title: _('Background Gradient'),
-        description: _('Paint widget backgrounds with a gradient of 2–6 colours. In Glass style it tints the glass.'),
+        description: _('Paint widget backgrounds with a gradient of 2–6 colours. A widget can also have its own gradient.'),
     });
 
     // ── Target: all widgets or one widget ────────────────────────────────
