@@ -439,7 +439,6 @@ class WidgetController {
       'changed::glass-adaptive', () => this._updateAllGlassParams(),
       'changed::tint-dark-card', () => this._updateAllGlassParams(),
       'changed::glass-carry-over', () => this._scheduleAppearance('rebuild'),
-      'changed::glass-debug-backdrop', () => this._updateAllGlassParams(),
       'changed::use-custom-widget-theme', () => this._scheduleAppearance('rebuild'),
       'changed::use-same-theme-for-both', () => this._scheduleAppearance('rebuild'),
       'changed::widget-theme-unified', () => this._scheduleAppearance('rebuild'),

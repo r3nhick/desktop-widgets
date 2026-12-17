@@ -192,7 +192,6 @@ export const glassMethods = {
       vibrancy: 0.25,
       adapt: s.get_boolean('glass-adaptive') ? (colors.glassIsLight ? -1 : 1) : 0,
       solid: false,
-      debugBackdrop: s.get_int('glass-debug-backdrop'),
     };
 
     if (gradient) {

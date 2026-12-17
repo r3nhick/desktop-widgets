@@ -321,11 +321,6 @@
       <summary>What Glass carries over</summary>
       <description>Set when switching to Glass: 0 = nothing, 1 = the Solid colour, 2 = the Gradient.</description>
     </key>
-    <key name="glass-debug-backdrop" type="i">
-      <default>0</default>
-      <summary>Glass backdrop test mode (developer)</summary>
-      <description>0 = automatic, 1 = never treat the backdrop as empty (old look), 2 = pretend the backdrop is black, with the fix, 3 = pretend the backdrop is black, without the fix.</description>
-    </key>
     <key name="blur-radius-px" type="i">
       <default>3</default>
       <summary>Blur radius</summary>
