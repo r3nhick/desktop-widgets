@@ -2352,3 +2352,15 @@ msgstr "Закріпити віджет"
 #~ msgstr ""
 #~ "Фарбувати фон віджетів градієнтом із 2–6 кольорів. У стилі «Скло» він "
 #~ "тонує скло."
+
+#: prefs.js prefs/gradientEditor.js
+msgid "Frame"
+msgstr "Рамка"
+
+#: prefs.js prefs/gradientEditor.js
+msgid "Border and shadow around the gradient card."
+msgstr "Межа та тінь навколо градієнтної картки."
+
+#: prefs.js prefs/gradientEditor.js
+msgid "Paint widget backgrounds with a gradient of 2–6 colours."
+msgstr "Заливайте фон віджетів градієнтом із 2–6 кольорів."

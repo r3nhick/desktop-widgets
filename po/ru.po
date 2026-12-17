@@ -2356,3 +2356,15 @@ msgstr "Закрепить виджет"
 #~ msgstr ""
 #~ "Раскрашивать фон виджетов градиентом из 2–6 цветов. В стиле «Стекло» он "
 #~ "тонирует стекло."
+
+#: prefs.js prefs/gradientEditor.js
+msgid "Frame"
+msgstr "Рамка"
+
+#: prefs.js prefs/gradientEditor.js
+msgid "Border and shadow around the gradient card."
+msgstr "Граница и тень вокруг градиентной карточки."
+
+#: prefs.js prefs/gradientEditor.js
+msgid "Paint widget backgrounds with a gradient of 2–6 colours."
+msgstr "Заливайте фон виджетов градиентом из 2–6 цветов."

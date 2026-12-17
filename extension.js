@@ -40,6 +40,7 @@ import * as TodoWidget from './widgets/todo/widget.js';
 import * as GithubWidget from './widgets/github/widget.js';
 import * as ScreenTimeWidget from './widgets/screentime/widget.js';import * as SystemWidget from './widgets/system/widget.js';
 import * as NotesWidget from './widgets/notes/widget.js';
+import { registerAppEntry } from './subprocess/appEntry.js';
 import * as PomodoroWidget from './widgets/pomodoro/widget.js';
 import * as QuickTogglesWidget from './widgets/quicktoggles/widget.js';
 import * as LavaWidget from './widgets/lava/widget.js';
@@ -432,6 +433,11 @@ class WidgetController {
       this
     );
     this._createIndicator();
+    // Hidden .desktop entries so the GTK editor windows get a proper name in
+    // the top bar (the shell app cache needs ~5 s to see new files, so do it
+    // now, not when a window opens).
+    registerAppEntry('org.gnome.shell.extensions.desktop_widgets_r3nhick.NotesEditor', _('Quick Notes'), 'accessories-text-editor');
+    registerAppEntry('org.gnome.shell.extensions.desktop_widgets_r3nhick.PagesEditor', _('Widget pages'), 'view-paged-symbolic');
     this._createLayer();
     this._rebuildWidgets();
 
@@ -513,7 +519,7 @@ class WidgetController {
       this._startupCompleteId = Main.layoutManager.connect('startup-complete', () => {
         Main.layoutManager.disconnect(this._startupCompleteId);
         this._startupCompleteId = 0;
-        if (this._layoutSettings?.get_int('style-mode') === 0)
+        if (this._layoutSettings?.get_int('style-mode') !== 1)
           this._rebuildWidgets();
       });
     };
@@ -1101,7 +1107,7 @@ class WidgetController {
     // before the move painting nothing: the widgets turn into bare
     // transparent cards until Glass is toggled. Rebuild them in their new
     // parent — the same path the Glass toggle takes.
-    if (reparented && this._layoutSettings?.get_int('style-mode') === 0)
+    if (reparented && this._layoutSettings?.get_int('style-mode') !== 1)
       this._scheduleAppearance('rebuild');
   };
 

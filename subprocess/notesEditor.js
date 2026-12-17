@@ -8,6 +8,8 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk?version=4.0';
 
+import {registerAppEntry} from './appEntry.js';
+
 const [file, fontArg = '18', focus = 'body', titleHint = 'Title…', appName = 'Quick Notes'] = ARGV;
 if (!file) {
     printerr('usage: subprocess/notesEditor.js <file> [font-size] [title|body]');
@@ -26,8 +28,10 @@ function load() {
 }
 
 function main() {
+    const appId = 'org.gnome.shell.extensions.desktop_widgets_r3nhick.NotesEditor';
+    registerAppEntry(appId, appName, 'accessories-text-editor');
     const app = new Adw.Application({
-        application_id: 'org.gnome.shell.extensions.desktop_widgets_r3nhick.NotesEditor',
+        application_id: appId,
         flags: Gio.ApplicationFlags.NON_UNIQUE,
     });
 

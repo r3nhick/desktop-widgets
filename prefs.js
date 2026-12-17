@@ -3398,6 +3398,16 @@ export default class WidgetsPrefs extends ExtensionPreferences {
             [glassCard, solidCard, gradientCard][mode]?.set_active(true);
             glassGroup.visible = mode === 0;
             solidGroup.visible = mode === 1 || mode === 2;
+            // Gradient style paints its own fill: the lower group only holds
+            // the frame (border/shadow), so don't call it "Solid".
+            solidGroup.title = mode === 2 ? _('Frame') : _('Solid');
+            solidGroup.description = mode === 2
+                ? _('Border and shadow around the gradient card.')
+                : _('Classic opaque background with a border.');
+            // A gradient style with no gradient is meaningless: seed one for
+            // any switch (card, context menu, reset), not just the card.
+            if (mode === 2)
+                ensureDefaultGradient();
             if (gradientGroup)
                 gradientGroup.visible = mode === 2;
         };

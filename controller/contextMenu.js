@@ -131,8 +131,6 @@ export const contextMenuMethods = {
       menu.addMenuItem(photoItem);
     };
 
-    this._addBackgroundMenu(menu, view);
-
     // Widget-in-widget: add / remove pages above or below this widget.
     const stackItem = new PopupMenu.PopupMenuItem(_('Widget pages'));
     stackItem.connectObject('activate', () => {

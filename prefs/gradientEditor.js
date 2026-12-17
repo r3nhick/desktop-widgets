@@ -99,6 +99,11 @@ export function createGradientGroup(settings, {trackSource = () => {}} = {}) {
     const modeModel = new Gtk.StringList();
     const modeRow = new Adw.ComboRow({title: _('Gradient'), model: modeModel});
     group.add(modeRow);
+    // The Gradient style card already turns the gradient on, and the
+    // per-widget menu is gone: these two rows are not needed in the UI.
+    targetRow.visible = false;
+    modeRow.visible = false;
+    group.description = _('Paint widget backgrounds with a gradient of 2–6 colours.');
 
     // ── Spec access ──────────────────────────────────────────────────────
     const readMode = () => {
@@ -431,6 +436,14 @@ export function createGradientGroup(settings, {trackSource = () => {}} = {}) {
         else
             write(null);
         syncAll();
+    });
+
+    // External change (Gradient style card, context menu, reset) flips the
+    // global gradient on/off: refresh the mode row. Own edits keep the same
+    // mode, so colour drags are not disturbed.
+    settings.connect(`changed::${GLOBAL_KEY}`, () => {
+        if (target === null && (readMode() === 'own') !== (modeRow.selected === 1))
+            syncAll();
     });
 
     targetRow.connect('notify::selected', () => {

@@ -2350,3 +2350,15 @@ msgstr "Aracı sabitle"
 #~ msgstr ""
 #~ "Araç arka planlarını 2–6 renkli bir gradyanla boyayın. Cam stilinde camı "
 #~ "renklendirir."
+
+#: prefs.js prefs/gradientEditor.js
+msgid "Frame"
+msgstr "Çerçeve"
+
+#: prefs.js prefs/gradientEditor.js
+msgid "Border and shadow around the gradient card."
+msgstr "Gradyan kartın çevresindeki kenarlık ve gölge."
+
+#: prefs.js prefs/gradientEditor.js
+msgid "Paint widget backgrounds with a gradient of 2–6 colours."
+msgstr "Widget arka planlarını 2–6 renkli bir gradyanla boyayın."

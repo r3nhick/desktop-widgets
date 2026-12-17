@@ -56,7 +56,9 @@ export const editModeMethods = {
         // after leaving edit mode.
         this._animateWidget(view.widget, false);
         this._destroyContextMenu(view);
-        view.sizeMenu?.destroy();
+        const sizeMenuToDestroy = view.sizeMenu;
+        view.sizeMenu = null; // the button's destroy handler must not destroy it twice
+        sizeMenuToDestroy?.destroy();
         view.sizeButton?.destroy();
         view.editBorder?.destroy();
         view.removeButton?.destroy();
@@ -542,9 +544,13 @@ sizeButton.connectObject('clicked', () => {
 }, this);
 
 sizeButton.connectObject('destroy', () => {
-  if (sizeMenu && !isActorDestroyed(sizeMenu.actor)) {
+  // The menu may already be gone (view teardown destroys it first); touching
+  // a disposed actor makes the shell log a warning each time.
+  if (sizeMenu && view.sizeMenu === sizeMenu) {
+    view.sizeMenu = null;
     sizeMenu.destroy();
   };
+  sizeMenu = null;
 }, this);
     };
 

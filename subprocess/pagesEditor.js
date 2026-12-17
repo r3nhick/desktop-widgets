@@ -13,6 +13,7 @@ import Gdk from 'gi://Gdk?version=4.0';
 import Gtk from 'gi://Gtk?version=4.0';
 
 import {writeLayout} from '../layoutDoc.js';
+import {registerAppEntry} from './appEntry.js';
 
 const cfg = JSON.parse(ARGV[0] ?? '{}');
 const SCHEMA = 'org.gnome.shell.extensions.desktop-widgets-r3nhick';
@@ -92,8 +93,10 @@ function main() {
         cfg.schemaDir, Gio.SettingsSchemaSource.get_default(), false);
     settings = new Gio.Settings({settings_schema: source.lookup(SCHEMA, false)});
 
+    const appId = 'org.gnome.shell.extensions.desktop_widgets_r3nhick.PagesEditor';
+    registerAppEntry(appId, L.title, 'view-paged-symbolic');
     const app = new Adw.Application({
-        application_id: 'org.gnome.shell.extensions.desktop_widgets_r3nhick.PagesEditor',
+        application_id: appId,
         flags: Gio.ApplicationFlags.NON_UNIQUE,
     });
 
