@@ -6,6 +6,11 @@
       <summary>Serialized widget layout</summary>
       <description>Stores widget types, sizes, and desktop positions as JSON.</description>
     </key>
+    <key name="layout-json-backup" type="s">
+      <default>''</default>
+      <summary>Backup of an invalid widget layout</summary>
+      <description>Preserves the last invalid serialized layout for manual recovery.</description>
+    </key>
     <key name="edit-mode" type="b">
       <default>false</default>
       <summary>Edit mode</summary>
@@ -270,6 +275,12 @@
       <default>2</default>
       <summary>Appearance</summary>
       <description>0 = Dark, 1 = Light, 2 = Follow system</description>
+    </key>
+    <key name="glass-lens-pct" type="i">
+      <range min="-1" max="25"/>
+      <default>-1</default>
+      <summary>Glass lens magnification</summary>
+      <description>Central magnification in percent for Crystal and Liquid. -1 preserves classic refraction.</description>
     </key>
     <key name="refract-thickness" type="i">
       <default>30</default>

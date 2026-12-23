@@ -170,7 +170,7 @@ function openPomodoroState({body, widget, settings, timer, extraRepaint}) {
 
 	const persist = () => saveWidgetState(statePath, snapshot());
 	// Synchronous flush right before the widget is torn down.
-	const flush = () => saveWidgetStateSync(statePath, snapshot());
+	const flush = () => saveWidgetStateSync(statePath, snapshot(), body);
 
 	loadWidgetStateAsync(statePath, body, (saved) => {
 		const state = timer.state;

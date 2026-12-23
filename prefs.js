@@ -7,7 +7,7 @@ import Gtk from 'gi://Gtk';
 import Gdk from 'gi://Gdk';
 import cairo from 'gi://cairo';
 
-import {ExtensionPreferences, gettext as _}
+import {ExtensionPreferences, gettext as _, pgettext}
     from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {clearLayout, layoutJson, writeLayout} from './layoutDoc.js';
@@ -18,27 +18,7 @@ import {settingsIconPath} from './paths.js';
 import {WIDGET_TYPE_LABELS} from './lib/widgetTypes.js';
 import {TINTS, ACCENT_HEX, tintById} from './lib/tintPalette.js';
 import {PRESETS as GRADIENT_PRESETS, hexToRgb, linearEndpoints, serializeGradient} from './lib/gradient.js';
-
-// Liquid Glass looks (like Apple's Clear / Regular glass, plus a frosted
-// one): each sets every glass slider. Regular is also the schema default
-// and what Reset Style restores.
-const GLASS_PRESETS = {
-    clear: {
-        'blur-radius-px': 1, 'refract-thickness': 30, 'refract-ior-x100': 170,
-        'refract-scale': 65, 'chroma-strength-pct': 30, 'tint-alpha-pct': 0,
-        'spec-strength-pct': 90,
-    },
-    regular: {
-        'blur-radius-px': 3, 'refract-thickness': 30, 'refract-ior-x100': 170,
-        'refract-scale': 60, 'chroma-strength-pct': 25, 'tint-alpha-pct': 6,
-        'spec-strength-pct': 85,
-    },
-    frosted: {
-        'blur-radius-px': 8, 'refract-thickness': 26, 'refract-ior-x100': 150,
-        'refract-scale': 45, 'chroma-strength-pct': 15, 'tint-alpha-pct': 12,
-        'spec-strength-pct': 75,
-    },
-};
+import {GLASS_PRESETS, matchGlassPreset} from './lib/glassPresets.js';
 
 const WIDGET_TYPES = [
     {type: 'applauncher'},
@@ -1078,6 +1058,24 @@ export default class WidgetsPrefs extends ExtensionPreferences {
         page.add(savedGroup);
     }
 
+    _validateLayout(layout) {
+        if (!Array.isArray(layout?.widgets))
+            throw new Error(_('This file is not a valid layout'));
+        const types = new Set(WIDGET_TYPES.map(w => w.type));
+        const ids = new Set();
+        for (const widget of layout.widgets) {
+            if (!widget || typeof widget !== 'object' || Array.isArray(widget) ||
+                !widget.id || !String(widget.id).trim() || typeof widget.type !== 'string')
+                throw new Error(_('This file is not a valid layout'));
+            if (!types.has(widget.type))
+                throw new Error(_('Unknown widget type') + `: ${widget.type}`);
+            const id = String(widget.id);
+            if (ids.has(id))
+                throw new Error(_('This file is not a valid layout'));
+            ids.add(id);
+        }
+    }
+
     _exportLayout(settings) {
         const chooser = new Gtk.FileChooserNative({
             title: _('Export layout'),
@@ -1131,17 +1129,7 @@ export default class WidgetsPrefs extends ExtensionPreferences {
                 const content = new TextDecoder().decode(bytes);
                 const layout = JSON.parse(content);
 
-                if (!Array.isArray(layout?.widgets)) {
-                    throw new Error(_('This file is not a valid layout'));
-                };
-
-                const types = new Set(WIDGET_TYPES.map(w => w.type));
-
-                for (const widget of layout.widgets) {
-                    if (!types.has(widget.type)) {
-                        throw new Error(_('Unknown widget type') + `: ${widget.type}`);
-                    };
-                };
+                this._validateLayout(layout);
 
                 writeLayout(settings, layout.widgets);
             } catch (error) {
@@ -1256,10 +1244,7 @@ export default class WidgetsPrefs extends ExtensionPreferences {
             const content = new TextDecoder().decode(bytes);
             const parsed = JSON.parse(content);
 
-            if (!parsed || !Array.isArray(parsed.widgets)) {
-                throw new Error(_('Not a valid widget layout'));
-            };
-
+            this._validateLayout(parsed);
             writeLayout(settings, parsed.widgets);
             this._refreshPresetList();
         } catch (error) {
@@ -3478,6 +3463,7 @@ export default class WidgetsPrefs extends ExtensionPreferences {
         // liquidglass-widgets extension: value scale + right-aligned value
         // label instead of the +/- SpinRows. All values stay ints in the
         // schema; the title/subtitle carries any ×10/×100 scale.
+        const glassSliders = new Map();
         const addGlassSlider = (title, subtitle, key, lower, upper, format) => {
             const adjustment = new Gtk.Adjustment({
                 lower,
@@ -3516,19 +3502,24 @@ export default class WidgetsPrefs extends ExtensionPreferences {
             row.add_suffix(scale);
             row.add_suffix(value);
 
+            let syncing = false;
             scale.connect('value-changed', () => {
+                if (syncing)
+                    return;
                 const v = Math.round(scale.get_value());
                 value.label = format(v);
-                this._debounce(key, () => {
-                    settings.set_int(key, v);
-                }, 120);
+                this._debounce(key, () => settings.set_int(key, v), 120);
             });
 
-            // External changes (Reset Style) move the slider back.
-            settings.connect(`changed::${key}`, () => {
-                adjustment.value = settings.get_int(key);
-                value.label = format(settings.get_int(key));
-            });
+            const syncSlider = () => {
+                const v = settings.get_int(key);
+                syncing = true;
+                adjustment.value = v;
+                value.label = format(v);
+                syncing = false;
+            };
+            glassSliders.set(key, syncSlider);
+            settings.connect(`changed::${key}`, syncSlider);
 
             // Glass-specific rows live in the Glass group so the whole
             // section (sliders + GPU warning) hides together on Solid.
@@ -3548,50 +3539,72 @@ export default class WidgetsPrefs extends ExtensionPreferences {
         // warning is read before the sliders; it hides with the group.
         glassGroup.add(glassGpuWarningRow);
 
-        // Look: one click sets every slider below to a Liquid Glass preset.
-        // The pill stays empty while the sliders hold a custom mix.
-        const presetRow = new Adw.ActionRow({title: _('Look')});
-        const presetBox = new Gtk.Box({css_classes: ['linked'], valign: Gtk.Align.CENTER});
-        const presetButtons = [];
-        let presetLeader = null;
+        // Keep the five choices on their own line so translations fit.
+        const presetRow = new Adw.PreferencesRow({title: _('Look')});
+        const presetContent = new Gtk.Box({
+            orientation: Gtk.Orientation.VERTICAL, spacing: 6,
+            margin_start: 12, margin_end: 12, margin_top: 12, margin_bottom: 12,
+        });
+        const presetBox = new Gtk.Box({css_classes: ['linked'], homogeneous: true});
+        const presetHint = new Gtk.Label({xalign: 0, wrap: true, css_classes: ['dim-label', 'caption']});
+        presetContent.append(new Gtk.Label({label: _('Look'), xalign: 0}));
+        presetContent.append(presetBox);
+        presetContent.append(presetHint);
+        presetRow.set_child(presetContent);
+        glassGroup.add(presetRow);
+
+        const presetButtons = new Map();
         let syncingPreset = false;
-        for (const [id, label] of [['clear', _('Clear')], ['regular', _('Regular')], ['frosted', _('Frosted')]]) {
-            const btn = new Gtk.ToggleButton({label});
-            if (presetLeader)
-                btn.set_group(presetLeader);
-            else
-                presetLeader = btn;
-            btn.connect('toggled', () => {
-                if (!btn.active || syncingPreset)
-                    return;
-                for (const [key, value] of Object.entries(GLASS_PRESETS[id])) {
-                    if (settings.get_int(key) !== value)
-                        settings.set_int(key, value);
+        const applyPreset = id => {
+            // A pending slider write must not undo a freshly selected look.
+            syncingPreset = true;
+            try {
+                for (const [key, v] of Object.entries(GLASS_PRESETS[id])) {
+                    if (this._debounceTimers?.[key]) {
+                        GLib.source_remove(this._debounceTimers[key]);
+                        this._debounceTimers[key] = 0;
+                    }
+                    if (settings.get_int(key) !== v)
+                        settings.set_int(key, v);
+                    else
+                        glassSliders.get(key)?.();
                 }
+            } finally {
+                syncingPreset = false;
+                syncPreset();
+            }
+        };
+        for (const [id, label] of [
+            ['clear', pgettext('Glass preset', 'Clear')], ['regular', _('Regular')], ['frosted', _('Frosted')],
+            ['crystal', _('Crystal')], ['liquid', _('Liquid')],
+        ]) {
+            const btn = new Gtk.ToggleButton({label});
+            if (presetButtons.size)
+                btn.set_group(presetButtons.get('clear'));
+            btn.connect('toggled', () => {
+                if (btn.active && !syncingPreset)
+                    applyPreset(id);
             });
-            presetButtons.push([btn, id]);
+            presetButtons.set(id, btn);
             presetBox.append(btn);
         }
-        presetRow.add_suffix(presetBox);
         const syncPreset = () => {
-            const current = Object.keys(GLASS_PRESETS).find(id =>
-                Object.entries(GLASS_PRESETS[id]).every(([key, value]) => settings.get_int(key) === value)) ?? null;
+            if (syncingPreset)
+                return;
+            const current = matchGlassPreset(key => settings.get_int(key));
             syncingPreset = true;
-            for (const [btn, id] of presetButtons) {
-                if (btn.active !== (id === current))
-                    btn.active = id === current;
-            }
+            for (const [id, btn] of presetButtons)
+                btn.active = id === current;
             syncingPreset = false;
-            presetRow.subtitle = {
+            presetHint.label = {
                 clear: _('Crystal clear: the wallpaper shows through, bent at the edges'),
                 regular: _('Liquid glass: lightly blurred, with refracting edges'),
                 frosted: _('Frosted: soft and calm behind busy wallpapers'),
+                crystal: _('Clear glass with a shallow lens and fine highlights'),
+                liquid: _('A soft lens with curved edges and moving reflections'),
             }[current] ?? _('Custom mix of the sliders below');
+            lensRow.visible = settings.get_int('glass-lens-pct') >= 0;
         };
-        for (const key of Object.keys(GLASS_PRESETS.regular))
-            this._trackSignal(settings, settings.connect(`changed::${key}`, syncPreset));
-        syncPreset();
-        glassGroup.add(presetRow);
 
         const adaptiveRow = new Adw.SwitchRow({
             title: _('Adaptive contrast'),
@@ -3613,6 +3626,14 @@ export default class WidgetsPrefs extends ExtensionPreferences {
             'blur-radius-px', 0, 60,
             v => `${v} px`);
         // Roundness removed - now uses fixed squircle shape (6.1) with border-radius
+        const lensRow = addGlassSlider(
+            _('Lens magnification'),
+            _('Magnify the centre independently of the edge strength'),
+            'glass-lens-pct', 0, 25,
+            v => `${v}%`);
+        for (const key of Object.keys(GLASS_PRESETS.regular))
+            settings.connect(`changed::${key}`, syncPreset);
+        syncPreset();
         const refractThicknessRow = addGlassSlider(
             _('Refraction Thickness'),
             _('Width of the refracting edge band in pixels (0 disables refraction)'),
@@ -3756,8 +3777,7 @@ export default class WidgetsPrefs extends ExtensionPreferences {
             settings.set_int('style-border-width', 1);
 
             if (isGlass) {
-                for (const [key, value] of Object.entries(GLASS_PRESETS.regular))
-                    settings.set_int(key, value);
+                applyPreset('regular');
                 settings.set_boolean('glass-adaptive', true);
                 settings.set_boolean('glass-carry-over', true);
             } else {
@@ -3893,7 +3913,7 @@ export default class WidgetsPrefs extends ExtensionPreferences {
                 if (response !== 'reset')
                     return;
                 // Not options: the widgets' layout and internal state.
-                const keep = new Set(['layout-json', 'edit-mode', 'drag-active', 'open-prefs-page',
+                const keep = new Set(['layout-json', 'layout-json-backup', 'edit-mode', 'drag-active', 'open-prefs-page',
                     'open-widget-picker', 'update-latest', 'update-url', 'update-checked-at', 'update-shown']);
                 for (const key of settings.settings_schema.list_keys()) {
                     if (!keep.has(key))

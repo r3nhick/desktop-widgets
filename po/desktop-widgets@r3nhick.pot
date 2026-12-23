@@ -1146,6 +1146,43 @@ msgstr ""
 msgid "Look"
 msgstr ""
 
+#: prefs.js:3578
+msgctxt "Glass preset"
+msgid "Clear"
+msgstr ""
+
+#: prefs.js:3579
+msgid "Crystal"
+msgstr ""
+
+#: prefs.js:3579
+msgid "Liquid"
+msgstr ""
+
+#: prefs.js:3603
+msgid "Clear glass with a shallow lens and fine highlights"
+msgstr ""
+
+#: prefs.js:3604
+msgid "A soft lens with curved edges and moving reflections"
+msgstr ""
+
+#: prefs.js:3630
+msgid "Lens magnification"
+msgstr ""
+
+#: prefs.js:3631
+msgid "Magnify the centre independently of the edge strength"
+msgstr ""
+
+#: prefs.js:3617
+msgid "Use Solid colour / Gradient"
+msgstr ""
+
+#: prefs.js:3618
+msgid "When switching to Glass, tint it with the Solid colour or the Gradient. Off keeps plain glass"
+msgstr ""
+
 #: prefs.js:3539
 msgid "Regular"
 msgstr ""

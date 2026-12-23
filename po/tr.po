@@ -1176,6 +1176,43 @@ msgstr ""
 msgid "Look"
 msgstr "Görünüm"
 
+#: prefs.js:3578
+msgctxt "Glass preset"
+msgid "Clear"
+msgstr "Şeffaf"
+
+#: prefs.js:3579
+msgid "Crystal"
+msgstr "Kristal"
+
+#: prefs.js:3579
+msgid "Liquid"
+msgstr "Sıvı cam"
+
+#: prefs.js:3603
+msgid "Clear glass with a shallow lens and fine highlights"
+msgstr "Hafif büyüten, ince parıltılı şeffaf cam"
+
+#: prefs.js:3604
+msgid "A soft lens with curved edges and moving reflections"
+msgstr "Kavisli kenarları ve hareketli yansımaları olan yumuşak mercek"
+
+#: prefs.js:3630
+msgid "Lens magnification"
+msgstr "Mercek büyütmesi"
+
+#: prefs.js:3631
+msgid "Magnify the centre independently of the edge strength"
+msgstr "Merkezin büyütmesini kenar kırılmasından bağımsız ayarlayın"
+
+#: prefs.js:3617
+msgid "Use Solid colour / Gradient"
+msgstr "Camı renk veya gradyanla tonla"
+
+#: prefs.js:3618
+msgid "When switching to Glass, tint it with the Solid colour or the Gradient. Off keeps plain glass"
+msgstr "Cama geçerken önceki stilin rengini veya gradyanını koruyun. Renksiz cam için kapatın."
+
 #: prefs.js:3539
 msgid "Regular"
 msgstr "Normal"

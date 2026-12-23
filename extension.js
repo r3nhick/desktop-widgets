@@ -73,6 +73,7 @@ import { EDIT_MODE_BINDING_KEY, WIDGET_CELL_SIZES, WIDGET_GAP, WIDGET_SIZE_SHAPE
 
 const GRID_SIZE = 20;
 const INTERFACE_SCHEMA = 'org.gnome.desktop.interface';
+const LAYOUT_BACKUP_KEY = 'layout-json-backup';
 
 const DEFAULT_WIDGETS = WIDGET_MODULES.map(widgetModule => ({
   id: `${widgetModule.type}-default`,
@@ -298,6 +299,7 @@ function unionOfMonitors(monitors) {
 class WidgetController {
   constructor(extension) {
     this._extension = extension;
+    this._active = false;
     this._widgets = [];
     this._views = new Map();
     this._dbusSignalIds = [];
@@ -309,11 +311,13 @@ class WidgetController {
     this._pinSyncId = 0;
     this._pinStyleIdleId = 0;
     this._layerStackDirty = false;
+    this._layerSignals = [];
     this._editMode = false;
     this._dragActor = null;
     this._dragGrab = null;
     this._layerX = null;
     this._layerY = null;
+    this._layoutParseFailed = false;
     this._needsLayoutPersist = false;
     this._pendingRepack = false;
     this._eventsClient = new CalendarWidget.CalendarEventsClient();
@@ -342,9 +346,12 @@ class WidgetController {
   };
 
   enable() {
+    this._active = true;
     this._widgetGap = this._readWidgetGap();
     this._widgets = this._loadWidgets();
-    this._saveWidgets();
+    if (!this._layoutParseFailed) {
+      this._saveWidgets();
+    };
     // Clear any stale drag flag left behind by a crashed preferences window.
     this._layoutSettings.set_boolean('drag-active', false);
     this._editMode = this._layoutSettings.get_boolean('edit-mode');
@@ -354,11 +361,23 @@ class WidgetController {
           return;
         };
 
-        if (this._layoutSettings.get_string(LAYOUT_KEY) === this._lastSavedJson) {
+        const serialized = this._layoutSettings.get_string(LAYOUT_KEY);
+
+        if (serialized === this._lastSavedJson) {
           return;
         };
 
-        this._widgets = this._loadWidgets();
+        // Track the last external write too; otherwise A → B → A is mistaken
+        // for our own save when the final value matches an older controller save.
+        this._lastSavedJson = serialized;
+        const widgets = this._loadWidgets();
+
+        // Leave the current view and the invalid serialized value untouched.
+        if (this._layoutParseFailed) {
+          return;
+        };
+
+        this._widgets = widgets;
         this._rebuildWidgets();
       },
       'changed::edit-mode', () => this.setEditMode(this._layoutSettings.get_boolean('edit-mode')),
@@ -368,7 +387,7 @@ class WidgetController {
         // the new gap, lay them out with animation, and save the result.
         this._debounce('gap-rebuild', () => {
           this._rebuildWidgets();
-          this._resolveLayout(null, true, true);
+          this._resolveLayout(null, true, !this._layoutParseFailed);
         }, 200);
       },
       'changed::photo-size', () => this._scheduleAppearance('refresh'),
@@ -429,6 +448,7 @@ class WidgetController {
       'changed::appearance', () => this._scheduleAppearance('rebuild'),
       // Glass parameters can be updated in place without rebuilding widgets.
       // These changes sync the glass backdrop immediately for live slider feedback.
+      'changed::glass-lens-pct', () => this._updateAllGlassParams(),
       'changed::refract-thickness', () => this._updateAllGlassParams(),
       'changed::refract-ior-x100', () => this._updateAllGlassParams(),
       'changed::refract-scale', () => this._updateAllGlassParams(),
@@ -464,8 +484,6 @@ class WidgetController {
       this._resolveLayout(null, false, true);
     };
 
-    this._refreshWeather(true);
-    this._startWeatherTimer();
     this._registerEditModeBinding();
     this._workspaceIntegration.enable(this._layer);
     global.stage.connectObject(
@@ -484,6 +502,10 @@ class WidgetController {
     );
 
     this._weatherSettings?.connectObject('changed::locations', () => {
+      if (!this._hasWeatherWidget()) {
+        return;
+      };
+
       this._weather = null;
       this._weatherUpdateTime = 0;
       this._refreshWeather(true);
@@ -565,6 +587,7 @@ class WidgetController {
   };
 
   destroy() {
+    this._active = false;
     for (const proc of this._pagesWindows?.values() ?? [])
       try { proc.force_exit(); } catch (_e) { /* process may already be gone */ }
     this._pagesWindows = null;
@@ -642,7 +665,7 @@ class WidgetController {
 
     global.stage.disconnectObject(this);
     Main.layoutManager.disconnectObject(this);
-    Main.wm.removeKeybinding(EDIT_MODE_BINDING_KEY);
+    this._unregisterEditModeBinding();
     this._layoutSettings.disconnectObject(this);
     this._interfaceSettings.disconnectObject(this);
     this._weatherSettings?.disconnectObject(this);
@@ -811,16 +834,40 @@ class WidgetController {
     try {
       parsed = JSON.parse(serialized);
     } catch (e) {
-      warn('parse-error', `Failed to parse widget layout: ${e.message}`);
-      return cloneDefaultWidgets(fallbackGap);
+      this._preserveInvalidLayout(serialized, `Failed to parse widget layout: ${e.message}`);
+      return null;
     }
-    if (!Array.isArray(parsed.widgets)) {
-      return cloneDefaultWidgets(fallbackGap);
+
+    if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.widgets)) {
+      this._preserveInvalidLayout(serialized, 'Widget layout must contain a widgets array');
+      return null;
+    };
+
+    const widgetIds = new Set();
+    for (const widget of parsed.widgets) {
+      if (!widget || typeof widget !== 'object' || Array.isArray(widget) ||
+          !widget.id || !String(widget.id).trim() ||
+          typeof widget.type !== 'string' || !widget.type.trim()) {
+        this._preserveInvalidLayout(serialized, 'Widget layout contains an invalid widget entry');
+        return null;
+      };
+
+      if (!WIDGETS.has(widget.type)) {
+        this._preserveInvalidLayout(serialized, `Widget layout contains unknown type: ${widget.type}`);
+        return null;
+      };
+
+      const id = String(widget.id);
+      if (widgetIds.has(id)) {
+        this._preserveInvalidLayout(serialized, `Widget layout contains duplicate id: ${id}`);
+        return null;
+      };
+
+      widgetIds.add(id);
     };
 
     const widgets = parsed.widgets
       .filter(widget => widget.id && widget.type)
-      .filter(widget => WIDGETS.has(widget.type))
       .map(widget => {
         const widgetModule = WIDGETS.get(widget.type);
         const fallback = defaultSizeKeyFor(widget.type);
@@ -870,7 +917,7 @@ class WidgetController {
             ? {background: widget.background === 'none' ? 'none' : parseGradient(widget.background)}
             : {}),
         };
-      });
+    });
 
     const savedVersion = parsed.version ?? 1;
 
@@ -903,7 +950,14 @@ class WidgetController {
 
   _loadWidgets() {
     const serialized = this._layoutSettings.get_string(LAYOUT_KEY);
-    const widgets = serialized ? this._parseWidgets(serialized) : []; // Start with empty desktop
+    this._layoutParseFailed = false;
+    const parsedWidgets = serialized ? this._parseWidgets(serialized) : []; // Start with empty desktop
+
+    if (this._layoutParseFailed) {
+      return cloneDefaultWidgets(this._widgetGap ?? WIDGET_GAP);
+    };
+
+    const widgets = parsedWidgets;
 
     if (this._needsLayoutPersist) {
       this._widgets = widgets;
@@ -914,12 +968,26 @@ class WidgetController {
     return widgets;
   };
 
+  _preserveInvalidLayout(serialized, reason) {
+    this._layoutParseFailed = true;
+    warn('layout-invalid', reason);
+
+    try {
+      if (this._layoutSettings.get_string(LAYOUT_BACKUP_KEY) !== serialized) {
+        this._layoutSettings.set_string(LAYOUT_BACKUP_KEY, serialized);
+      };
+    } catch (error) {
+      warn('layout-backup', `Could not save invalid layout backup: ${error.message}`);
+    };
+  };
+
   _saveWidgets() {
     try {
       // _lastSavedJson is set before writing so that the changed::layout-json
       // handler recognizes its own write and does not rebuild the widgets.
       this._lastSavedJson = layoutJson(this._widgets);
       this._layoutSettings.set_string(LAYOUT_KEY, this._lastSavedJson);
+      this._layoutParseFailed = false;
     } catch (e) {
       logError(e, 'desktop-widgets: _saveWidgets failed');
       throw e;
@@ -928,9 +996,11 @@ class WidgetController {
 
   _clearViews() {
     for (const view of this._views.values()) {
-      view.sizeMenu?.destroy();
+      const sizeMenuToDestroy = view.sizeMenu;
+      view.sizeMenu = null; // the button's destroy handler must not destroy it twice
+      sizeMenuToDestroy?.destroy();
       this._destroyContextMenu(view);
-        view.actor.disconnectObject(this);
+      view.actor.disconnectObject(this);
     };
 
     this._views.clear();
@@ -1014,10 +1084,9 @@ class WidgetController {
   }
 
   _destroyLayer() {
-    Main.layoutManager._backgroundGroup?.disconnectObject(this);
-    global.window_group?.disconnectObject(this);
-    global.display?.disconnectObject(this);
-    global.stage?.disconnectObject(this);
+    for (const [object, id] of this._layerSignals.splice(0)) {
+      try { object.disconnect(id); } catch (_error) { /* already disconnected */ }
+    }
     this._layerStackDirty = false;
 
     if (this._raiseIdleId) {
@@ -1028,8 +1097,9 @@ class WidgetController {
     this._workspaceIntegration.setSource(null);
     this._cancelActiveDrag();
     this._clearViews();
-    this._layer?.destroy();
+    const layer = this._layer;
     this._layer = null;
+    layer?.destroy();
   };
 
   _createLayer() {
@@ -1049,7 +1119,23 @@ class WidgetController {
       y_expand: true,
     });
 
-    backgroundGroup.add_child(this._layer);
+    const layer = this._layer;
+    layer.connect('destroy', () => {
+      if (this._layer !== layer)
+        return;
+      this._layer = null;
+      this._workspaceIntegration.setSource(null);
+      if (this._active) {
+        this._later(0, () => {
+          if (this._active && !this._layer) {
+            this._createLayer();
+            this._rebuildWidgets();
+          }
+          return GLib.SOURCE_REMOVE;
+        }, {idle: true});
+      }
+    });
+    backgroundGroup.add_child(layer);
     this._keepLayerAboveDesktopIcons(backgroundGroup);
     this._syncLayerGeometry();
     this._workspaceIntegration.setSource(this._layer);
@@ -1142,16 +1228,20 @@ class WidgetController {
       };
     };
 
-    global.window_group.connectObject('child-added', markDirty, 'child-removed', markDirty, this);
-    global.display.connectObject('restacked', markDirty, this);
-    global.stage.connectObject('before-update', () => {
+    const track = (object, signal, callback) => {
+      this._layerSignals.push([object, object.connect(signal, callback)]);
+    };
+    track(global.window_group, 'child-added', markDirty);
+    track(global.window_group, 'child-removed', markDirty);
+    track(global.display, 'restacked', markDirty);
+    track(global.stage, 'before-update', () => {
       if (!this._layerStackDirty) {
         return;
       };
 
       this._layerStackDirty = false;
       this._placeLayerAboveDesktopIcons();
-    }, this);
+    });
 
     markDirty();
   };
@@ -1186,7 +1276,7 @@ class WidgetController {
       this._animateWidget(view.widget, false);
     };
 
-    this._resolveLayout(null, false, true);
+    this._resolveLayout(null, false, !this._layoutParseFailed);
 
     // The layer moved: every glass pane's stage rect (and the wallpaper
     // slice it shows) moved with it.
@@ -1421,6 +1511,7 @@ class WidgetController {
         decorateBody: (body, entry) => this._applyTint(body, entry?.type),
         wantsGlassEntry: entry => this._wantsGlassForStackPage(entry, view.widget),
         glassParams: () => this._glassParamsFor(view.widget),
+        queueGlassSync: () => this._queueGlassGeometrySync(view),
         startPage: startPage ?? view._stackStartPage ?? 0,
         pageSizeFor: sizeKey => widgetSizesFor(this._widgetGap ?? WIDGET_GAP)[sizeKey] ?? null,
         renderPage: (record, pageBody, pageRoot) => this._fillWidgetBody(record, pageBody, pageRoot),
@@ -1480,6 +1571,10 @@ class WidgetController {
   };
 
   _refreshWeather(force = false) {
+    if (!this._hasWeatherWidget()) {
+      return;
+    };
+
     const now = Date.now();
 
     // A fetch that never reported back (stalled request) must not block
@@ -1553,6 +1648,11 @@ class WidgetController {
   // and a network change fetches right away when there is no report.
   _startWeatherTimer() {
     this._stopWeatherTimer();
+
+    if (!this._hasWeatherWidget()) {
+      return;
+    };
+
     this._weatherTimerId = GLib.timeout_add_seconds(GLib.PRIORITY_LOW, 60, () => {
       try {
         this._refreshWeather(false);
@@ -1570,6 +1670,26 @@ class WidgetController {
     } catch (_e) {
       this._networkMonitor = null;
     };
+  };
+
+  _hasWeatherWidget() {
+    return this._widgets.some(widget => widget.type === 'weather' ||
+      (Array.isArray(widget.stack) && widget.stack.some(entry => entry?.type === 'weather')));
+  };
+
+  _syncWeatherServices() {
+    if (this._hasWeatherWidget()) {
+      if (!this._weatherTimerId) {
+        this._refreshWeather(true);
+        this._startWeatherTimer();
+      };
+      return;
+    };
+
+    this._stopWeatherTimer();
+    this._clearWeatherInfo();
+    this._weather = null;
+    this._weatherLocation = null;
   };
 
   _stopWeatherTimer() {
@@ -1660,6 +1780,7 @@ class WidgetController {
   removeWidget(id) {
     this._cancelActiveDrag();
     this._widgets = this._widgets.filter(widget => widget.id !== id);
+    this._syncWeatherServices();
     this._destroyWidgetView(id);
     this._resolveLayout(null, false, true);
     this._saveWidgets();
@@ -1672,7 +1793,9 @@ class WidgetController {
       return;
     };
 
-    view.sizeMenu?.destroy();
+    const sizeMenuToDestroy = view.sizeMenu;
+    view.sizeMenu = null; // the button's destroy handler must not destroy it twice
+    sizeMenuToDestroy?.destroy();
     this._destroyContextMenu(view);
     view.editBorder?.destroy();
     view.removeButton?.destroy();
@@ -1731,7 +1854,7 @@ class WidgetController {
     this._clearViews();
     this._layer.destroy_all_children();
 
-    this._resolveLayout(null, false, true);
+    this._resolveLayout(null, false, !this._layoutParseFailed);
 
     for (const widget of this._widgets) {
       try {
@@ -1740,6 +1863,8 @@ class WidgetController {
         warn('widget-create-failed', `Failed to create ${widget.type}: ${error.message}\n${error.stack}`);
       };
     };
+
+    this._syncWeatherServices();
 
     this._syncGlass();
 
@@ -2060,6 +2185,15 @@ class WidgetController {
       photoButton: null,
     };
     this._views.set(widget.id, view);
+    wrapper.connect('destroy', () => {
+      if (this._views.get(widget.id) !== view)
+        return;
+      this._views.delete(widget.id);
+      const menu = view.sizeMenu;
+      view.sizeMenu = null;
+      menu?.destroy();
+      this._destroyContextMenu(view);
+    });
 
     // Setup glass update listeners (shared with photo glass re-adds)
     if (glass) {
@@ -2723,9 +2857,15 @@ class WidgetController {
   };
 
   _resolveLayout(anchor = null, animate = false, save = false) {
-    const orderedWidgets = anchor
-      ? [anchor, ...this._widgets.filter(widget => widget !== anchor)]
-      : [...this._widgets];
+    // Reserve pinned positions before placing movable widgets, regardless
+    // of their order in the saved layout.
+    const pinned = this._widgets.filter(widget => widget.pinned);
+    const movable = this._widgets.filter(widget => !widget.pinned);
+    const orderedWidgets = [
+      ...pinned,
+      ...(movable.includes(anchor) ? [anchor] : []),
+      ...movable.filter(widget => widget !== anchor),
+    ];
     const settled = [];
     const before = new Map(this._widgets.map(widget => [widget.id, {x: widget.x, y: widget.y}]));
     const gap = this._widgetGap ?? WIDGET_GAP;

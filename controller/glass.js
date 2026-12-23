@@ -1,5 +1,7 @@
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
+import GObject from 'gi://GObject';
+import St from 'gi://St';
 
 import * as PhotosWidget from '../widgets/photos/widget.js';
 import { LiquidGlass } from '../lib/glass.js';
@@ -75,7 +77,7 @@ export const glassMethods = {
     view._glassSyncQueued = true;
     this._later(0, () => {
       view._glassSyncQueued = false;
-      if (!this._views.has(view.widget.id) || isActorDestroyed(view.actor)) {
+      if (this._views.get(view.widget.id) !== view || isActorDestroyed(view.actor)) {
         return GLib.SOURCE_REMOVE;
       };
       this._updateGlassGeometryForView(view);
@@ -85,7 +87,7 @@ export const glassMethods = {
   },
 
   _updateGlassGeometryForView(view) {
-    if (!view.glass || !view.actor) return;
+    if (!view.glass || !view.actor || this._views.get(view.widget.id) !== view) return;
 
     const [width, height] = view.actor.get_size();
     const [stageX, stageY] = view.actor.get_transformed_position();
@@ -109,7 +111,7 @@ export const glassMethods = {
    * allocation lands before every notify signal has a listener attached.
    */
   _ensureGlassGeometry(view, attempt = 0) {
-    if (!this._views.has(view.widget.id) || !view.glass || !view.actor) {
+    if (this._views.get(view.widget.id) !== view || !view.glass || !view.actor) {
       return;
     };
 
@@ -130,7 +132,67 @@ export const glassMethods = {
   _updateGlassParamsForView(view) {
     if (!view.glass) return;
 
-    view.glass.setParams(this._glassParamsFor(view.widget));
+    const params = this._glassParamsFor(view.widget);
+    view.glass.setParams(params);
+    this._syncGlassShadow(view, params.radius);
+    if (!view.glass.modern)
+      this._setGlassLift(view, 'idle');
+  },
+
+  // The wrapper clips its children to a rectangle for page swipes. Keep
+  // the shadow outside that clip and out of the input and layout paths.
+  _syncGlassShadow(view, radius) {
+    // A smaller stacked page leaves part of the wrapper transparent.
+    // A full-size shadow would reveal its empty slot during a swipe.
+    const mixedStack = view.widget.stack?.some(page =>
+      (page.size && page.size !== view.widget.size) || this._widgetSkipsGlass(page));
+    if (!view.glass?.modern || mixedStack || this._layoutSettings.get_string('style-shadow')) {
+      view.glassShadow?.destroy();
+      return;
+    }
+    if (view.glassShadow)
+      return;
+    const actor = view.actor;
+    const shadow = new St.Widget({
+      reactive: false,
+      style: `border-radius: ${radius}px; background-color: rgba(0,0,0,0.01); box-shadow: 0 5px 14px rgba(0,0,0,0.23);`,
+    });
+    view.glassShadow = shadow;
+    shadow.add_constraint(new Clutter.BindConstraint({source: actor, coordinate: Clutter.BindCoordinate.ALL}));
+    for (const key of ['visible', 'opacity'])
+      actor.bind_property(key, shadow, key, GObject.BindingFlags.SYNC_CREATE);
+    shadow.connect('destroy', () => { view.glassShadow = null; });
+    this._layer.insert_child_below(shadow, actor);
+  },
+
+  _activeGlass(view) {
+    return view._stackPrism?.getActivePage() ? view._stackPrism.getActiveGlass() : view.glass;
+  },
+
+  _setGlassLift(view, state) {
+    if (state !== 'idle' && (!this._activeGlass(view)?.modern || !St.Settings.get().enable_animations))
+      state = 'idle';
+    if ((view.glassLift ?? 'idle') === state)
+      return;
+    const wasPressed = view.glassLift === 'pressed';
+    view.glassLift = state;
+    const pressed = state === 'pressed';
+    const raised = state === 'raised';
+    const duration = pressed ? 85 : 170;
+    const mode = Clutter.AnimationMode.EASE_OUT_CUBIC;
+    // Hover changes the apparent elevation without resampling the text.
+    if (view.glassShadow) {
+      const shadow = view.glassShadow;
+      shadow.set_pivot_point(0.5, 0.5);
+      const scale = raised ? 1.022 : (pressed ? 0.98 : 1);
+      shadow.ease({scale_x: scale, scale_y: scale, translation_y: raised ? 3 : 0, duration, mode});
+    }
+    if (!pressed && !wasPressed)
+      return;
+    const actor = view.actor;
+    const scale = pressed ? 0.985 : 1;
+    actor.set_pivot_point(0.5, 0.5);
+    actor.ease({scale_x: scale, scale_y: scale, duration, mode});
   },
 
   // One source of truth for glass parameters: the wrapper panes of primary
@@ -177,6 +239,7 @@ export const glassMethods = {
     const params = {
       radius: s.get_int('style-border-radius'),
       roundness: 2, // Match CSS border-radius used by the widget frame.
+      lens: s.get_int('glass-lens-pct') / 100,
       refractThickness: s.get_int('refract-thickness'),
       refractIOR: s.get_int('refract-ior-x100') / 100,
       refractScale: s.get_int('refract-scale'),
@@ -238,7 +301,7 @@ export const glassMethods = {
   // view-level LiquidGlass pane. Used at creation and whenever a photo
   // widget gains a glass pane dynamically (placeholder <-> photo switch).
   _attachGlassListeners(view) {
-    const {widget, actor: wrapper, box: actor, glass} = view;
+    const {actor: wrapper} = view;
 
     if (!view.glass) {
       return;
@@ -260,7 +323,7 @@ export const glassMethods = {
       view._glassListenerIds.push(wrapper.connect(signal, callback));
     };
 
-    this._updateGlassParamsForView({glass: view.glass, widget, actor});
+    this._updateGlassParamsForView(view);
     this._updateGlassGeometryForView(view);
 
     // Stacked pages hang inside the wrapper: when the wrapper moves or is
@@ -275,29 +338,44 @@ export const glassMethods = {
     track('notify::y', () => this._queueGlassGeometrySync(view));
     track('notify::width', () => this._queueGlassGeometrySync(view));
     track('notify::height', () => this._queueGlassGeometrySync(view));
-    track('notify::allocation', () => {
-      this._updateGlassGeometryForView(view);
-      this._updateStackGlassGeometry(view);
-      this._queueGlassGeometrySync(view);
-    });
+    // Resizing the wallpaper inside an allocation signal invalidates the
+    // just-allocated subtree in Mutter. Apply geometry after layout instead.
+    track('notify::allocation', () => this._queueGlassGeometrySync(view));
 
-    // Pointer tracking for specular highlights (reads view.glass late, so it
-    // is safe while the pane is being added or removed).
-    track('motion-event', (_a, event) => {
-      const pane = view.glass;
+    // Observe events before child controls consume them, without grabbing
+    // the pointer or changing the click/scroll behaviour of those controls.
+    track('captured-event', (_a, event) => {
+      const pane = this._activeGlass(view);
       if (!pane) return Clutter.EVENT_PROPAGATE;
+      const type = event.type();
+      const press = type === Clutter.EventType.BUTTON_PRESS;
+      const release = type === Clutter.EventType.BUTTON_RELEASE;
+      if (type !== Clutter.EventType.MOTION && !press && !release)
+        return Clutter.EVENT_PROPAGATE;
+      // A child (for example a seek bar) may grab the pointer on press.
+      // Recover on the next unpressed motion if it consumed the release.
+      const missedRelease = type === Clutter.EventType.MOTION && view.glassLift === 'pressed'
+        && !(event.get_state() & Clutter.ModifierType.BUTTON1_MASK);
+      if (missedRelease || ((press || release) && event.get_button() === Clutter.BUTTON_PRIMARY))
+        this._setGlassLift(view, press ? 'pressed' : (wrapper.hover ? 'raised' : 'idle'));
       const [sx, sy] = event.get_coords();
-      const [ok, lx, ly] = wrapper.transform_stage_point(sx, sy);
-      const [w, h] = wrapper.get_size();
-      if (ok && w > 0 && h > 0) {
+      const [ok, lx, ly] = pane.transform_stage_point(sx, sy);
+      const [w, h] = pane.get_size();
+      if (ok && w > 0 && h > 0)
         pane.setPointer(lx / w, ly / h, wrapper.hover ? 1 : 0);
-      }
       return Clutter.EVENT_PROPAGATE;
     });
 
     track('notify::hover', () => {
-      if (view.glass) view.glass.setPointer(-1, -1, wrapper.hover ? 1 : 0);
+      this._setGlassLift(view, wrapper.hover ? 'raised' : 'idle');
+      if (!wrapper.hover)
+        this._activeGlass(view)?.setPointer(-1, -1, 0);
     });
+    track('notify::mapped', () => {
+      if (!wrapper.mapped)
+        this._setGlassLift(view, 'idle');
+    });
+    track('destroy', () => view.glassShadow?.destroy());
 
     // Shell startup may allocate the layer before the signals above settle;
     // keep polling until valid geometry has been applied at least once.
@@ -333,6 +411,8 @@ export const glassMethods = {
     } else if (!wantsGlass && view.glass) {
       view.glass.destroy();
       view.glass = null;
+      view.glassShadow?.destroy();
+      this._setGlassLift(view, 'idle');
     }
   },
 };

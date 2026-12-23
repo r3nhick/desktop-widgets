@@ -68,7 +68,7 @@ function openStopwatchState({body, widget, isRunning, getCentiseconds, onRestore
 		// second so the wall stamp stays fresh for surprise teardowns.
 		persist: () => saveWidgetState(statePath, snapshot()),
 		// Synchronous flush right before the widget is torn down.
-		flush: () => saveWidgetStateSync(statePath, snapshot()),
+		flush: () => saveWidgetStateSync(statePath, snapshot(), body),
 	};
 }
 

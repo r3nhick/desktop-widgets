@@ -194,7 +194,10 @@ export function render({ body, widget, theme, sizeForWidget }) {
     rightColumn.add_child(entryRow);
     body.set_clip_to_allocation(true);
 
-    const save = () => saveJsonToFile(todosFilePath, { tasks });
+    const save = () => {
+        if (tasksLoaded)
+            saveJsonToFile(todosFilePath, { tasks });
+    };
 
     // The row being text-edited right now (editor replaces the label).
     let editingTask = null;
@@ -621,6 +624,8 @@ export function render({ body, widget, theme, sizeForWidget }) {
     };
 
     const commitTask = () => {
+        if (!tasksLoaded)
+            return;
         const text = taskEntry.text.trim();
         if (text !== '') {
             tasks.push({ text, done: false });
@@ -663,6 +668,8 @@ export function render({ body, widget, theme, sizeForWidget }) {
 
     loadJsonFromFileAsync(todosFilePath, (savedData, loadError) => {
         if (isActorDestroyed(body)) return;
+        if (loadError || (savedData !== null && !Array.isArray(savedData?.tasks)))
+            return;
         tasksLoaded = true;
         if (savedData && Array.isArray(savedData.tasks)) {
             tasks = savedData.tasks.filter(t => t && typeof t.text === 'string').map(t => ({ text: t.text, done: !!t.done }));

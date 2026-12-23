@@ -6,6 +6,8 @@
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
+import Pango from 'gi://Pango';
+import PangoCairo from 'gi://PangoCairo';
 import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js';
@@ -130,7 +132,7 @@ function renderMediumTimer({body, theme, sizeForWidget, widget}) {
 	});
 
 	const saveState = () => saveWidgetState(statePath, snapshot());
-	const flushState = () => saveWidgetStateSync(statePath, snapshot());
+	const flushState = () => saveWidgetStateSync(statePath, snapshot(), body);
 
 	loadWidgetStateAsync(statePath, body, (saved) => {
 		const savedSeconds = typeof saved?.seconds === 'number' ? saved.seconds : 0;
@@ -201,12 +203,13 @@ function renderMediumTimer({body, theme, sizeForWidget, widget}) {
 	});
 	setupBox.add_child(centerBox);
 
-	// Stepper columns. Ubuntu digits are tabular (measured: two digits at
-	// 72px bold = exactly 80px), so every row gets one exact width: the
-	// digits slot is 88px (80 ink + 4px padding each side) and the button
-	// rows are 42 + 4 + 42 = 88px. Zero slack anywhere means the GNOME 51
-	// BoxLayout cross-axis rule (children get full cross width, x_align
-	// ignored) cannot misplace anything — all three rows align by design.
+	// Use the same fixed-height slot for both pairs and the separator.
+	// A font's line box may be asymmetric, so center the actual digit ink.
+	const digitHeight = px(86);
+	const digitFont = Pango.FontDescription.from_string('Ubuntu Bold');
+	digitFont.set_absolute_size(px(72) * Pango.SCALE);
+	const rgb = parseCssColor(textColor);
+
 	const buildStepper = () => {
 		const makeRowButton = (text, big) => new St.Button({
 			reactive: true,
@@ -225,39 +228,37 @@ function renderMediumTimer({body, theme, sizeForWidget, widget}) {
 		plusRow.add_child(plus10Btn);
 		plusRow.add_child(plus1Btn);
 
-		// Keep a fixed slot width so the two columns stay aligned, but don't
-		// squeeze the label to the glyph ink height: the round zero's black
-		// counterform needs extra vertical room or it gets clipped at the top
-		// and bottom edges. font-family is pinned to the Ubuntu digit set so the
-		// numbers stay visually centered and consistent across theme changes.
-		const label = new St.Label({
-			text: '00',
-			x_align: Clutter.ActorAlign.CENTER,
-			style: `color: ${textColor}; font-family: Ubuntu; font-size: ${px(72)}px; font-weight: 700; padding: 0 ${px(4)}px; width: ${px(88)}px; min-height: ${px(60)}px; line-height: 1;`,
+		const digits = new St.DrawingArea({
+			height: digitHeight,
+			x_expand: true,
+			accessible_name: '00',
 		});
-		// Center the digits' INK in the label box (paint-only translation,
-		// layout untouched): the line box carries descender room under the
-		// digits, so their ink sat ~7px above the middle — closer to the +
-		// row than to the − row. The label box itself is exactly midway
-		// between the rows (equal column spacing), so ink-centering makes
-		// both gaps equal at any font or scale.
-		const centerInk = () => {
-			try {
-				const text = label.clutter_text;
-				const [ink] = text.get_layout().get_pixel_extents();
-				if (!(ink.height > 0) || !label.has_allocation())
-					return;
-				const box = label.get_allocation_box();
-				const inkMid = text.get_allocation_box().y1 + ink.y + ink.height / 2;
-				const ty = Math.round((box.y2 - box.y1) / 2 - inkMid);
-				if (label.translation_y !== ty)
-					label.translation_y = ty;
-			} catch (_e) {
-				// Not laid out yet: nothing to measure.
-			}
+		let value = '00';
+		const setDigits = next => {
+			if (next === value)
+				return;
+			value = next;
+			digits.accessible_name = value;
+			digits.queue_repaint();
 		};
-		label.connect('notify::allocation', centerInk);
-		label.clutter_text.connect('notify::allocation', centerInk);
+		digits.connect('repaint', canvas => {
+			const ctx = canvas.get_context();
+			const [w, h] = canvas.get_surface_size();
+			const layout = PangoCairo.create_layout(ctx);
+			layout.set_font_description(digitFont);
+			layout.set_text(value, -1);
+			const [ink] = layout.get_pixel_extents();
+			// Fit the complete pair even with a wider fallback font.
+			const fit = Math.min(1, (w - 2) / ink.width, (h - 2) / ink.height);
+			if (fit > 0) {
+				ctx.setSourceRGBA(rgb.r, rgb.g, rgb.b, 1);
+				ctx.translate(w / 2, h / 2);
+				ctx.scale(fit, fit);
+				ctx.moveTo(-ink.x - ink.width / 2, -ink.y - ink.height / 2);
+				PangoCairo.show_layout(ctx, layout);
+			}
+			ctx.$dispose();
+		});
 
 		const minusRow = new St.BoxLayout({ style: `spacing: ${px(4)}px;` });
 		const minus10Btn = makeRowButton('−', true);
@@ -271,10 +272,10 @@ function renderMediumTimer({body, theme, sizeForWidget, widget}) {
 			style: `spacing: ${px(10)}px;`,
 		});
 		column.add_child(plusRow);
-		column.add_child(label);
+		column.add_child(digits);
 		column.add_child(minusRow);
 
-		return { column, plus10Btn, plus1Btn, minus10Btn, minus1Btn, label };
+		return { column, plus10Btn, plus1Btn, minus10Btn, minus1Btn, setDigits };
 	};
 
 	const {
@@ -283,39 +284,20 @@ function renderMediumTimer({body, theme, sizeForWidget, widget}) {
 		plus1Btn: minutesPlus1Btn,
 		minus10Btn: minutesMinus10Btn,
 		minus1Btn: minutesMinus1Btn,
-		label: minutesLabel,
+		setDigits: setMinutes,
 	} = buildStepper();
 	centerBox.add_child(minutesBox);
 
-	// Colon: two round dots drawn on the digits' ink midline (the stopwatch
-	// does the same). The ':' font glyph sat at x-height, ~14 px below the
-	// middle of the 72 px digits. The midline is summed from allocations
-	// relative to the shared row (column → label → text → glyph ink).
-	const colonW = px(18);
-	const colonArea = new St.DrawingArea({y_expand: true});
-	colonArea.set_width(colonW);
-	const digitMidline = () => {
-		try {
-			const text = minutesLabel.clutter_text;
-			const [ink] = text.get_layout().get_pixel_extents();
-			if (!(ink.height > 0) || !minutesBox.has_allocation() || !colonArea.has_allocation())
-				return null;
-			const y = minutesBox.get_allocation_box().y1
-				+ minutesLabel.get_allocation_box().y1 + minutesLabel.translation_y
-				+ text.get_allocation_box().y1
-				+ ink.y + ink.height / 2
-				- colonArea.get_allocation_box().y1;
-			return Number.isFinite(y) ? y : null;
-		} catch (_e) {
-			return null;
-		}
-	};
+	const colonArea = new St.DrawingArea({
+		width: px(18),
+		height: digitHeight,
+		y_align: Clutter.ActorAlign.CENTER,
+	});
 	colonArea.connect('repaint', canvas => {
 		const ctx = canvas.get_context();
 		const [w, h] = canvas.get_surface_size();
-		const rgb = parseCssColor(textColor) ?? {r: 1, g: 1, b: 1};
 		ctx.setSourceRGBA(rgb.r, rgb.g, rgb.b, 1);
-		const cy = Math.round(digitMidline() ?? h / 2);
+		const cy = h / 2;
 		const fontPx = px(72);
 		const r = Math.max(1, Math.round(fontPx * 6 / 64));
 		const dy = Math.max(2, Math.round(fontPx * 9 / 64));
@@ -333,13 +315,9 @@ function renderMediumTimer({body, theme, sizeForWidget, widget}) {
 		plus1Btn: secondsPlus1Btn,
 		minus10Btn: secondsMinus10Btn,
 		minus1Btn: secondsMinus1Btn,
-		label: secondsLabel,
+		setDigits: setSeconds,
 	} = buildStepper();
 	centerBox.add_child(secondsBox);
-	minutesLabel.connectObject('notify::allocation', () => colonArea.queue_repaint(), colonArea);
-	// The digits' ink-centering translation moves them: the dots follow.
-	minutesLabel.connectObject('notify::translation-y', () => colonArea.queue_repaint(), colonArea);
-	minutesBox.connectObject('notify::allocation', () => colonArea.queue_repaint(), colonArea);
 
 	// Right: Play button (in setup view)
 	const setupRightBox = new St.BoxLayout({
@@ -470,8 +448,8 @@ function renderMediumTimer({body, theme, sizeForWidget, widget}) {
 	const updateDisplay = () => {
 		const time = formatTime(remainingSeconds);
 		const mmss = `${time.minutes}:${time.seconds}`;
-		setTextIfChanged(minutesLabel, time.minutes);
-		setTextIfChanged(secondsLabel, time.seconds);
+		setMinutes(time.minutes);
+		setSeconds(time.seconds);
 		setTextIfChanged(setupCircleTimeLabel, mmss);
 		setTextIfChanged(runningCircleTimeLabel, mmss);
 		setTextIfChanged(runningTimeLabel, mmss);

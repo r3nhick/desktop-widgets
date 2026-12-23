@@ -14,3 +14,4 @@ opencode.jsonc
 .opencode/
 widget-preview-*.html
 schemas/gschemas.compiled
+/tests/

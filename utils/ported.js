@@ -56,11 +56,12 @@ export function loadJsonFromFileAsync(filePath, callback) {
 				contents = bytes;
 			}
 		} catch (error) {
-			if (!error.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.NOT_FOUND)) {
+			if (error.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.NOT_FOUND)) {
+				callback(null);
+			} else {
 				warn('json-load', `Error reading ${filePath}: ${error}`);
+				callback(null, error);
 			}
-
-			callback(null);
 			return;
 		}
 
@@ -69,12 +70,15 @@ export function loadJsonFromFileAsync(filePath, callback) {
 			return;
 		}
 
+		let parsed;
 		try {
-			callback(JSON.parse(new TextDecoder('utf-8').decode(contents)));
+			parsed = JSON.parse(new TextDecoder('utf-8').decode(contents));
 		} catch (parseError) {
 			warn('json-load', `Corrupt JSON in ${filePath}; ignoring saved data: ${parseError}`);
 			callback(null, parseError);
+			return;
 		}
+		callback(parsed);
 	});
 }
 
@@ -145,6 +149,17 @@ function flushWriteQueue(filePath) {
 				warn('json-save', `Error saving JSON to ${filePath}: ${error}`);
 			}
 
+			// A synchronous flush may have overtaken this write. Restore that
+			// snapshot before processing any newer queued saves.
+			if (entry.afterSync) {
+				try {
+					Gio.File.new_for_path(filePath).replace_contents(
+						entry.afterSync, null, false, Gio.FileCreateFlags.NONE, null);
+				} catch (error) {
+					warn('json-save', `Error restoring ${filePath}: ${error}`);
+				}
+				entry.afterSync = null;
+			}
 			entry.running = false;
 			flushWriteQueue(filePath);
 		});
@@ -165,8 +180,14 @@ export function saveJsonToFile(filePath, data) {
 export function saveJsonToFileSync(filePath, data) {
 	try {
 		ensureParent(filePath);
+		const bytes = encodeJson(data);
+		const entry = writeQueues.get(filePath);
+		if (entry?.running) {
+			entry.data = null;
+			entry.afterSync = bytes;
+		}
 		Gio.File.new_for_path(filePath).replace_contents(
-			encodeJson(data), null, false, Gio.FileCreateFlags.NONE, null);
+			bytes, null, false, Gio.FileCreateFlags.NONE, null);
 	} catch (error) {
 		warn('json-save', `Error saving JSON to ${filePath}: ${error}`);
 	}

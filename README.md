@@ -18,23 +18,27 @@ A fork of [Widgets](https://github.com/TheRealSourcer/widgets) by TheRealSourcer
 - **Multiple sizes** — mini (2×1), small (1×1), medium (2×1), portrait (1×2), large (2×2), tall (2×4), wide (4×2), huge (4×4)
 - **Edit mode** — add, move, resize, and remove widgets with visual feedback; bind a global shortcut to toggle it
 - **Custom styling** — border radius, border width and color, background color, box shadow, and global opacity
-- **Liquid Glass** — blurred, refracting glass with Clear / Regular / Frosted looks and adaptive contrast that keeps text readable on any wallpaper
+- **Liquid Glass** — blurred, refracting glass with five looks, adjustable magnification and adaptive contrast
 - **Tint** — every widget drawn in one colour on a dark tile, like macOS tinted widgets: the Tahoe icon palette, your accent colour, or any colour you pick
 - **Live updates** — most settings apply immediately without restarting GNOME Shell
 - **Translations** — Ukrainian and Russian support
 
 ## 🚀 Installation
 
+### From a release
+
+Download `desktop-widgets@r3nhick.zip` from the [latest GitHub release](https://github.com/r3nhick/desktop-widgets/releases/latest). In the download directory, run
+
+```bash
+gnome-extensions install desktop-widgets@r3nhick.zip
+```
+
 ### From source
 
 ```bash
-# Clone repository
-git clone https://github.com/r3nhick/desktop-widgets.git
-cd desktop-widgets
-
-# Install to extensions directory
-mkdir -p ~/.local/share/gnome-shell/extensions
-cp -r . ~/.local/share/gnome-shell/extensions/desktop-widgets@r3nhick
+dir="$HOME/.local/share/gnome-shell/extensions/desktop-widgets@r3nhick"
+git clone https://github.com/r3nhick/desktop-widgets.git "$dir"
+glib-compile-schemas "$dir/schemas"
 ```
 
 **Important:** Log out of your session and log back in to load the extension.
@@ -69,14 +73,9 @@ Or use the Extensions app (GNOME Extensions or Extension Manager).
    - Click the settings icon next to it
    - Adjust settings (apply immediately)
 
-### Updating
+### Update notifications
 
-```bash
-cd ~/.local/share/gnome-shell/extensions/desktop-widgets@r3nhick
-git pull
-```
-
-Then log out of your session and log back in.
+Enable **Settings → About → Check for new versions** for daily GitHub release checks. When an update is available, use **Update** for a Git installation or **Download** for a ZIP installation. See [Updating](#updating) for manual steps.
 
 ## 📦 Available Widgets (19)
 
@@ -604,9 +603,10 @@ These apply to new widgets (existing widgets keep their settings):
 #### Glass
 Settings → Appearance → Glass.
 
-- **Look** — Clear (the wallpaper shows through, bent at the edges), Regular (default) or Frosted; each sets all the sliders below at once
-- **Adaptive contrast** — dims the glass over bright wallpapers (or lifts it over dark ones) so text stays readable
-- **Sliders** — blur, refraction thickness / IOR / scale, chromatic aberration, tint opacity, specular highlights
+- **Look** — Clear, Regular (default), Frosted, Crystal or Liquid. Choose a look to set the sliders, then adjust them to create a custom mix.
+- **Crystal** keeps the wallpaper sharp with a subtle lens. **Liquid** adds softer blur and stronger refraction. Both have moving reflections and a separate **Lens magnification** slider for the centre.
+- **Adaptive contrast** darkens bright wallpaper behind light text and brightens dark wallpaper behind dark text.
+- **Sliders** — blur, refraction thickness / IOR / scale, chromatic aberration, tint opacity and specular highlights.
 
 #### Tint
 Settings → Appearance → Tint. Draws every widget in one colour on a dark tile, like macOS tinted widgets.
@@ -679,40 +679,22 @@ To reset a widget's data, delete its JSON file and restart GNOME Shell.
 
 ## Updating
 
-To update to a newer version:
+**Git installation** — choose **Update** in Settings → About, or run
 
 ```bash
 cd ~/.local/share/gnome-shell/extensions/desktop-widgets@r3nhick
-git pull
+git pull --ff-only && glib-compile-schemas schemas/
 ```
 
-Then log out and log back in (or restart GNOME Shell with `Alt+F2` → `r` on X11).
+If Git reports local changes, back them up or commit them before retrying.
 
-### If Git Pull Fails
-
-If you see "error: Your local changes..." it means files were modified locally.
-
-**Option 1:** Discard local changes and update to latest
-```bash
-git reset --hard origin/main
-git clean -fd
-```
-**Warning:** This deletes any modifications you made to the code.
-
-**Option 2:** Keep your changes and merge
-```bash
-git stash
-git pull
-git stash pop
-```
-Then resolve any conflicts manually.
-
-### Checking Your Version
+**ZIP installation** — download `desktop-widgets@r3nhick.zip` from the [latest release](https://github.com/r3nhick/desktop-widgets/releases/latest) and run this in the download directory
 
 ```bash
-cd ~/.local/share/gnome-shell/extensions/desktop-widgets@r3nhick
-git log -1 --oneline
+gnome-extensions install --force desktop-widgets@r3nhick.zip
 ```
+
+Log out and back in after either update. Check the installed version in **Settings → About**.
 
 ## Uninstalling
 
@@ -976,33 +958,17 @@ const loaded = await loadJsonFromFileAsync(getDataDir(), filename);
 
 ## Building for Release
 
-Compile translations and schemas:
+Validate the schema and translation catalogs. Commit any updated translations and the new `version-name` in `metadata.json` before packaging. Build from the release commit so local files stay out of the bundle.
 
 ```bash
-# Compile schemas
-glib-compile-schemas schemas/
-
-# Update translations
-node tools/extract-strings.mjs
-```
-
-Pack extension:
-
-```bash
-gnome-extensions pack \
-  --schema=org.gnome.shell.extensions.desktop-widgets-r3nhick \
-  --extra-source=widgets/ \
-  --extra-source=icons/ \
-  --extra-source=utils/ \
-  --extra-source=prefs/ \
-  --extra-source=layouts/ \
-  --extra-source=locale/ \
-  --extra-source=paths.js \
-  --extra-source=logger.js \
-  --extra-source=workspaceIntegration.js \
-  --extra-source=layoutDoc.js \
-  --extra-source=utils.js \
-  .
+glib-compile-schemas --strict --dry-run schemas/
+for lang in ru tr uk; do
+  msgfmt --check -o /dev/null "po/$lang.po" || exit 1
+done
+git archive --format=zip --output=../desktop-widgets@r3nhick.zip HEAD -- \
+  LICENSE metadata.json extension.js prefs.js stylesheet.css layoutDoc.js logger.js \
+  paths.js utils.js workspaceIntegration.js controller icons lib locale prefs \
+  schemas subprocess utils widgets assets/photofrwidgets.webp
 ```
 
 ## Contributing

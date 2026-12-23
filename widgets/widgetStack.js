@@ -37,6 +37,7 @@ export function attachWidgetStack({
 	decorateBody = null,
 	wantsGlassEntry = null,
 	glassParams = null,
+	queueGlassSync,
 	startPage = 0,
 	renderPage,
 	pageSizeFor = null,
@@ -179,7 +180,9 @@ export function attachWidgetStack({
 
 		const page = {actor: pageActor, extra: [], cardActor, record, entry, glass: null, body: null};
 		attachPageGlass(page);
-		pageActor.connectObject('notify::allocation', () => updatePageGlassGeometry(page), pageActor);
+		// Defer wallpaper positioning until Clutter finishes allocating
+		// the newly visible page. The host coalesces this with its own sync.
+		pageActor.connectObject('notify::allocation', queueGlassSync, pageActor);
 
 		const body = new St.BoxLayout({
 			orientation: Clutter.Orientation.VERTICAL,
@@ -571,6 +574,10 @@ export function attachWidgetStack({
 		// The visible page index (0 = primary).
 		getActivePage() {
 			return active;
+		},
+
+		getActiveGlass() {
+			return active === 0 ? baseGlass : pages[active]?.glass;
 		},
 
 		// Jump straight to a page (the edit panel's rows), no flight.

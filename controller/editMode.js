@@ -92,8 +92,15 @@ export const editModeMethods = {
     }
   },
 
-  _registerEditModeBinding() {
+  _unregisterEditModeBinding() {
+    if (!this._editBindingRegistered)
+      return;
     Main.wm.removeKeybinding(EDIT_MODE_BINDING_KEY);
+    this._editBindingRegistered = false;
+  },
+
+  _registerEditModeBinding() {
+    this._unregisterEditModeBinding();
 
     if (!this._layoutSettings.get_strv(EDIT_MODE_BINDING_KEY).length) {
       return;
@@ -107,6 +114,7 @@ export const editModeMethods = {
       () => this._layoutSettings.set_boolean('edit-mode',
         !this._layoutSettings.get_boolean('edit-mode'))
     );
+    this._editBindingRegistered = true;
   },
 
   _nearestCandidate(value, candidates) {
@@ -665,6 +673,13 @@ sizeButton.connectObject('destroy', () => {
       // Move freely during drag (no snap-to-edges quantization — that made
       // the widget feel sluggish/unresponsive). Snapping to neighbours and
       // clamping happen on release (finishDrag).
+      const pane = this._activeGlass(view);
+      if (pane?.modern) {
+        const dx = widget.x - actor.x;
+        const dy = widget.y - actor.y;
+        const distance = Math.max(8, Math.hypot(dx, dy));
+        pane.setPointer(0.5 + 0.46 * dx / distance, 0.5 + 0.46 * dy / distance, 1);
+      }
       actor.set_position(widget.x, widget.y);
       this._syncEditControls(widget);
       this._updatePlacementGrid(widget);
@@ -739,6 +754,7 @@ sizeButton.connectObject('destroy', () => {
       // the pointer). A stage grab keeps every event inside the shell for
       // the whole drag — same approach as the music seek bar.
       this._dragActor = actor;
+      this._setGlassLift(view, 'raised');
       this._dragGrab?.dismiss();
       this._dragGrab = null;
       try {
@@ -1135,6 +1151,13 @@ sizeButton.connectObject('destroy', () => {
 
     // Disconnect the stage capture handler installed for the drag.
     global.stage.disconnectObject(this._dragActor);
+    for (const view of this._views.values()) {
+      if (view.actor === this._dragActor) {
+        this._activeGlass(view)?.setPointer(-1, -1, 0);
+        this._setGlassLift(view, 'idle');
+        break;
+      }
+    }
     this._dragActor = null;
   },
 };

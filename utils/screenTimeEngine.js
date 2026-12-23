@@ -3,6 +3,7 @@ import Gio from 'gi://Gio';
 import Shell from 'gi://Shell';
 
 import { warn } from '../logger.js';
+import { loadJsonFromFileAsync, saveJsonToFile } from './ported.js';
 
 // Desktop-widgets screen time engine: tracks focused windows and accumulates
 // per-app, per-hour seconds. Persists one JSON file per day.
@@ -89,45 +90,10 @@ function cleanupOldFiles(retentionDays) {
 	);
 }
 
-function loadJsonFromFileAsync(filePath, callback) {
-	const file = Gio.File.new_for_path(filePath);
-	file.load_contents_async(null, (source, result) => {
-		try {
-			const [ok, contents] = source.load_contents_finish(result);
-			if (ok) {
-				const data = JSON.parse(new TextDecoder('utf-8').decode(contents));
-				callback(data);
-			} else {
-				callback(null);
-			}
-		} catch (e) {
-			callback(null);
-		}
-	});
-}
-
-function saveJsonToFile(filePath, data) {
-	try {
-		const dir = GLib.path_get_dirname(filePath);
-		GLib.mkdir_with_parents(dir, 0o755);
-		const bytes = new TextEncoder().encode(JSON.stringify(data, null, 2));
-		Gio.File.new_for_path(filePath).replace_contents_bytes_async(
-			GLib.Bytes.new(bytes), null, false, Gio.FileCreateFlags.NONE, null,
-			(file, result) => {
-				try {
-					file.replace_contents_finish(result);
-				} catch (e) {
-					warn('screen-time-save', `Failed to save screen time data: ${e.message}`);
-				}
-			});
-	} catch (e) {
-		warn('screen-time-save', `Failed to save screen time data: ${e.message}`);
-	}
-}
-
 export const screenTimeEngine = {
 	_refCount: 0,
 	_appHours: new Map(),
+	_days: new Map(),
 	_focusedKey: null,
 	_focusStartMicro: null,
 	_currentDate: null,
@@ -200,15 +166,25 @@ export const screenTimeEngine = {
 	},
 
 	_loadRawAsync(dateString, callback) {
-		loadJsonFromFileAsync(dayFilePath(dateString), (data) => {
+		loadJsonFromFileAsync(dayFilePath(dateString), (data, error) => {
 			const appsMap = new Map();
-			if (data && typeof data.apps === 'object') {
+			if (data !== null && (!data?.apps || typeof data.apps !== 'object' || Array.isArray(data.apps)))
+				error ??= new Error('Invalid Screen Time history');
+			if (data?.apps && typeof data.apps === 'object' && !Array.isArray(data.apps)) {
 				for (const [key, hours] of Object.entries(data.apps)) {
-					if (Array.isArray(hours))
-						appsMap.set(key, hours.slice(0, HOURS_PER_DAY));
+					if (!Array.isArray(hours))
+						continue;
+
+					const normalizedHours = Array.from({length: HOURS_PER_DAY}, (_, hour) => {
+						const seconds = hours[hour];
+						return typeof seconds === 'number' && Number.isFinite(seconds) && seconds > 0
+							? Math.floor(seconds)
+							: 0;
+					});
+					appsMap.set(key, normalizedHours);
 				}
 			}
-			callback(appsMap);
+			callback(appsMap, error);
 		});
 	},
 
@@ -242,7 +218,7 @@ export const screenTimeEngine = {
 	},
 
 	_start() {
-		this._currentDate = todayDateString();
+		this._activateDay(todayDateString());
 		cleanupOldFiles(this._retentionDays);
 		this._focusedKey = this._resolveFocusedKey();
 		this._focusStartMicro = this._focusedKey ? GLib.get_real_time() : null;
@@ -252,15 +228,6 @@ export const screenTimeEngine = {
 			return GLib.SOURCE_CONTINUE;
 		});
 
-		const loadDate = this._currentDate;
-		this._loadRawAsync(loadDate, (loadedMap) => {
-			if (this._refCount === 0 || this._currentDate !== loadDate)
-				return;
-			for (const [key, hours] of loadedMap) {
-				if (!this._appHours.has(key))
-					this._appHours.set(key, hours);
-			}
-		});
 	},
 
 	_stop() {
@@ -274,7 +241,7 @@ export const screenTimeEngine = {
 		}
 		this._flushFocused(GLib.get_real_time());
 		this._saveNow();
-		this._appHours.clear();
+		this._appHours = new Map();
 		this._listeners.clear();
 		this._focusedKey = null;
 		this._focusStartMicro = null;
@@ -318,8 +285,7 @@ export const screenTimeEngine = {
 		const today = todayDateString();
 		if (today === this._currentDate) return;
 		this._saveNow();
-		this._currentDate = today;
-		this._appHours.clear();
+		this._activateDay(today);
 		cleanupOldFiles(this._retentionDays);
 	},
 
@@ -327,6 +293,7 @@ export const screenTimeEngine = {
 		if (!this._focusedKey || this._focusStartMicro === null) return;
 
 		let cursor = this._focusStartMicro;
+		let nextStart = nowMicro;
 		while (cursor < nowMicro) {
 			const epochSecond = Math.floor(cursor / MICROSECONDS_PER_SECOND);
 			const segmentStart = GLib.DateTime.new_from_unix_local(epochSecond);
@@ -339,8 +306,7 @@ export const screenTimeEngine = {
 			const segmentDate = `${segmentStart.get_year()}-${String(segmentStart.get_month()).padStart(2, '0')}-${String(segmentStart.get_day_of_month()).padStart(2, '0')}`;
 			if (segmentDate !== this._currentDate) {
 				this._saveNow();
-				this._currentDate = segmentDate;
-				this._appHours.clear();
+				this._activateDay(segmentDate);
 				cleanupOldFiles(this._retentionDays);
 			}
 
@@ -350,9 +316,12 @@ export const screenTimeEngine = {
 			if (seconds > 0)
 				this._addSeconds(this._focusedKey, segmentStart.get_hour(), seconds);
 
+			// Keep the fractional remainder for the next tick.
+			if (cursorEnd === nowMicro && cursorEnd < boundaryEpochSecond * MICROSECONDS_PER_SECOND)
+				nextStart = cursor + seconds * MICROSECONDS_PER_SECOND;
 			cursor = cursorEnd;
 		}
-		this._focusStartMicro = nowMicro;
+		this._focusStartMicro = nextStart;
 	},
 
 	_addSeconds(appKey, hour, seconds) {
@@ -394,14 +363,50 @@ export const screenTimeEngine = {
 		});
 	},
 
+	_activateDay(date) {
+		let day = this._days.get(date);
+		if (!day) {
+			day = {hours: new Map(), loaded: false, saveRequested: false};
+			this._days.set(date, day);
+			this._loadRawAsync(date, (loaded, error) => {
+				day.canSave = !error;
+				for (const [key, hours] of loaded) {
+					const current = day.hours.get(key);
+					if (current)
+						hours.forEach((seconds, hour) => current[hour] += seconds);
+					else
+						day.hours.set(key, hours);
+				}
+				day.loaded = true;
+				if (day.saveRequested)
+					this._saveDay(date, day);
+			});
+		}
+		this._currentDate = date;
+		this._appHours = day.hours;
+	},
+
+	_saveDay(date, day) {
+		if (!day.loaded) {
+			day.saveRequested = true;
+			return;
+		}
+		day.saveRequested = false;
+		if (!day.canSave)
+			return;
+		saveJsonToFile(dayFilePath(date), {
+			date,
+			apps: Object.fromEntries([...day.hours].map(([key, hours]) => [key, [...hours]])),
+		});
+	},
+
 	_saveNow() {
 		if (this._saveThrottleId) {
 			GLib.Source.remove(this._saveThrottleId);
 			this._saveThrottleId = 0;
 		}
-		saveJsonToFile(dayFilePath(this._currentDate), {
-			date: this._currentDate,
-			apps: Object.fromEntries(this._appHours),
-		});
+		const day = this._days.get(this._currentDate);
+		if (day)
+			this._saveDay(this._currentDate, day);
 	},
 };

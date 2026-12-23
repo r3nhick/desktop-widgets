@@ -87,6 +87,24 @@ export class WorkspaceIntegration {
       }),
     ]);
 
+    // A swipe into the overview rebuilds workspace views before the overview's
+    // `showing` signal is emitted. Reattach previews when that rebuild starts.
+    const stateAdjustment = Main.overview._overview?.controls?._stateAdjustment;
+
+    if (stateAdjustment) {
+      this._signals.push([
+        stateAdjustment,
+        stateAdjustment.connect('notify::gesture-in-progress', () => {
+          if (!this._enabled || !this._source || !stateAdjustment.gestureInProgress) {
+            return;
+          };
+
+          this._syncOverviewPreviews();
+          this.queueSync();
+        }),
+      ]);
+    };
+
     this._signals.push([
       Main.overview,
       Main.overview.connect('hidden', () => {

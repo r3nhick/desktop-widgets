@@ -1181,6 +1181,43 @@ msgstr ""
 msgid "Look"
 msgstr "Вид"
 
+#: prefs.js:3578
+msgctxt "Glass preset"
+msgid "Clear"
+msgstr "Прозрачный"
+
+#: prefs.js:3579
+msgid "Crystal"
+msgstr "Хрусталь"
+
+#: prefs.js:3579
+msgid "Liquid"
+msgstr "Жидкое стекло"
+
+#: prefs.js:3603
+msgid "Clear glass with a shallow lens and fine highlights"
+msgstr "Прозрачное стекло с лёгким увеличением и тонкими бликами"
+
+#: prefs.js:3604
+msgid "A soft lens with curved edges and moving reflections"
+msgstr "Мягкая линза с закруглёнными краями и подвижными бликами"
+
+#: prefs.js:3630
+msgid "Lens magnification"
+msgstr "Увеличение линзы"
+
+#: prefs.js:3631
+msgid "Magnify the centre independently of the edge strength"
+msgstr "Увеличение в центре независимо от преломления по краям"
+
+#: prefs.js:3617
+msgid "Use Solid colour / Gradient"
+msgstr "Тонировать стекло цветом или градиентом"
+
+#: prefs.js:3618
+msgid "When switching to Glass, tint it with the Solid colour or the Gradient. Off keeps plain glass"
+msgstr "При переходе на стекло сохранять цвет или градиент предыдущего стиля. Отключите для прозрачного стекла без тонировки."
+
 #: prefs.js:3539
 msgid "Regular"
 msgstr "Обычный"

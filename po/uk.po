@@ -1178,6 +1178,43 @@ msgstr ""
 msgid "Look"
 msgstr "Вигляд"
 
+#: prefs.js:3578
+msgctxt "Glass preset"
+msgid "Clear"
+msgstr "Прозорий"
+
+#: prefs.js:3579
+msgid "Crystal"
+msgstr "Кришталь"
+
+#: prefs.js:3579
+msgid "Liquid"
+msgstr "Рідке скло"
+
+#: prefs.js:3603
+msgid "Clear glass with a shallow lens and fine highlights"
+msgstr "Прозоре скло з легким збільшенням і тонкими відблисками"
+
+#: prefs.js:3604
+msgid "A soft lens with curved edges and moving reflections"
+msgstr "М’яка лінза із заокругленими краями й рухомими відблисками"
+
+#: prefs.js:3630
+msgid "Lens magnification"
+msgstr "Збільшення лінзи"
+
+#: prefs.js:3631
+msgid "Magnify the centre independently of the edge strength"
+msgstr "Збільшення в центрі незалежно від заломлення по краях"
+
+#: prefs.js:3617
+msgid "Use Solid colour / Gradient"
+msgstr "Тонувати скло кольором або градієнтом"
+
+#: prefs.js:3618
+msgid "When switching to Glass, tint it with the Solid colour or the Gradient. Off keeps plain glass"
+msgstr "При переході на скло зберігати колір або градієнт попереднього стилю. Вимкніть для прозорого скла без тонування."
+
 #: prefs.js:3539
 msgid "Regular"
 msgstr "Звичайний"

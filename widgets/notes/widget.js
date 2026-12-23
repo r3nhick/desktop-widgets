@@ -10,7 +10,7 @@ import GLib from 'gi://GLib';
 import St from 'gi://St';
 import Pango from 'gi://Pango';
 import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js';
-import { getDataDir, isActorDestroyed, loadJsonFromFileAsync, saveJsonToFile, cssColorToRgba } from '../../utils/ported.js';
+import { getDataDir, isActorDestroyed, loadJsonFromFileAsync, saveJsonToFile, saveJsonToFileSync, cssColorToRgba } from '../../utils/ported.js';
 import { bindHoverShrink } from '../../lib/buttonBounce.js';
 import { EXTENSION_PATH } from '../../paths.js';
 
@@ -63,7 +63,11 @@ function launchEditor(file, fontSize, focus) {
         const proc = Gio.Subprocess.new(['gjs', '-m', `${EXTENSION_PATH}/subprocess/notesEditor.js`, `${file}`, `${fontSize}`, `${focus}`, `${titleHint}`, `${appName}`],
             Gio.SubprocessFlags.NONE);
         openEditors.set(file, proc);
-        proc.wait_async(null, () => openEditors.delete(file));
+        proc.wait_async(null, (process, result) => {
+            try { process.wait_finish(result); } catch (_error) {}
+            if (openEditors.get(file) === proc)
+                openEditors.delete(file);
+        });
     } catch (e) {
         console.warn(`[desktop-widgets notes] cannot open editor: ${e.message}`);
     }
@@ -73,8 +77,7 @@ function launchEditor(file, fontSize, focus) {
 // extension; force them shut on disable (skip any already exited).
 export function closeNoteEditors() {
     for (const proc of openEditors.values()) {
-        if (!proc.get_if_exited())
-            proc.force_exit();
+        try { proc.force_exit(); } catch (_error) { /* already stopped */ }
     }
     openEditors.clear();
 }
@@ -98,6 +101,7 @@ export function render({ body, widget, theme, settings }) {
 
     let noteTitle = _('Quick Notes');
     let noteContent = _(NOTE_CONTENT_SAMPLE);
+    let notesLoaded = false;
     const state = { settingsHandlers: [] };
 
     const mainBox = new St.BoxLayout({
@@ -184,8 +188,10 @@ export function render({ body, widget, theme, settings }) {
     };
 
     const showEditor = (focus = 'body') => {
+        if (!notesLoaded || openEditors.has(dataFilePath))
+            return;
         // Make sure the file exists with the current text, then open the window.
-        saveJsonToFile(dataFilePath, { title: noteTitle, notes: noteContent });
+        saveJsonToFileSync(dataFilePath, { title: noteTitle, notes: noteContent });
         launchEditor(dataFilePath, contentFontSize, focus);
     };
 
@@ -280,10 +286,13 @@ export function render({ body, widget, theme, settings }) {
     // Load saved notes
     loadJsonFromFileAsync(dataFilePath, (savedData, loadError) => {
         if (isActorDestroyed(body)) return;
+        if (loadError || (savedData !== null && (typeof savedData !== 'object' || Array.isArray(savedData))))
+            return;
+        notesLoaded = true;
         if (savedData) {
-            if (savedData.title !== undefined)
+            if (typeof savedData.title === 'string')
                 noteTitle = savedData.title;
-            if (savedData.notes !== undefined) {
+            if (typeof savedData.notes === 'string') {
                 noteContent = savedData.notes;
                 // One-time swap: saved notes that still hold the old
                 // task-flavored sample never got edited by the user, so

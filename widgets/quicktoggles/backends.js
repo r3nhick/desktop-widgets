@@ -374,11 +374,16 @@ class Hub {
         };
         this._subscribers = new Set();
         this._started = false;
+        this._startPromise = null;
+        this._destroyed = false;
         this._stopSource = 0;
         this._emitSource = 0;
     }
 
     subscribe(callback) {
+        if (this._destroyed)
+            return () => {};
+
         this._subscribers.add(callback);
         if (this._stopSource) {
             GLib.source_remove(this._stopSource);
@@ -386,13 +391,22 @@ class Hub {
         }
         if (!this._started) {
             this._started = true;
-            for (const backend of Object.values(this._backends)) {
+            const starts = Object.values(this._backends).map(backend => {
                 try {
-                    backend.start(() => this._queueEmit());
+                    return Promise.resolve(backend.start(() => this._queueEmit()))
+                        .catch(e => qtWarn(`start: ${e.message}`));
                 } catch (e) {
                     qtWarn(`start: ${e.message}`);
+                    return Promise.resolve();
                 }
-            }
+            });
+            this._startPromise = Promise.all(starts).then(() => {
+                this._startPromise = null;
+                if (this._destroyed)
+                    this._stop(true);
+                else if (this._started && this._subscribers.size === 0)
+                    this._stop();
+            });
         }
         return () => {
             this._subscribers.delete(callback);
@@ -413,12 +427,13 @@ class Hub {
             GLib.source_remove(this._stopSource);
             this._stopSource = 0;
         }
-        this._stop();
+        this._destroyed = true;
         this._subscribers.clear();
+        this._stop(true);
     }
 
-    _stop() {
-        if (!this._started)
+    _stop(force = false) {
+        if (!force && (!this._started || this._startPromise))
             return;
         this._started = false;
         if (this._emitSource) {
