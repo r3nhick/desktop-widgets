@@ -418,22 +418,14 @@ Now playing display with playback controls via MPRIS.
 
 **Sizes:** All sizes supported
 
-Display rotating photos from selected folders or a single custom photo.
+Choose a single photo, or open **Preferences → Photos Widget** and select a
+local slideshow folder. Photos cycle in filename order, without scanning
+subfolders. The interval is 1–3600 seconds (default 30).
 
-**Features:**
-- Add multiple photo folders
-- Auto-rotation through images
-- Or set a single static photo
-- Configurable rotation interval (5 sec - 10 min)
-- Supports JPG, PNG, WebP, GIF
-- Scales to fit any widget size
-- Random or sequential order
-
-**Settings:**
-- Photo folders (add/remove)
-- Rotation interval
-- Playback mode (random/sequential)
-- Zoom mode (fit/fill/stretch)
+The folder and interval apply to all Photos widgets. Picking a photo manually
+pauses that widget until you change the folder or interval. Clear the folder
+to stop rotation and keep the displayed photos. An empty or inaccessible
+folder leaves the current photo in place.
 
 </details>
 

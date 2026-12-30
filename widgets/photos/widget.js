@@ -9,6 +9,7 @@ import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.j
 import { warn } from '../../logger.js';
 import { settingsIconPath } from '../../paths.js';
 import { bindHoverShrink } from '../../lib/buttonBounce.js';
+import { startSlideshow } from './slideshow.js';
 
 export const type = 'photos';
 export const label = 'Photos';
@@ -403,6 +404,13 @@ export function style(theme) {
 
 export function render({body, widget, settings, createLabel, onPhotoChange, theme, sizeForWidget}) {
 	const photoShown = hasPhoto(widget);
+	const folder = settings?.get_string('photos-slideshow-dir');
+	if (folder && !widget.data?.slideshowPaused && onPhotoChange) {
+		const stop = startSlideshow(folder, settings.get_int('photos-slideshow-interval'),
+			photoShown ? widget.data.photo : null, path => onPhotoChange(path, true));
+		// The controller also runs body disposers before each in-place refill.
+		body.connect('destroy', stop);
+	}
 	const sizeKey = String(settings?.get_string('photo-size') ?? 'cover');
 	const radius = theme?.radius ?? 16;
 

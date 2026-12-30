@@ -21,6 +21,17 @@
       <summary>Photo size</summary>
       <description>How the photo fits the widget: cover (fill and crop), contain (entire photo visible), fill (stretch), or small (centered). Allowed values: cover, contain, fill, small.</description>
     </key>
+    <key name="photos-slideshow-dir" type="s">
+      <default>''</default>
+      <summary>Slideshow source directory</summary>
+      <description>Absolute path to the directory whose images are rotated in the Photos widget. Leave empty to disable the slideshow.</description>
+    </key>
+    <key name="photos-slideshow-interval" type="i">
+      <default>30</default>
+      <summary>Slideshow interval (seconds)</summary>
+      <description>Seconds between each photo in the slideshow.</description>
+      <range min="1" max="3600"/>
+    </key>
     <key name="battery-icon-size" type="s">
       <default>'medium'</default>
       <summary>Battery icon size</summary>
