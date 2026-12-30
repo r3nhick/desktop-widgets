@@ -391,6 +391,8 @@ class WidgetController {
         }, 200);
       },
       'changed::photo-size', () => this._scheduleAppearance('refresh'),
+      'changed::photos-slideshow-dir', () => this._restartPhotoSlideshows(),
+      'changed::photos-slideshow-interval', () => this._restartPhotoSlideshows(),
       'changed::battery-icon-size', () => this._scheduleAppearance('refresh'),
       'changed::battery-slot-count', () => this._scheduleAppearance('refresh'),
       'changed::battery-show-percent', () => this._scheduleAppearance('refresh'),
@@ -2624,7 +2626,7 @@ class WidgetController {
         // A stacked page passes ITS OWN actor so its overlays travel with
         // the page (paneRootOverride).
         paneRoot: paneRootOverride ?? this._views.get(widget.id)?.actor ?? null,
-        onPhotoChange: path => this._setWidgetPhoto(widget, body, path),
+        onPhotoChange: (path, automatic) => this._setWidgetPhoto(widget, body, path, automatic),
         suppressAppClick: () => {
           this._suppressAppClickUntil = Date.now() + 400;
         },
@@ -2641,12 +2643,26 @@ class WidgetController {
     this._refreshViewsOfType('calendar');
   };
 
-  _setWidgetPhoto(widget, body, path) {
+  _restartPhotoSlideshows() {
+    for (const host of this._widgets) {
+      for (const widget of [host, ...(host.stack ?? [])]) {
+        if (widget.type === 'photos' && widget.data)
+          delete widget.data.slideshowPaused;
+      }
+    }
+    this._saveWidgets();
+    this._scheduleAppearance('rebuild');
+  };
+
+  _setWidgetPhoto(widget, body, path, automatic = false) {
     if (!widget || !path || widget.type !== 'photos') {
       return;
     };
 
-    widget.data = {...(widget.data ?? {}), photo: path};
+    widget.data ??= {};
+    widget.data.photo = path;
+    if (!automatic && this._layoutSettings.get_string('photos-slideshow-dir'))
+      widget.data.slideshowPaused = true;
 
     if (!widget.data.sizeManual) {
       const sizeKey = PhotosWidget.preferredSize(this._layoutSettings, widget);

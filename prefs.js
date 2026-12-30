@@ -1390,6 +1390,63 @@ export default class WidgetsPrefs extends ExtensionPreferences {
         });
         group.add(photoSizeRow);
 
+        // Slideshow: source folder + rotation interval.
+        const slideshowRow = new Adw.ActionRow({
+            title: _('Slideshow folder'),
+            subtitle: _('Rotate the images found in this folder'),
+        });
+
+        const slideshowBox = new Gtk.Box({
+            orientation: Gtk.Orientation.HORIZONTAL,
+            spacing: 6,
+            valign: Gtk.Align.CENTER,
+        });
+
+        const slideshowEntry = new Gtk.Entry({
+            placeholder_text: _('/path/to/pictures'),
+            hexpand: true,
+            valign: Gtk.Align.CENTER,
+        });
+        settings.bind('photos-slideshow-dir', slideshowEntry, 'text', Gio.SettingsBindFlags.DEFAULT);
+
+        const slideshowButton = new Gtk.Button({
+            label: _('Choose folder…'),
+            valign: Gtk.Align.CENTER,
+        });
+        slideshowButton.connect('clicked', () => {
+            this._openFolderChooser(path => slideshowEntry.set_text(path));
+        });
+
+        slideshowBox.append(slideshowEntry);
+        slideshowBox.append(slideshowButton);
+        slideshowRow.add_suffix(slideshowBox);
+        group.add(slideshowRow);
+
+        const slideshowIntervalRow = new Adw.SpinRow({
+            title: _('Slideshow interval (seconds)'),
+            subtitle: _('Seconds between each photo'),
+            adjustment: new Gtk.Adjustment({
+                lower: 1,
+                upper: 3600,
+                step_increment: 1,
+                page_increment: 10,
+            }),
+        });
+        slideshowIntervalRow.set_value(settings.get_int('photos-slideshow-interval'));
+        slideshowIntervalRow.connect('notify::value', () => {
+            const value = Math.round(slideshowIntervalRow.get_value());
+            if (settings.get_int('photos-slideshow-interval') !== value) {
+                settings.set_int('photos-slideshow-interval', value);
+            }
+        });
+        this._trackSignal(settings, settings.connect('changed::photos-slideshow-interval', () => {
+            const value = settings.get_int('photos-slideshow-interval');
+            if (Math.round(slideshowIntervalRow.get_value()) !== value) {
+                slideshowIntervalRow.set_value(value);
+            }
+        }));
+        group.add(slideshowIntervalRow);
+
         page.add(group);
         return page;
     }
