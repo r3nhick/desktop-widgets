@@ -1,5 +1,6 @@
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
+import GObject from 'gi://GObject';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
@@ -48,6 +49,47 @@ function destroyActor(actor) {
 
   actor.destroy();
 };
+
+const WorkspacePreviewLayout = GObject.registerClass(
+class WorkspacePreviewLayout extends Clutter.LayoutManager {
+  _init(clone) {
+    super._init();
+    this._clone = clone;
+  };
+
+  vfunc_get_preferred_width(_container, _forHeight) {
+    return [0, 0];
+  };
+
+  vfunc_get_preferred_height(_container, _forWidth) {
+    return [0, 0];
+  };
+
+  vfunc_allocate(_container, box) {
+    const clone = this._clone;
+    const source = clone?.source;
+    const monitor = Main.layoutManager.primaryMonitor;
+    const width = box.x2 - box.x1;
+    const height = box.y2 - box.y1;
+
+    if (!source || !monitor || !monitor.width || !monitor.height || width <= 0 || height <= 0) {
+      return;
+    };
+
+    // The preview background is the full monitor scaled uniformly; GNOME's
+    // WorkspaceBackground clips it to the work area. Map the full monitor the
+    // same way so the union-sized layer lines up with the wallpaper and windows.
+    const scale = width / monitor.width;
+    const childBox = new Clutter.ActorBox();
+
+    childBox.set_origin(
+      box.x1 - (monitor.x - source.x) * scale,
+      box.y1 - (monitor.y - source.y) * scale
+    );
+    childBox.set_size(source.width * scale, source.height * scale);
+    clone.allocate(childBox);
+  };
+});
 
 export class WorkspaceIntegration {
   constructor() {
@@ -199,16 +241,16 @@ export class WorkspaceIntegration {
   };
 
   _clearOverviewClones() {
-    for (const { clone } of [...this._overviewClones.values()]) {
-      destroyActor(clone);
+    for (const record of [...this._overviewClones.values()]) {
+      destroyActor(record.actor);
     };
 
     this._overviewClones.clear();
   };
 
   _clearWorkspaceAnimationClones() {
-    for (const clone of [...this._workspaceAnimationClones]) {
-      destroyActor(clone);
+    for (const actor of [...this._workspaceAnimationClones]) {
+      destroyActor(actor);
     };
 
     this._workspaceAnimationClones.clear();
@@ -228,26 +270,36 @@ export class WorkspaceIntegration {
         return;
       };
 
-      const clone = new Clutter.Clone({
-        source: this._source,
+      const source = this._source;
+      const wrapper = new Clutter.Actor({
         reactive: false,
-        x: 0,
-        y: 0,
-        width: monitor.width,
-        height: monitor.height
+        clip_to_allocation: true,
       });
+      wrapper.set_position(0, 0);
+      wrapper.set_size(monitor.width, monitor.height);
 
-      backgroundGroup.add_child(clone);
+      const clone = new Clutter.Clone({
+        source,
+        reactive: false,
+      });
+      // The layer spans the union of all monitors. Keep the clone at its
+      // original size so Clutter paints it 1:1, then crop to the primary
+      // monitor instead of stretching the union into a single monitor.
+      clone.set_position(-(monitor.x - source.x), -(monitor.y - source.y));
+      clone.set_size(source.width, source.height);
+      wrapper.add_child(clone);
+
+      backgroundGroup.add_child(wrapper);
       backgroundGroup.connectObject('child-added', (_actor, child) => {
-        if (child !== clone && clone.get_parent() === backgroundGroup) {
-          backgroundGroup.set_child_above_sibling(clone, null);
+        if (child !== wrapper && wrapper.get_parent() === backgroundGroup) {
+          backgroundGroup.set_child_above_sibling(wrapper, null);
         };
-      }, clone);
+      }, wrapper);
 
-      clone.connect('destroy', () => this._workspaceAnimationClones.delete(clone));
+      wrapper.connect('destroy', () => this._workspaceAnimationClones.delete(wrapper));
 
-      this._workspaceAnimationClones.add(clone);
-      backgroundGroup.set_child_above_sibling(clone, null);
+      this._workspaceAnimationClones.add(wrapper);
+      backgroundGroup.set_child_above_sibling(wrapper, null);
     } catch (error) {
       warn('workspace-animation-clone', `Could not clone layer into animation group: ${error.message}`);
     };
@@ -296,10 +348,6 @@ export class WorkspaceIntegration {
       if (thumbnail.monitorIndex === primaryIndex && container) {
         targets.set(container, {
           fillContainer: false,
-          x: monitor.x,
-          y: monitor.y,
-          width: monitor.width,
-          height: monitor.height,
           aboveSiblings: false,
         });
       };
@@ -308,55 +356,102 @@ export class WorkspaceIntegration {
     return targets;
   };
 
-  _restackOverviewClone(container, clone, aboveSiblings) {
-    if (clone.get_parent() !== container) {
+  _restackOverviewClone(container, actor, aboveSiblings) {
+    if (actor.get_parent() !== container) {
       return;
     };
 
     if (aboveSiblings) {
-      container.set_child_above_sibling(clone, null);
+      container.set_child_above_sibling(actor, null);
     } else {
-      container.set_child_below_sibling(clone, null);
+      container.set_child_below_sibling(actor, null);
     };
   };
 
-  _addOverviewClone(container, target) {
-    const clone = new Clutter.Clone({
-      source: this._source,
-      reactive: false,
-      x_expand: target.fillContainer,
-      y_expand: target.fillContainer,
-      x_align: Clutter.ActorAlign.FILL,
-      y_align: Clutter.ActorAlign.FILL,
-    });
-
-    const record = { clone, aboveSiblings: target.aboveSiblings };
-
-    if (target.fillContainer) {
-      clone.set_size(0, 0);
-    } else {
-      clone.set_position(target.x, target.y);
-      clone.set_size(target.width, target.height);
-    }
-
-    // App Grid scales the same workspace backgrounds into its preview
-    // strip. Let each parent handle visibility and clipping in both states.
-    container.add_child(clone);
+  _trackOverviewClone(container, record) {
+    container.add_child(record.actor);
 
     container.connectObject('child-added', (_actor, child) => {
-      if (child !== clone) {
-        this._restackOverviewClone(container, clone, record.aboveSiblings);
+      if (child !== record.actor) {
+        this._restackOverviewClone(container, record.actor, record.aboveSiblings);
       };
-    }, clone);
+    }, record.actor);
 
-    clone.connect('destroy', () => {
-      if (this._overviewClones.get(container)?.clone === clone) {
+    record.actor.connect('destroy', () => {
+      if (this._overviewClones.get(container) === record) {
         this._overviewClones.delete(container);
       };
     });
 
     this._overviewClones.set(container, record);
-    this._restackOverviewClone(container, clone, record.aboveSiblings);
+    this._restackOverviewClone(container, record.actor, record.aboveSiblings);
+  };
+
+  _addWorkspacePreviewClone(container, target) {
+    const clone = new Clutter.Clone({
+      source: this._source,
+      reactive: false,
+    });
+    const wrapper = new Clutter.Actor({
+      reactive: false,
+      clip_to_allocation: true,
+      x_expand: true,
+      y_expand: true,
+      x_align: Clutter.ActorAlign.FILL,
+      y_align: Clutter.ActorAlign.FILL,
+      layout_manager: new WorkspacePreviewLayout(clone),
+    });
+    wrapper.add_child(clone);
+
+    const record = {
+      actor: wrapper,
+      clone,
+      wrapper,
+      aboveSiblings: target.aboveSiblings,
+      update: () => wrapper.queue_relayout(),
+    };
+
+    this._trackOverviewClone(container, record);
+    wrapper.queue_relayout();
+  };
+
+  _updateThumbnailClone(record) {
+    const source = this._source;
+
+    if (!source) {
+      return;
+    };
+
+    // Thumbnail contents use stage coordinates before the viewport's scale
+    // transform, so keep the clone at the layer's original stage rect.
+    record.clone.set_position(source.x, source.y);
+    record.clone.set_size(source.width, source.height);
+  };
+
+  _addThumbnailClone(container, target) {
+    const clone = new Clutter.Clone({
+      source: this._source,
+      reactive: false,
+    });
+
+    const record = {
+      actor: clone,
+      clone,
+      aboveSiblings: target.aboveSiblings,
+      update: () => this._updateThumbnailClone(record),
+    };
+
+    this._trackOverviewClone(container, record);
+    record.update();
+  };
+
+  _addOverviewClone(container, target) {
+    if (target.fillContainer) {
+      this._addWorkspacePreviewClone(container, target);
+      return;
+    };
+
+    this._addThumbnailClone(container, target);
   };
 
   _syncOverviewPreviews() {
@@ -364,7 +459,7 @@ export class WorkspaceIntegration {
 
     for (const [container, record] of [...this._overviewClones]) {
       if (!targets.has(container) || record.clone.source !== this._source) {
-        destroyActor(record.clone);
+        destroyActor(record.actor);
       };
     };
 
@@ -377,15 +472,8 @@ export class WorkspaceIntegration {
       };
 
       record.aboveSiblings = target.aboveSiblings;
-
-      if (target.fillContainer) {
-        record.clone.set_size(0, 0);
-      } else {
-        record.clone.set_position(target.x, target.y);
-        record.clone.set_size(target.width, target.height);
-      };
-
-      this._restackOverviewClone(container, record.clone, record.aboveSiblings);
+      record.update();
+      this._restackOverviewClone(container, record.actor, record.aboveSiblings);
     };
   };
 };
